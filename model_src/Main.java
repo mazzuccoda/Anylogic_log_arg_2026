@@ -19,6 +19,8 @@ class Main extends Agent {
     boolean debugPlanificacion = false;
 
     // ----- Variables -----
+    java.util.ArrayList<LoteProducto> lotes = new java.util.ArrayList<LoteProducto>();
+    java.util.ArrayList<PlanLogistico> planes = new java.util.ArrayList<PlanLogistico>();
     DatosEntrada datos = null;
     int siguienteIdLote = 1;
     double costoFletePlantaDeposito = 0;
@@ -179,8 +181,6 @@ class Main extends Agent {
 
     // ----- Objetos embebidos (poblaciones y bloques de flowchart) -----
     //  planta
-    //  lotes
-    //  planes
     //  depFrinoa
     //  depGrupoPaz
     //  depControlUnion
@@ -251,7 +251,8 @@ class Main extends Agent {
         LoteProducto lote = buscarLoteComercialAbierto(producto, material, cliente, calidad);
 
         if (lote == null) {
-            lote = add_lotes();
+            lote = new LoteProducto(this);
+            lotes.add(lote);
 
             lote.idLote = siguienteIdLote;
             siguienteIdLote++;
@@ -6363,7 +6364,8 @@ class Main extends Agent {
         // El plan es la constancia de la decision: que se eligio, contra que se lo comparo y
         // con que numeros. PlanLogistico existia desde el primer dia del proyecto sin ninguna
         // referencia; esta es la funcion que lo pone a vivir (ADR-054).
-        PlanLogistico plan = add_planes();
+        PlanLogistico plan = new PlanLogistico();
+        planes.add(plan);
 
         plan.idPlan = "PL-" + siguienteIdPlan;
         siguienteIdPlan++;
@@ -7366,7 +7368,8 @@ class Main extends Agent {
             LoteProducto lote = porCodigo.get(fila.claveLote());
 
             if (lote == null) {
-                lote = add_lotes();
+                lote = new LoteProducto(this);
+                lotes.add(lote);
 
                 lote.idLote = siguienteIdLote;
                 siguienteIdLote++;

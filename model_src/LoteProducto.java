@@ -1,46 +1,49 @@
 // ARCHIVO GENERADO POR tools/exportar_modelo.py — NO EDITAR A MANO.
 // Espejo legible del modelo AnyLogic. La fuente de verdad es el .alp.
 
+/**
+ * Identidad comercial y productiva de un lote (ADR-023): el saldo fisico vive en sus capas
+ * del inventario. No tiene conducta propia, por eso es una clase Java y no un tipo de
+ * agente: libera un lugar de los 10 que admite PLE (ADR-077).
+ */
+public class LoteProducto implements java.io.Serializable {
 
-class LoteProducto extends Agent {
+	private static final long serialVersionUID = 1L;
 
-    // ----- Parámetros -----
-    int idLote = 0;
-    TipoProducto producto = TipoProducto.JUGO;
-    double toneladasIniciales = 0;
-    double diaProduccion = 0;
-    EstadoLote estado = EstadoLote.EN_PLANTA;
-    Agent ubicacionActual = null;
-    double diaReserva = -1;
-    String cliente = "";
-    String calidad = "";
-    String material = "";
-    double toneladasObjetivo = 0;
-    EstadoComercialLote estadoComercial = EstadoComercialLote.ABIERTO;
+	private final Main modelo;
 
-    // ----- Variables -----
-    boolean esStockInicial = false;
+	public int idLote = 0;
+	public TipoProducto producto = TipoProducto.JUGO;
+	public double toneladasIniciales = 0;
+	public double diaProduccion = 0;
+	public EstadoLote estado = EstadoLote.EN_PLANTA;
+	public com.anylogic.engine.Agent ubicacionActual = null;
+	public double diaReserva = -1;
+	public String cliente = "";
+	public String calidad = "";
+	public String material = "";
+	public double toneladasObjetivo = 0;
+	public EstadoComercialLote estadoComercial = EstadoComercialLote.ABIERTO;
+	public boolean esStockInicial = false;
 
-    // ----- Funciones -----
+	public LoteProducto(Main modelo) {
+		this.modelo = modelo;
+	}
 
-    double getToneladasLibres() {
-        return max(
-            0,
-            getToneladasDisponibles() - getToneladasReservadas()
-        );
-    }
+	public double getToneladasLibres() {
+		return Math.max(0, getToneladasDisponibles() - getToneladasReservadas());
+	}
 
-    double getToneladasDisponibles() {
-        // El saldo fisico del lote es la suma de sus capas (ADR-023): el lote es la
-        // identidad productiva, la capa es la existencia fisica.
-        Main modelo = (Main) getRootAgent();
+	public double getToneladasDisponibles() {
+		return modelo.inventario.stockLote(idLote);
+	}
 
-        return modelo.inventario.stockLote(idLote);
-    }
+	public double getToneladasReservadas() {
+		return modelo.inventario.reservadoLote(idLote);
+	}
 
-    double getToneladasReservadas() {
-        Main modelo = (Main) getRootAgent();
-
-        return modelo.inventario.reservadoLote(idLote);
-    }
+	@Override
+	public String toString() {
+		return "Lote " + idLote + " " + producto + " " + material;
+	}
 }

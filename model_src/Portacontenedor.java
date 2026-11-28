@@ -2,9 +2,5 @@
 // Espejo legible del modelo AnyLogic. La fuente de verdad es el .alp.
 
 
-class Camion extends Agent {
-
-    // ----- Parámetros -----
-    int idCamion = 0;
-    double capacidadTn = 25;
+class Portacontenedor extends Agent {
 }
