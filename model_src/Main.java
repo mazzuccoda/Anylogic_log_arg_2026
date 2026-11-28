@@ -24,14 +24,10 @@ class Main extends Agent {
     double costoFletePlantaDeposito = 0;
     double toneladasTransferidasDepositos = 0;
     double cantidadTransferenciasDepositos = 0;
-    int siguienteIdPedido = 1;
     int pedidosRecibidos = 0;
-    int pedidosReservados = 0;
-    double pedidosPendientes = 0;
     double toneladasSolicitadasAcumuladas = 0;
     double toneladasReservadasAcumuladas = 0;
     int siguienteIdEnvio = 1;
-    boolean enviosGenerados = false;
     double costoFleteDepositoPuertoReal = 0;
     double costoConsolidacionReal = 0;
     Inventario inventario = new Inventario();
@@ -57,12 +53,10 @@ class Main extends Agent {
     double esperaConsolidacionContenedorDia = 0;
     int consolidacionesRealizadas = 0;
     double capacidadConsolidacionOfrecida = 0;
-    double capacidadCrossDockOfrecida = 0;
     int operacionesCrossDock = 0;
     double toneladasCrossDock = 0;
     double costoCrossDockReal = 0;
     int crossDockReprogramados = 0;
-    int crossDockDegradados = 0;
     int duracionCampaniaDias = 183;
     EstrategiaLogistica estrategiaConsolidacion = EstrategiaLogistica.CONSOLIDACION_DEPOSITO;
     boolean habilitaCrossDock = false;
@@ -72,7 +66,6 @@ class Main extends Agent {
     double flotaProductoUsadaHoy = 0;
     int viajesPlantaDeposito = 0;
     double tonDiaSobreNominalPlanta = 0;
-    double tonDiaSobreCriticoPlanta = 0;
     int diasSobrecargaPlanta = 0;
     double tonDiaSobreocupacionDepositos = 0;
     int diasSobreocupacionDepositos = 0;
@@ -102,7 +95,6 @@ class Main extends Agent {
     int alternativasDescartadasTotal = 0;
     int pedidosSinAlternativaFactible = 0;
     int siguienteIdAsignacion = 1;
-    AsignacionPedido ultimaAsignacionCreada = null;
     int asignacionesCreadas = 0;
     int asignacionesParciales = 0;
     int pedidosMultiOrigen = 0;
@@ -135,7 +127,6 @@ class Main extends Agent {
     int capacidadConsumidaTotal = 0;
     int capacidadLiberadaTotal = 0;
     int reservasReprogramadas = 0;
-    double toneladasReasignadasPorCapacidad = 0;
     int fallbacksPoliticaFija = 0;
     double costoAdicionalSaturacion = 0;
     int pedidosMultiCircuito = 0;
@@ -270,9 +261,6 @@ class Main extends Agent {
             lote.diaProduccion = time();
             lote.estado = EstadoLote.EN_PLANTA;
             lote.ubicacionActual = origen;
-            lote.costoAcumulado = 0;
-            lote.pedidoAsignado = null;
-
             lote.cliente = cliente;
             lote.calidad = calidad;
             lote.toneladasObjetivo = datos.producto(producto, material).toneladasObjetivoLoteTn;
@@ -307,14 +295,6 @@ class Main extends Agent {
         }
 
         return lote;
-    }
-
-    double toneladasLotesEnPlanta(TipoProducto producto) {
-        return inventario.stock("PLANTA", producto);
-    }
-
-    int cantidadLotesEnPlanta(TipoProducto producto) {
-        return inventario.cantidadLotes("PLANTA", producto);
     }
 
     double calcularCostoPlantaDeposito(Deposito deposito, TipoProducto producto, double toneladas) {
@@ -660,9 +640,6 @@ class Main extends Agent {
             viajesNecesariosCamion(movidas)
         );
 
-        lote.depositoActual = destino;
-        lote.diaIngresoDeposito = time();
-
         actualizarUbicacionLote(lote);
 
         double costoViaje = registrarFleteProducto(
@@ -677,10 +654,9 @@ class Main extends Agent {
             "REB-" + dia + "-" + lote.idLote + "-" + origen.idUbicacion + "-" + destino.idUbicacion
         );
 
-        lote.costoAcumulado += costoViaje;
         costoFleteEntreDepositos += costoViaje;
 
-        double costoOut = registrarOutDepositoTransferencia(
+        registrarOutDepositoTransferencia(
             origen.idUbicacion,
             lote.producto,
             movidas,
@@ -688,9 +664,7 @@ class Main extends Agent {
             "REB-OUT-" + dia + "-" + lote.idLote + "-" + origen.idUbicacion + "-" + destino.idUbicacion
         );
 
-        lote.costoAcumulado += costoOut;
-
-        lote.costoAcumulado += registrarInDeposito(
+        registrarInDeposito(
             destino.idUbicacion,
             lote.producto,
             movidas,
@@ -848,16 +822,6 @@ class Main extends Agent {
         return total;
     }
 
-    double toneladasLotesEnDepositos(TipoProducto producto) {
-        double total = 0;
-
-        for (Deposito deposito : depositos) {
-            total += inventario.stock(deposito.idUbicacion, producto);
-        }
-
-        return total;
-    }
-
     double getCostoAlmacenamientoTotal() {
         double total = 0;
 
@@ -883,8 +847,6 @@ class Main extends Agent {
 
         Pedido pedido = add_pedidos();
 
-        pedido.idPedido = siguienteIdPedido;
-        siguienteIdPedido++;
 
         pedido.codigoPedido = codigo;
         pedido.producto = producto;
@@ -927,20 +889,14 @@ class Main extends Agent {
         // que la de salida del circuito, no un dato aparte (ADR-059).
         pedido.terminalDestino = puerto;
 
-        pedido.depositoAsignado = null;
         pedido.depositoComprometido = plan.depositoComprometido;
         pedido.idSitioOrigen = "";
 
         pedido.estado = EstadoPedido.PENDIENTE;
 
-        pedido.costoFleteEstimado = 0;
-        pedido.costoConsolidadoEstimado = 0;
-        pedido.costoTotalEstimado = 0;
-
         pedido.diasAtraso = 0;
 
         pedidosRecibidos++;
-        pedidosPendientes++;
         toneladasSolicitadasAcumuladas += toneladas;
 
         return pedido;
@@ -988,10 +944,6 @@ class Main extends Agent {
         }
 
         return total;
-    }
-
-    double toneladasReservadasEnLotes(TipoProducto producto) {
-        return inventario.reservadoProducto(producto);
     }
 
     Envio crearEnvio(Pedido pedido, AsignacionPedido asignacion, double toneladas) {
@@ -1093,11 +1045,6 @@ class Main extends Agent {
                 / envio.terminalDestino
                     .velocidadConsolidacionTnHora;
 
-        // El round trip del portacontenedor empieza y termina en la terminal: el tramo vacio y
-        // el cargado ya son el ciclo completo. El retorno a origen era un cuarto tramo que no
-        // existe en la operacion (ADR-062). El campo queda por compatibilidad, en cero.
-        envio.tiempoRetornoHoras = 0;
-
         // El ciclo del portacontenedor se cotiza por contenedor y por circuito, no por
         // kilometro: la tarifa cubre terminal -> origen -> terminal (ADR-051). El circuito de
         // terminal no usa portacontenedor: el producto viaja a granel y lo que paga es ese
@@ -1135,8 +1082,6 @@ class Main extends Agent {
         envio.costoTotalReal =
             envio.costoFleteReal
             + envio.costoConsolidacionReal;
-
-        pedido.cantidadEnvios++;
 
         entradaEnvios.take(envio);
 
@@ -1210,9 +1155,6 @@ class Main extends Agent {
 
         envio.estado =
             EstadoEnvio.CARGANDO;
-
-        envio.diaInicioCarga =
-            time();
 
         return true;
     }
@@ -1583,13 +1525,6 @@ class Main extends Agent {
 
             capa.costoAlmacenamiento += costoDia;
             deposito.costoAlmacenamientoAcumulado += costoDia;
-
-            LoteProducto lote = buscarLote(capa.idLote);
-
-            if (lote != null) {
-                lote.costoAlmacenamientoLote += costoDia;
-                lote.costoAcumulado += costoDia;
-            }
         }
     }
 
@@ -1665,7 +1600,6 @@ class Main extends Agent {
                 continue;
             }
 
-            lote.pedidoAsignado = pedido;
             lote.diaReserva = time();
 
             if (lote.getToneladasLibres() <= 0.0001) {
@@ -1779,9 +1713,6 @@ class Main extends Agent {
             viajesNecesariosCamion(movidas)
         );
 
-        lote.depositoActual = destino;
-        lote.diaIngresoDeposito = time();
-
         actualizarUbicacionLote(lote);
 
         double costoViaje = registrarFleteProducto(
@@ -1797,14 +1728,13 @@ class Main extends Agent {
                 + "-" + cantidadTransferenciasDepositos
         );
 
-        lote.costoAcumulado += costoViaje;
         costoFletePlantaDeposito += costoViaje;
 
         // El ingreso al almacenamiento lo paga el producto que se queda; el que cruza en cross
         // dock no entra al stock y no lo paga (ADR-053).
         if (!cruza) {
 
-            lote.costoAcumulado += registrarInDeposito(
+            registrarInDeposito(
                 destino.idUbicacion,
                 lote.producto,
                 movidas,
@@ -1814,9 +1744,6 @@ class Main extends Agent {
                     + "-" + cantidadTransferenciasDepositos
             );
         }
-
-        destino.toneladasRecibidasAcumuladas += movidas;
-        destino.cantidadRecepciones++;
 
         toneladasTransferidasDepositos += movidas;
         cantidadTransferenciasDepositos++;
@@ -1875,11 +1802,6 @@ class Main extends Agent {
         }
 
         return cantidad;
-    }
-
-    boolean consolidaEnDeposito() {
-        return estrategiaConsolidacion
-            == EstrategiaLogistica.CONSOLIDACION_DEPOSITO;
     }
 
     String sitioConsolidacion(ContenedorExportacion contenedor) {
@@ -1951,8 +1873,6 @@ class Main extends Agent {
             if (!consumirReservaCapacidad(reserva, hoy)) {
                 return false;
             }
-
-            contenedor.diaPlanificadoOperacion = hoy;
 
             consolidacionesRealizadas++;
 
@@ -2109,49 +2029,6 @@ class Main extends Agent {
 
             contenedor.estado =
                 EstadoContenedor.ESPERANDO_CARGA;
-
-            pedido.enviosGenerados =
-                pedidoTotalmenteDespachado(pedido);
-        }
-    }
-
-    boolean pedidoTotalmenteDespachado(Pedido pedido) {
-        for (
-            ContenedorExportacion contenedor
-            : pedido.contenedores
-        ) {
-
-            if (
-                contenedor.estado
-                == EstadoContenedor.ESPERANDO_PROGRAMACION
-            ) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    void abrirPosicionesCrossDockDelDia() {
-        // Las posiciones de cross dock se cuentan por dia, igual que las de
-        // consolidacion (ADR-039): una operacion es un contenedor armado con producto
-        // que llega y sale el mismo dia.
-        capacidadCrossDockOfrecida = 0;
-
-        if (!habilitaCrossDock) {
-            return;
-        }
-
-        for (Deposito deposito : depositos) {
-
-            if (!deposito.habilitado) {
-                continue;
-            }
-
-            capacidadCrossDockOfrecida +=
-                datos.capacidadCrossDockDia(
-                    deposito.idUbicacion
-                );
         }
     }
 
@@ -2393,8 +2270,6 @@ class Main extends Agent {
         double degradadas = max(0, movidas - reservadas);
 
         if (degradadas > 0.0001) {
-
-            crossDockDegradados++;
 
             registrarInDeposito(
                 sitio.idUbicacion,
@@ -2803,11 +2678,6 @@ class Main extends Agent {
 
             tonDiaSobreNominalPlanta += sobreNominal;
 
-            double critico =
-                capacidad * datos.escenario.umbralSobrecargaPct / 100;
-
-            tonDiaSobreCriticoPlanta += max(0, stock - critico);
-
             DatosEntrada.TarifaSitio tarifa =
                 datos.tarifaSitio(diaCampania(), "PLANTA", producto);
 
@@ -2999,18 +2869,9 @@ class Main extends Agent {
         envio.diaLlegadaTerminal =
             time();
 
-        envio.terminalDestino
-            .toneladasRecibidas +=
-                envio.toneladas;
-
-        envio.terminalDestino
-            .cantidadEnviosRecibidos++;
-
         if (envio.contenedor != null) {
             envio.contenedor.estado =
                 EstadoContenedor.INGRESADO_TERMINAL;
-
-            envio.contenedor.horaIngresoTerminal = time();
         }
 
         if (usaPortacontenedor(envio)) {
@@ -3322,6 +3183,7 @@ class Main extends Agent {
 
         exportarCostosEventos();
         exportarAsignacionesElegidas();
+        exportarAcumuladosSitio();
         reconciliarAuditoriaRed();
         escribirManifiestoAuditoria();
         escribirEsquemaAuditoria();
@@ -3330,6 +3192,75 @@ class Main extends Agent {
 
         traceln(resumenAuditoriaRed());
         traceln(auditoria.resumen());
+    }
+
+    String encabezadoAcumuladosSitio() {
+        // Acumulados de campania por sitio (MOD_Revision_Agentes_Logica_Codigo, D2). Formato largo:
+        // un indicador nuevo es una fila mas, no una columna, y el esquema del tablero no cambia.
+        return "run_id,escenario,replica,tipo_ubicacion,ubicacion,indicador,valor";
+    }
+
+    void exportarAcumuladosSitio() {
+        // Consolidacion y cross dock por planta, deposito y terminal, y rebalanceo de la red: son
+        // contadores de cierre que no viven en las siete tablas de auditoria. Se escriben al final de
+        // la corrida, en una tabla aparte, para no tocar las siete tablas de la linea base.
+        if (!auditoria.activa()) {
+            return;
+        }
+
+        auditoria.abrir(AuditoriaRed.ACUMULADOS, encabezadoAcumuladosSitio());
+
+        escribirAcumulado("PLANTA", "PLANTA", "toneladas_consolidadas", planta.toneladasConsolidadas);
+        escribirAcumulado("PLANTA", "PLANTA", "contenedores_consolidados", planta.contenedoresConsolidados);
+        escribirAcumulado("PLANTA", "PLANTA", "costo_consolidacion_usd", planta.costoConsolidacionAcumulado);
+
+        for (Deposito deposito : depositos) {
+            String id = deposito.idUbicacion;
+
+            escribirAcumulado("DEPOSITO", id, "toneladas_consolidadas", deposito.toneladasConsolidadas);
+            escribirAcumulado("DEPOSITO", id, "contenedores_consolidados", deposito.contenedoresConsolidados);
+            escribirAcumulado("DEPOSITO", id, "costo_consolidacion_usd", deposito.costoConsolidacionAcumulado);
+            escribirAcumulado("DEPOSITO", id, "contenedores_cross_dock", deposito.contenedoresCrossDock);
+            escribirAcumulado("DEPOSITO", id, "costo_cross_dock_usd", deposito.costoCrossDockAcumulado);
+        }
+
+        for (Terminal terminal : terminales) {
+            String id = terminal.idUbicacion;
+
+            escribirAcumulado("TERMINAL", id, "toneladas_consolidadas", terminal.toneladasConsolidadas);
+            escribirAcumulado("TERMINAL", id, "costo_consolidacion_usd", terminal.costoConsolidacionAcumulado);
+        }
+
+        escribirAcumulado("RED", "RED", "toneladas_rebalanceadas_entre_depositos",
+            toneladasRebalanceadasEntreDepositos);
+        escribirAcumulado("RED", "RED", "rebalanceos_sin_destino", rebalanceosSinDestino);
+    }
+
+    void escribirAcumulado(String tipoUbicacion, String ubicacion, String indicador, double valor) {
+        auditoria.escribir(
+            AuditoriaRed.ACUMULADOS,
+            auditoria.runId + "," + idEscenario + "," + replica + "," + tipoUbicacion + ","
+                + ubicacion + "," + indicador + "," + AuditoriaRed.num(valor));
+    }
+
+    double sumaDepositos(java.util.function.ToDoubleFunction<Deposito> valor) {
+        double total = 0;
+
+        for (Deposito deposito : depositos) {
+            total += valor.applyAsDouble(deposito);
+        }
+
+        return total;
+    }
+
+    double sumaTerminales(java.util.function.ToDoubleFunction<Terminal> valor) {
+        double total = 0;
+
+        for (Terminal terminal : terminales) {
+            total += valor.applyAsDouble(terminal);
+        }
+
+        return total;
     }
 
     void escribirManifiestoAuditoria() {
@@ -3358,7 +3289,7 @@ class Main extends Agent {
 
             String[] tablas = {
                 AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-                AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO
+                AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.ACUMULADOS
             };
 
             for (int i = 0; i < tablas.length; i++) {
@@ -3377,6 +3308,9 @@ class Main extends Agent {
             salida.println("    \"asignaciones_elegidas\": [\"run_id\", \"id_asignacion\"],");
             salida.println("    \"ejecucion_arcos\": [\"run_id\", \"id_evento_arco\"],");
             salida.println("    \"costos_eventos\": [\"run_id\", \"id_costo\"],");
+            salida.println(
+                "    \"acumulados_sitio\": [\"run_id\", \"tipo_ubicacion\", \"ubicacion\","
+                + " \"indicador\"],");
             salida.println(
                 "    \"snapshot_inventario\": [\"run_id\", \"dia\", \"ubicacion\","
                 + " \"producto\"],");
@@ -4150,25 +4084,29 @@ class Main extends Agent {
         // si alguien agrega una columna, aparece aca sin tocar nada (ADR-064).
         String[] tablas = {
             AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-            AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD
+            AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD,
+            AuditoriaRed.ACUMULADOS
         };
 
         String[] archivos = {
             AuditoriaRed.DECISIONES + ".csv", AuditoriaRed.ASIGNACIONES + ".csv",
             AuditoriaRed.ARCOS + ".csv", AuditoriaRed.COSTOS + ".csv",
-            AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv"
+            AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv",
+            AuditoriaRed.ACUMULADOS + ".csv"
         };
 
         String[] encabezados = {
             RegistroDecisionAlternativa.encabezadoCsv(), AsignacionPedido.encabezadoCsv(),
             RegistroEjecucionArco.encabezadoCsv(), encabezadoCostosEventos(),
-            SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos()
+            SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos(),
+            encabezadoAcumuladosSitio()
         };
 
         String[] claves = {
             "run_id|id_alternativa", "run_id|id_asignacion", "run_id|id_evento_arco",
             "run_id|id_costo", "run_id|dia|ubicacion|producto",
-            "run_id|dia|tipo_recurso|ubicacion"
+            "run_id|dia|tipo_recurso|ubicacion",
+            "run_id|tipo_ubicacion|ubicacion|indicador"
         };
 
         java.io.PrintWriter salida = null;
@@ -5258,9 +5196,6 @@ class Main extends Agent {
         pedido.costoConsolidacionReal +=
             envio.costoConsolidacionReal;
 
-        pedido.costoLogisticoReal +=
-            envio.costoTotalReal;
-
         switch (envio.circuito) {
 
             case CONSOLIDACION_PLANTA:
@@ -5295,8 +5230,6 @@ class Main extends Agent {
         // origen y circuito son las asignaciones y, por envio, el contenedor (ADR-055).
         if (pedido.idSitioOrigen.isEmpty()) {
             pedido.idSitioOrigen = asignacion.idSitioOrigen;
-            pedido.depositoAsignado = buscarDeposito(asignacion.idSitioOrigen);
-            pedido.estrategiaSeleccionada = asignacion.circuito;
             pedido.esCrossDock = asignacion.esCrossDock;
         }
 
@@ -5304,8 +5237,6 @@ class Main extends Agent {
 
         if (primera) {
             pedido.diaReserva = time();
-            pedidosReservados++;
-            pedidosPendientes--;
         }
 
         pedido.toneladasReservadas =
@@ -5318,33 +5249,6 @@ class Main extends Agent {
         }
 
         double toneladas = asignacion.toneladasAsignadas;
-
-        pedido.costoFleteEstimado +=
-            datos.importeFlete(
-                diaCampania(),
-                asignacion.idSitioOrigen,
-                pedido.puertoSalida.idUbicacion,
-                pedido.producto,
-                toneladas,
-                viajesNecesariosCamion(toneladas)
-            );
-
-        pedido.costoConsolidadoEstimado +=
-            importeServicioEstiba(
-                sitioEstiba(
-                    asignacion.idSitioOrigen,
-                    asignacion.circuito,
-                    pedido.puertoSalida
-                ),
-                asignacion.esCrossDock,
-                pedido.producto,
-                toneladas,
-                contenedoresNecesarios(pedido.producto, pedido.material, toneladas)
-            );
-
-        pedido.costoTotalEstimado =
-            pedido.costoFleteEstimado
-            + pedido.costoConsolidadoEstimado;
 
         toneladasReservadasAcumuladas += toneladas;
     }
@@ -5957,49 +5861,8 @@ class Main extends Agent {
         return esperado;
     }
 
-    double costoEndToEndPedido(Pedido pedido) {
-        // Todo lo devengado contra el pedido. El almacenaje del stock del que se sirvio es
-        // del lote y ya estaba incurrido cuando el pedido eligio su origen (ADR-053).
-        return pedido == null
-            ? 0
-            : registro.totalDePedido(pedido.codigoPedido, RegistroCostos.Tipo.CAJA);
-    }
-
-    double costoIncrementalPedido(Pedido pedido) {
-        // Lo que agrega la decision: los cargos posteriores al dia en que el pedido eligio
-        // origen y circuito. Es la vista con la que se comparan alternativas.
-        return pedido == null
-            ? 0
-            : registro.totalIncrementalDePedido(
-                pedido.codigoPedido, RegistroCostos.Tipo.CAJA, pedido.diaReserva);
-    }
-
-    double costoHistoricoPedido(Pedido pedido) {
-        // Costo hundido: lo devengado contra el pedido antes de la decision mas el
-        // almacenaje y el flete del stock que va a consumir. No debe entrar en la comparacion
-        // entre alternativas, y se reporta para poder explicarlo.
-        if (pedido == null) {
-            return 0;
-        }
-
-        double historico = registro.totalHistoricoDePedido(
-            pedido.codigoPedido, RegistroCostos.Tipo.CAJA, pedido.diaReserva);
-
-        for (LoteProducto lote : lotes) {
-
-            if (
-                lote.producto == pedido.producto
-                && inventario.reservadoDeLotePorPedido(lote.idLote, pedido.codigoPedido) > 0
-            ) {
-                historico += registro.totalDeLote("" + lote.idLote, RegistroCostos.Tipo.CAJA);
-            }
-        }
-
-        return historico;
-    }
-
     boolean usaEvaluador() {
-        // Las politicas FIJA_* y MANUAL son la conducta previa al evaluador y quedan como
+        // Las politicas FIJA_* son la conducta previa al evaluador y quedan como
         // regresion: solo las de costo y la de frio propio generan y comparan alternativas.
         return politicaSeleccion == DatosEntrada.PoliticaSeleccion.PRIORIDAD_FRIO_PROPIO
             || politicaSeleccion
@@ -6642,7 +6505,6 @@ class Main extends Agent {
         plan.politica = "" + politicaSeleccion;
         plan.diaDecision = time();
         plan.alternativas = alternativas;
-        plan.alternativasEvaluadas = alternativas.size();
 
         int descartadas = 0;
 
@@ -6653,31 +6515,17 @@ class Main extends Agent {
             }
         }
 
-        plan.alternativasDescartadas = descartadas;
-
         alternativasEvaluadasTotal += alternativas.size();
         alternativasDescartadasTotal += descartadas;
 
         plan.estrategia = elegida.circuito;
         plan.idOrigen = elegida.idOrigen;
-        plan.idSitioEstiba = elegida.sitioEstiba;
         plan.toneladas = toneladasAsignadas;
         plan.cantidadContenedores = elegida.contenedores;
         plan.diaEntregaEstimado = elegida.diaEntregaEstimado;
         plan.llegaATiempo = elegida.llegaATiempo;
-        plan.tiempoEstimado = horasCicloAlternativa(pedido, elegida);
         plan.factible = true;
         plan.estado = EstadoPlanLogistico.SELECCIONADO;
-
-        plan.origenProducto =
-            "PLANTA".equals(elegida.idOrigen)
-            ? (Agent) planta
-            : (Agent) buscarDeposito(elegida.idOrigen);
-
-        plan.lugarConsolidacion =
-            elegida.sitioEstiba.equals(elegida.idOrigen)
-            ? plan.origenProducto
-            : (Agent) pedido.puertoSalida;
 
         // La descomposicion viaja al plan concepto por concepto: el total no se copia, lo
         // recalcula el propio plan y despues se exige que coincida.
@@ -6699,12 +6547,6 @@ class Main extends Agent {
             plan.costoTotalEndToEnd,
             elegida.costoEndToEnd,
             "plan " + plan.idPlan + " contra la alternativa elegida");
-
-        plan.motivoSeleccion =
-            (decideEndToEnd() ? "menor costo end-to-end factible" : "menor costo incremental factible")
-            + " USD " + Math.round(elegida.costoSegun(decideEndToEnd()))
-            + " entre " + (alternativas.size() - descartadas) + " factibles"
-            + (elegida.llegaATiempo ? "" : " (ninguna llega a tiempo)");
 
         planesEmitidos++;
 
@@ -6761,8 +6603,6 @@ class Main extends Agent {
         // Reserva lo que el sitio pueda dar y conserva lo reservado aunque no alcance para el
         // pedido completo (ADR-055). Es la operacion que reemplaza al todo-o-nada: antes, un
         // pedido de 500 tn con 300 disponibles no reservaba nada y devolvia las 300.
-        ultimaAsignacionCreada = null;
-
         if (
             pedido == null
             || idSitio == null
@@ -6882,8 +6722,6 @@ class Main extends Agent {
         if (reservadas + 0.0001 < pedido.toneladasSolicitadas) {
             asignacionesParciales++;
         }
-
-        ultimaAsignacionCreada = asignacion;
 
         confirmarAsignacion(pedido, asignacion);
 
@@ -7298,17 +7136,6 @@ class Main extends Agent {
             contenedor.circuito = asignacion.circuito;
             contenedor.esCrossDock = asignacion.esCrossDock;
 
-            contenedor.diaProgramadoCrossDock =
-                asignacion.esCrossDock ? time() : -1;
-
-            contenedor.lugarConsolidacion =
-                sitioDeEstiba.equals("PLANTA")
-                ? (Agent) planta
-                : (
-                    buscarDeposito(sitioDeEstiba) != null
-                    ? (Agent) buscarDeposito(sitioDeEstiba)
-                    : (Agent) pedido.puertoSalida
-                );
 
             // Ventana maritima (ADR-059): comprometer no es ejecutar. Con la ventana
             // cerrada el contenedor existe planificado y no entra al flujo fisico
@@ -7326,7 +7153,6 @@ class Main extends Agent {
                 posicion.idContenedor = contenedor.idContenedor;
 
                 contenedor.claveReservaCapacidad = posicion.claveReserva;
-                contenedor.diaPlanificadoOperacion = posicion.diaPlanificado;
                 contenedor.idUbicacionOperacion = posicion.idUbicacion;
                 contenedor.tipoRecursoOperacion = posicion.tipoRecurso;
 
@@ -7698,15 +7524,12 @@ class Main extends Agent {
                 lote.idLote = siguienteIdLote;
                 siguienteIdLote++;
 
-                lote.codigoLoteExterno = fila.codigoLote;
                 lote.esStockInicial = true;
                 lote.producto = fila.producto;
                 lote.material = fila.material;
                 lote.cliente = fila.cliente;
                 lote.calidad = fila.calidad;
                 lote.diaProduccion = fila.diaProduccion;
-                lote.costoAcumulado = 0;
-                lote.pedidoAsignado = null;
 
                 // Un lote historico no recibe produccion de campania: queda cerrado y sin
                 // objetivo, asi que la regla de cierre de crearLoteEnPlanta() no lo alcanza.
@@ -7733,12 +7556,6 @@ class Main extends Agent {
 
             lote.toneladasIniciales += fila.toneladas;
             lote.diaProduccion = min(lote.diaProduccion, fila.diaProduccion);
-
-            // Ningun costo lee estos dos campos hoy, pero la presentacion del modelo si.
-            if (!fila.idUbicacion.equals("PLANTA")) {
-                lote.depositoActual = buscarDeposito(fila.idUbicacion);
-                lote.diaIngresoDeposito = fila.diaIngreso;
-            }
         }
 
         for (LoteProducto lote : porCodigo.values()) {
@@ -8087,13 +7904,9 @@ class Main extends Agent {
                         cancelarViajeProducto(viaje, "pedido cancelado por cut-off");
                     }
                 }
-
-            } else {
-
-                // Politica por defecto: el saldo se rolea y sigue hasta entregarse.
-                pedido.reprogramado = true;
-                pedido.cantidadReprogramaciones++;
             }
+
+            // Con la politica por defecto el saldo se rolea y sigue hasta entregarse.
         }
     }
 
@@ -8699,8 +8512,6 @@ class Main extends Agent {
         if (mejorSinRestriccion + 0.0001 < costoElegido) {
             costoAdicionalSaturacion +=
                 (costoElegido - mejorSinRestriccion) * toneladas;
-
-            toneladasReasignadasPorCapacidad += toneladas;
         }
 
         if (exportarDiagnosticoCapacidad) {
@@ -8825,19 +8636,6 @@ class Main extends Agent {
         }
 
         return total;
-    }
-
-    String resumenCapacidad() {
-        // Linea del tablero: la capacidad como restriccion, no como dato de catalogo.
-        return "Capacidad · reservadas " + capacidadReservadaTotal
-            + " · consumidas " + capacidadConsumidaTotal
-            + " · liberadas " + capacidadLiberadaTotal
-            + " · reprogramadas " + reservasReprogramadas
-            + " · sin posición antes del cut-off " + contenedoresSinPosicionFutura
-            + " | multi-circuito " + pedidosMultiCircuito
-            + " · fallback política fija " + fallbacksPoliticaFija
-            + " · sobrecosto por saturación USD "
-            + String.format("%,.0f", costoAdicionalSaturacion);
     }
 
     void exportarCapacidadSiCorresponde() {
@@ -9047,19 +8845,6 @@ class Main extends Agent {
         return horas;
     }
 
-    double duracionTotalViajeProductoDias(String origen, String destino, double toneladas) {
-        // Lo que el camion queda ocupado: ida, manipuleo y retorno. Es el mismo numero que
-        // camionDiaViaje() calculaba para la capacidad diaria (ADR-044), mas el manipuleo; lo
-        // que cambia es que ya no tiene que entrar en una sola jornada.
-        double jornada = datos.escenario.horasOperativasDia;
-
-        return duracionIdaProductoDias(origen, destino)
-            + duracionRetornoProductoDias(origen, destino)
-            + (jornada <= 0
-                ? 0
-                : horasManipuleoViajeProducto(origen, destino, toneladas) / jornada);
-    }
-
     UnidadFlotaProducto buscarCamionDisponibleMasTemprano(double noAntesDe) {
         // El camion que puede salir antes. El empate se rompe por id para que la corrida sea
         // determinista: dos corridas iguales asignan los mismos camiones a los mismos viajes.
@@ -9088,19 +8873,6 @@ class Main extends Agent {
         UnidadFlotaProducto camion = buscarCamionDisponibleMasTemprano(noAntesDe);
 
         return camion == null ? -1 : camion.salidaMasTemprana(noAntesDe);
-    }
-
-    int camionesDisponiblesEn(double dia) {
-        int cantidad = 0;
-
-        for (UnidadFlotaProducto camion : unidadesFlotaProducto) {
-
-            if (camion.disponibleEn(dia)) {
-                cantidad++;
-            }
-        }
-
-        return cantidad;
     }
 
     int camionesProductoEnRuta(double dia) {
@@ -9461,12 +9233,6 @@ class Main extends Agent {
 
             viaje.fleteRegistrado = true;
 
-            LoteProducto lote = buscarLote(viaje.idLote);
-
-            if (lote != null) {
-                lote.costoAcumulado += costo;
-            }
-
             if (buscarTerminal(viaje.destino) == null) {
                 costoFletePlantaDeposito += costo;
             }
@@ -9530,27 +9296,14 @@ class Main extends Agent {
 
         if (destino != null) {
 
-            destino.toneladasRecibidasAcumuladas += viaje.toneladas;
-            destino.cantidadRecepciones++;
-
             // El ingreso al almacenamiento lo paga el producto que se queda: el que cruza no entra
             // al stock y no lo paga (ADR-053).
             if (!viaje.crossDock) {
 
-                double costoIn =
-                    registrarInDeposito(
-                        viaje.destino, viaje.producto, viaje.toneladas,
-                        viaje.idLote > 0 ? "" + viaje.idLote : "", viaje.codigoPedido,
-                        "INV-" + viaje.idViaje);
-
-                if (lote != null) {
-                    lote.costoAcumulado += costoIn;
-                }
-            }
-
-            if (lote != null) {
-                lote.depositoActual = destino;
-                lote.diaIngresoDeposito = viaje.diaLlegadaDestino;
+                registrarInDeposito(
+                    viaje.destino, viaje.producto, viaje.toneladas,
+                    viaje.idLote > 0 ? "" + viaje.idLote : "", viaje.codigoPedido,
+                    "INV-" + viaje.idViaje);
             }
 
             toneladasTransferidasDepositos += viaje.toneladas;
@@ -9778,23 +9531,6 @@ class Main extends Agent {
             0,
             deposito.getEspacioDisponible(producto)
             - toneladasEnTransitoHacia(deposito.idUbicacion, producto));
-    }
-
-    double toneladasProductoEnTransitoDe(TipoProducto producto) {
-        double total = 0;
-
-        for (ViajeProducto viaje : viajesProducto) {
-
-            if (
-                viaje.enTransito()
-                && !viaje.ocupaSoloFlota
-                && viaje.producto == producto
-            ) {
-                total += viaje.toneladas;
-            }
-        }
-
-        return total;
     }
 
     int viajesProductoEnCurso() {
@@ -10218,7 +9954,6 @@ class Main extends Agent {
         registrarPedidosDelDia();                // 2. planificar y comprometer
         actualizarVentanasRetiroDelDia();        // 2b. abrir la ventana de retiro del vacio
         abrirPosicionesConsolidacionDelDia();    // 3. abrir la capacidad de estiba del dia
-        abrirPosicionesCrossDockDelDia();        // 4. abrir la capacidad de cross dock del dia
         reprogramarReservasCapacidad();          // 4b. mover las posiciones no usadas (ADR-060)
         programarCrossDockDelDia();              // 5. cruzar lo que no necesita guardarse
         revisarTransferenciasPlanta();           // 6. sacar de planta solo lo necesario

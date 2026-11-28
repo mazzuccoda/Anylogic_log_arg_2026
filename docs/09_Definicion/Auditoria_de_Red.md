@@ -41,6 +41,8 @@ Las filas se escriben **en streaming**, no al cierre: una corrida interrumpida y
 
 Las dos últimas **no son tablas nuevas**: `costos_eventos` es `RegistroCostos.Cargo` (ADR-052) y `snapshot_capacidad_recursos` es la agenda de capacidad de ADR-060, ambas extendidas con `run_id` y con la identidad de la decisión. Copiarlas a una tabla propia crearía una segunda fuente de verdad de costos y un segundo calendario de capacidad.
 
+Al cierre se escribe además `acumulados_sitio.csv` (ADR-075), una fila por sitio e indicador (`run_id`, `escenario`, `replica`, `tipo_ubicacion`, `ubicacion`, `indicador`, `valor`; clave `run_id`, `tipo_ubicacion`, `ubicacion`, `indicador`): toneladas, contenedores y costo de consolidación de planta, depósitos y terminales, contenedores y costo de cross dock por depósito, y `toneladas_rebalanceadas_entre_depositos` / `rebalanceos_sin_destino` de la red. Es un resumen de cierre, **no** una de las seis tablas: no tiene reconciliación propia y sus importes no reemplazan a `costos_eventos`. Figura en el esquema y en el manifiesto.
+
 `asignaciones_capacidad_decisiones.csv` queda **deprecado**: era el antecesor parcial de `decisiones_alternativas` y se sigue escribiendo sólo cuando la auditoría está apagada.
 
 ### 4.1 Esquema publicado

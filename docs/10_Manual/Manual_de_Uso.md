@@ -195,6 +195,7 @@ Para responder **por qué** el modelo decidió lo que decidió —qué alternati
 | `costos_eventos.csv` | cargo devengado |
 | `snapshot_inventario.csv` | día, ubicación y producto |
 | `capacidad_por_dia.csv` | día, recurso y ubicación |
+| `acumulados_sitio.csv` | sitio e indicador acumulado de la campaña (consolidación, cross dock, rebalanceo) |
 
 Todas traen la **fecha de calendario** al lado de su día (ADR-071): `fecha = fecha_inicio_campania + día − 1`. La fecha de inicio sale de la columna `fecha_inicio_campania` de la hoja `Escenario` y, si el libro no la trae, del parámetro de corrida `fechaInicioCampania` (default `2026-04-01`); sin ninguna de las dos, las columnas quedan vacías y la corrida no cambia. Una fecha mal escrita no arranca la corrida: se espera `YYYY-MM-DD` o una celda de fecha de Excel.
 

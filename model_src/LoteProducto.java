@@ -11,11 +11,6 @@ class LoteProducto extends Agent {
     double diaProduccion = 0;
     EstadoLote estado = EstadoLote.EN_PLANTA;
     Agent ubicacionActual = null;
-    double costoAcumulado = 0;
-    Pedido pedidoAsignado = null;
-    Deposito depositoActual = null;
-    double diaIngresoDeposito = -1;
-    double costoAlmacenamientoLote = 0;
     double diaReserva = -1;
     String cliente = "";
     String calidad = "";
@@ -24,7 +19,6 @@ class LoteProducto extends Agent {
     EstadoComercialLote estadoComercial = EstadoComercialLote.ABIERTO;
 
     // ----- Variables -----
-    String codigoLoteExterno = "";
     boolean esStockInicial = false;
 
     // ----- Funciones -----

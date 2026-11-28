@@ -6,7 +6,6 @@ class Deposito extends Agent {
 
     // ----- Parámetros -----
     String idUbicacion = "";
-    String nombreDeposito = "Deposito";
     int idDeposito = 0;
     boolean habilitado = true;
     double costoJugoTnDia = 0;
@@ -17,8 +16,6 @@ class Deposito extends Agent {
 
     // ----- Variables -----
     double costoAlmacenamientoAcumulado = 0;
-    double toneladasRecibidasAcumuladas = 0;
-    double cantidadRecepciones = 0;
     double toneladasConsolidadas = 0;
     int contenedoresConsolidados = 0;
     double costoConsolidacionAcumulado = 0;
@@ -68,18 +65,6 @@ class Deposito extends Agent {
         }
     }
 
-    boolean puedeRecibir(TipoProducto producto, double toneladas) {
-        if (!habilitado) {
-            return false;
-        }
-
-        if (toneladas <= 0) {
-            return false;
-        }
-
-        return getEspacioDisponible(producto) >= toneladas;
-    }
-
     double getImporteFletePuerto(Terminal terminal, TipoProducto producto, double toneladas) {
         if (terminal == null) {
             return Double.POSITIVE_INFINITY;
@@ -121,19 +106,6 @@ class Deposito extends Agent {
         }
 
         return getDisponible(producto) >= toneladas;
-    }
-
-    double getDistanciaTerminal(Terminal terminal) {
-        if (terminal == null) {
-            return Double.POSITIVE_INFINITY;
-        }
-
-        Main modelo = (Main) getRootAgent();
-
-        return modelo.datos.distanciaKm(
-            idUbicacion,
-            terminal.idUbicacion
-        );
     }
 
     double getImporteConsolidacion(TipoProducto producto, double toneladas, int contenedores) {

@@ -5,14 +5,12 @@
 class Pedido extends Agent {
 
     // ----- Parámetros -----
-    int idPedido = 0;
     String codigoPedido = "";
     TipoProducto producto = TipoProducto.JUGO;
     double toneladasSolicitadas = 0;
     double toneladasReservadas = 0;
     double toneladasEntregadas = 0;
     Terminal puertoSalida = null;
-    Deposito depositoAsignado = null;
     String depositoComprometido = "";
     String material = "";
     double diaLlegada = 0;
@@ -20,30 +18,21 @@ class Pedido extends Agent {
     double diaReserva = -1;
     double diaEntrega = -1;
     EstadoPedido estado = EstadoPedido.PENDIENTE;
-    double costoFleteEstimado = 0;
-    double costoConsolidadoEstimado = 0;
-    double costoTotalEstimado = 0;
     double diasAtraso = 0;
     double toneladasDespachadas = 0;
-    double cantidadEnvios = 0;
     double enviosEntregados = 0;
     double costoFleteReal = 0;
     double costoConsolidacionReal = 0;
-    double costoLogisticoReal = 0;
-    boolean enviosGenerados = false;
-    LoteProducto loteSolicitado = null;
     Terminal terminalDestino = null;
     Naviera naviera = Naviera.SIN_DEFINIR;
     String incoterm = "";
     double fechaLimiteTerminal = -1;
-    EstrategiaLogistica estrategiaSeleccionada = EstrategiaLogistica.SIN_DEFINIR;
     TipoContenedor tipoContenedor = TipoContenedor.REEFER_40;
     double capacidadContenedorTon = 0;
     double cantidadContenedores = 0;
     ArrayList<ContenedorExportacion> contenedores = new ArrayList<ContenedorExportacion>();
     double costoEstimado = 0;
     double costoReal = 0;
-    boolean planificacionNuevaActiva = false;
     ArrayList<AsignacionPedido> asignaciones = new ArrayList<AsignacionPedido>();
 
     // ----- Variables -----
@@ -58,8 +47,6 @@ class Pedido extends Agent {
     String viajeBuque = "";
     boolean ventanaRetiroAbierta = false;
     boolean perdioCutoff = false;
-    boolean reprogramado = false;
-    int cantidadReprogramaciones = 0;
 
     // ----- Codigo de arranque (StartupCode) -----
     void onStartup() {
@@ -70,20 +57,6 @@ class Pedido extends Agent {
     }
 
     // ----- Funciones -----
-
-    int calcularCantidadContenedores() {
-        if (capacidadContenedorTon <= 0) {
-            error(
-                "Capacidad de contenedor inválida para pedido: "
-                + this
-            );
-            return 0;
-        }
-
-        return (int) Math.ceil(
-            toneladasSolicitadas / capacidadContenedorTon
-        );
-    }
 
     double toneladasAsignadasAcumuladas() {
         // Todo lo que el pedido llego a comprometer, en todos sus origenes (ADR-055). Las
@@ -175,30 +148,5 @@ class Pedido extends Agent {
         }
 
         return sitios.size();
-    }
-
-    java.util.List<AsignacionPedido> asignacionesActivas() {
-        java.util.List<AsignacionPedido> activas =
-            new java.util.ArrayList<AsignacionPedido>();
-
-        for (AsignacionPedido asignacion : asignaciones) {
-
-            if (asignacion.activa()) {
-                activas.add(asignacion);
-            }
-        }
-
-        return activas;
-    }
-
-    AsignacionPedido buscarAsignacion(String idAsignacion) {
-        for (AsignacionPedido asignacion : asignaciones) {
-
-            if (asignacion.idAsignacion.equals(idAsignacion)) {
-                return asignacion;
-            }
-        }
-
-        return null;
     }
 }
