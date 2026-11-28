@@ -384,22 +384,7 @@
 		<ActiveObjectClass>
 			<Id>1784231466968</Id>
 			<Name><![CDATA[Main]]></Name>
-			<StartupCode><![CDATA[depositos.clear();
-
-depositos.add(depFrinoa);
-depositos.add(depNorry);
-depositos.add(depBoreas);
-depositos.add(depRuta9);
-depositos.add(depDodero);
-depositos.add(depGrupoPaz);
-depositos.add(depControlUnion);
-
-terminales.clear();
-
-terminales.add(terminalZarate);
-terminales.add(terminalT4);
-
-cargarDatosEntrada();
+			<StartupCode><![CDATA[cargarDatosEntrada();
 inicializarFlotaProducto();
 cargarStockInicial();
 abrirAuditoriaRed();
@@ -5158,35 +5143,24 @@ if (!errores.isEmpty()) {
     );
 }
 
-// La red del modelo es un superconjunto de la del libro: un escenario puede no
-// declarar un deposito que existe en el canvas. Se lo saca de la coleccion en vez de
-// dejarlo pidiendo capacidades y tarifas que el libro no tiene por que traer (ADR-069).
-for (int i = depositos.size() - 1; i >= 0; i--) {
-    Deposito deposito = depositos.get(i);
+// La red fisica se crea desde la hoja Ubicacion, en el orden de sus filas: ese orden
+// es el desempate entre depositos equivalentes (ADR-077).
+depositos.clear();
 
-    if (!datos.existeUbicacion(deposito.idUbicacion)) {
-        deposito.habilitado = false;
-        depositos.remove(i);
-
-        traceln(
-            "Advertencia de datos: el libro no declara el deposito "
-            + deposito.idUbicacion
-            + ", que queda fuera de la red de esta corrida."
-        );
-    }
+for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
+    Deposito deposito = add_redDepositos();
+    deposito.set_idUbicacion(u.idUbicacion);
+    deposito.set_idDeposito(depositos.size() + 1);
+    depositos.add(deposito);
 }
 
-// El caso inverso si es un error: la red fisica son agentes del canvas (limitacion
-// declarada en ADR-069) y un deposito del libro sin agente no almacena nada. Sin este
-// aviso el sintoma aparece mucho despues como "la ubicacion no tiene capacidad".
-for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
-    if (u.habilitada && buscarDeposito(u.idUbicacion) == null) {
-        error(
-            "El libro declara el deposito " + u.idUbicacion
-            + " pero la red del modelo no tiene un agente Deposito para el:"
-            + " hay que agregarlo en Main (ADR-069)."
-        );
-    }
+terminales.clear();
+
+for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("TERMINAL")) {
+    Terminal terminal = add_redTerminales();
+    terminal.set_idUbicacion(u.idUbicacion);
+    terminal.set_idTerminal(terminales.size() + 1);
+    terminales.add(terminal);
 }
 
 aplicarEscenario();
@@ -17106,7 +17080,7 @@ alternativa.contenedores =
 				</EmbeddedObject>
 				<EmbeddedObject>
 					<Id>1784377437359</Id>
-					<Name><![CDATA[depFrinoa]]></Name>
+					<Name><![CDATA[redDepositos]]></Name>
 					<X>780</X><Y>-960</Y>
 					<Label><X>-45</X><Y>-35</Y></Label>
 					<PublicFlag>false</PublicFlag>
@@ -17126,15 +17100,9 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["FRINOA"]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[1]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[habilitado]]></Name>
@@ -17155,9 +17123,9 @@ alternativa.contenedores =
 							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
 						</Parameter>
 					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
+					<ReplicationFlag>true</ReplicationFlag>
 					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
+						<Code><![CDATA[0]]></Code>
 					</Replication>
 					<CollectionType>ARRAY_LIST_BASED</CollectionType>
 					<InEnvironment>true</InEnvironment>
@@ -17182,470 +17150,8 @@ alternativa.contenedores =
 					</QuantityColumn>
 				</EmbeddedObject>
 				<EmbeddedObject>
-					<Id>1795000000011</Id>
-					<Name><![CDATA[depGrupoPaz]]></Name>
-					<X>1020</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["GRUPO_PAZ"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[6]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1795000000012</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1795000000021</Id>
-					<Name><![CDATA[depControlUnion]]></Name>
-					<X>1140</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["CONTROL_UNION"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[7]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1795000000022</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377572779</Id>
-					<Name><![CDATA[depNorry]]></Name>
-					<X>540</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["NORRY"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[2]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377572777</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377582465</Id>
-					<Name><![CDATA[depBoreas]]></Name>
-					<X>420</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["BOREAS"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[3]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377582463</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377590799</Id>
-					<Name><![CDATA[depRuta9]]></Name>
-					<X>900</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["RUTA9"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[4]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377590797</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377637563</Id>
-					<Name><![CDATA[depDodero]]></Name>
-					<X>660</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["DODERO"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[5]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377637561</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
 					<Id>1784395031680</Id>
-					<Name><![CDATA[terminalZarate]]></Name>
+					<Name><![CDATA[redTerminales]]></Name>
 					<X>420</X><Y>-880</Y>
 					<Label><X>-40</X><Y>-35</Y></Label>
 					<PublicFlag>false</PublicFlag>
@@ -17665,15 +17171,9 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["ZARATE"]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[idTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[1]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[capacidadDiariaTn]]></Name>
@@ -17688,9 +17188,9 @@ alternativa.contenedores =
 							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
 						</Parameter>
 					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
+					<ReplicationFlag>true</ReplicationFlag>
 					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
+						<Code><![CDATA[0]]></Code>
 					</Replication>
 					<CollectionType>ARRAY_LIST_BASED</CollectionType>
 					<InEnvironment>true</InEnvironment>
@@ -17707,77 +17207,6 @@ alternativa.contenedores =
 					<InitializationType>SPECIFIED_NUMBER</InitializationType>
 					<InitializationDatabaseTableQuery>
 						<Id>1784395031678</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784395041036</Id>
-					<Name><![CDATA[terminalT4]]></Name>
-					<X>560</X><Y>-880</Y>
-					<Label><X>-40</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Terminal]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Terminal]]></ClassName>
-							<ItemName><![CDATA[1784232148452]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["T4"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[2]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[capacidadDiariaTn]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitada]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadDescargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784395041034</Id>
 						<TableReference>
 						</TableReference>
 					</InitializationDatabaseTableQuery>
@@ -22103,57 +21532,57 @@ if (!retirado) {
 					<ShowLegend>true</ShowLegend>
 					<DataItem>
 					<Id>1784388762399</Id>
-					<Expression><![CDATA[depFrinoa.getStock(TipoProducto.JUGO)
-+ depFrinoa.getStock(TipoProducto.CASCARA)
-+ depFrinoa.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("FRINOA", TipoProducto.JUGO)
++ inventario.stock("FRINOA", TipoProducto.CASCARA)
++ inventario.stock("FRINOA", TipoProducto.ACEITE)]]></Expression>
 					<Color>-9807155</Color>
 						<Title><![CDATA[Frinoa]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388812835</Id>
-					<Expression><![CDATA[depNorry.getStock(TipoProducto.JUGO)
-+ depNorry.getStock(TipoProducto.CASCARA)
-+ depNorry.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("NORRY", TipoProducto.JUGO)
++ inventario.stock("NORRY", TipoProducto.CASCARA)
++ inventario.stock("NORRY", TipoProducto.ACEITE)]]></Expression>
 					<Color>-2987746</Color>
 						<Title><![CDATA[Norry]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388833092</Id>
-					<Expression><![CDATA[depBoreas.getStock(TipoProducto.JUGO)
-+ depBoreas.getStock(TipoProducto.CASCARA)
-+ depBoreas.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("BOREAS", TipoProducto.JUGO)
++ inventario.stock("BOREAS", TipoProducto.CASCARA)
++ inventario.stock("BOREAS", TipoProducto.ACEITE)]]></Expression>
 					<Color>-2448096</Color>
 						<Title><![CDATA[Boreas]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388849973</Id>
-					<Expression><![CDATA[depRuta9.getStock(TipoProducto.JUGO)
-+ depRuta9.getStock(TipoProducto.CASCARA)
-+ depRuta9.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("RUTA9", TipoProducto.JUGO)
++ inventario.stock("RUTA9", TipoProducto.CASCARA)
++ inventario.stock("RUTA9", TipoProducto.ACEITE)]]></Expression>
 					<Color>-9728477</Color>
 						<Title><![CDATA[Ruta9]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388872861</Id>
-					<Expression><![CDATA[depDodero.getStock(TipoProducto.JUGO)
-+ depDodero.getStock(TipoProducto.CASCARA)
-+ depDodero.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("DODERO", TipoProducto.JUGO)
++ inventario.stock("DODERO", TipoProducto.CASCARA)
++ inventario.stock("DODERO", TipoProducto.ACEITE)]]></Expression>
 					<Color>-16728065</Color>
 						<Title><![CDATA[Dodero]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1795000000031</Id>
-					<Expression><![CDATA[depGrupoPaz.getStock(TipoProducto.JUGO)
-+ depGrupoPaz.getStock(TipoProducto.CASCARA)
-+ depGrupoPaz.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("GRUPO_PAZ", TipoProducto.JUGO)
++ inventario.stock("GRUPO_PAZ", TipoProducto.CASCARA)
++ inventario.stock("GRUPO_PAZ", TipoProducto.ACEITE)]]></Expression>
 					<Color>-6579601</Color>
 						<Title><![CDATA[Grupo Paz]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1795000000032</Id>
-					<Expression><![CDATA[depControlUnion.getStock(TipoProducto.JUGO)
-+ depControlUnion.getStock(TipoProducto.CASCARA)
-+ depControlUnion.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("CONTROL_UNION", TipoProducto.JUGO)
++ inventario.stock("CONTROL_UNION", TipoProducto.CASCARA)
++ inventario.stock("CONTROL_UNION", TipoProducto.ACEITE)]]></Expression>
 					<Color>-16744320</Color>
 						<Title><![CDATA[Control Union]]></Title>
 					</DataItem>

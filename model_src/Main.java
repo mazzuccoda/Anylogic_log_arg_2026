@@ -181,15 +181,8 @@ class Main extends Agent {
 
     // ----- Objetos embebidos (poblaciones y bloques de flowchart) -----
     //  planta
-    //  depFrinoa
-    //  depGrupoPaz
-    //  depControlUnion
-    //  depNorry
-    //  depBoreas
-    //  depRuta9
-    //  depDodero
-    //  terminalZarate
-    //  terminalT4
+    //  redDepositos
+    //  redTerminales
     //  pedidos
     //  envios
     //  flotaPortacontenedores
@@ -211,21 +204,6 @@ class Main extends Agent {
 
     // ----- Codigo de arranque (StartupCode) -----
     void onStartup() {
-        depositos.clear();
-
-        depositos.add(depFrinoa);
-        depositos.add(depNorry);
-        depositos.add(depBoreas);
-        depositos.add(depRuta9);
-        depositos.add(depDodero);
-        depositos.add(depGrupoPaz);
-        depositos.add(depControlUnion);
-
-        terminales.clear();
-
-        terminales.add(terminalZarate);
-        terminales.add(terminalT4);
-
         cargarDatosEntrada();
         inicializarFlotaProducto();
         cargarStockInicial();
@@ -1275,35 +1253,24 @@ class Main extends Agent {
             );
         }
 
-        // La red del modelo es un superconjunto de la del libro: un escenario puede no
-        // declarar un deposito que existe en el canvas. Se lo saca de la coleccion en vez de
-        // dejarlo pidiendo capacidades y tarifas que el libro no tiene por que traer (ADR-069).
-        for (int i = depositos.size() - 1; i >= 0; i--) {
-            Deposito deposito = depositos.get(i);
+        // La red fisica se crea desde la hoja Ubicacion, en el orden de sus filas: ese orden
+        // es el desempate entre depositos equivalentes (ADR-077).
+        depositos.clear();
 
-            if (!datos.existeUbicacion(deposito.idUbicacion)) {
-                deposito.habilitado = false;
-                depositos.remove(i);
-
-                traceln(
-                    "Advertencia de datos: el libro no declara el deposito "
-                    + deposito.idUbicacion
-                    + ", que queda fuera de la red de esta corrida."
-                );
-            }
+        for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
+            Deposito deposito = add_redDepositos();
+            deposito.set_idUbicacion(u.idUbicacion);
+            deposito.set_idDeposito(depositos.size() + 1);
+            depositos.add(deposito);
         }
 
-        // El caso inverso si es un error: la red fisica son agentes del canvas (limitacion
-        // declarada en ADR-069) y un deposito del libro sin agente no almacena nada. Sin este
-        // aviso el sintoma aparece mucho despues como "la ubicacion no tiene capacidad".
-        for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
-            if (u.habilitada && buscarDeposito(u.idUbicacion) == null) {
-                error(
-                    "El libro declara el deposito " + u.idUbicacion
-                    + " pero la red del modelo no tiene un agente Deposito para el:"
-                    + " hay que agregarlo en Main (ADR-069)."
-                );
-            }
+        terminales.clear();
+
+        for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("TERMINAL")) {
+            Terminal terminal = add_redTerminales();
+            terminal.set_idUbicacion(u.idUbicacion);
+            terminal.set_idTerminal(terminales.size() + 1);
+            terminales.add(terminal);
         }
 
         aplicarEscenario();
