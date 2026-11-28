@@ -133,3 +133,11 @@ La regla de todas las etapas: **ningún resultado cambia**. Si un número se mue
 - No hubo rebalanceo entre depósitos (0 tn) y se registraron 980 intentos sin destino.
 
 `Inventario_del_Modelo.md` y `Agentes.md` todavía nombran algunos campos borrados; se regeneran en la etapa 5.
+
+## 8. Resultado de la etapa 2
+
+**Caminos viejos retirados (ADR-076).** Se borraron los dos interruptores, sus ramas y `flotaProductoAlcanza()`, que quedó sin llamadas. Las dos columnas del Excel siguen siendo opcionales: vacías o `true` se ignoran y `false` aborta la carga con un mensaje claro. El rebalanceo entre depósitos sigue con camión-día, como antes.
+
+**Verificación.** Compila en PLE, la campaña del maestro termina sin excepción y las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la etapa 1, que ya era igual a la línea base. Tablero: 29 439 tn, 72 %, 8 453 166 USD.
+
+Quedan declarados sin uso los códigos de motivo `SIN_FLOTA_PLANTA_DEPOSITO` y `SIN_FLOTA_GRANEL_TERMINAL` de `AlternativaCircuito`; se conservan porque el catálogo de motivos está documentado en `Auditoria_de_Red.md`.

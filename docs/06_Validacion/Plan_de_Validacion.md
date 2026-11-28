@@ -744,6 +744,8 @@ El caso base es **CAP-00** (capacidad de red sin tocar): 32 posiciones reservada
 
 ### CAP-11 Regresion con la agenda apagada (corrida directa)
 
+> Histórico: el interruptor se retiró en ADR-076 y el caso ya no se puede correr.
+
 **Esperado:** con `permite_reserva_capacidad_futura = false` el modelo reproduce exactamente la conducta anterior a ADR-060.
 
 **Medido:** libro `CAP-11-sin-agenda.xlsx` contra CAP-00: **0 reservas creadas**, las mismas 160 filas de `capacidad_por_dia.csv` con **0 diferencias de ocupacion**, y las decisiones del evaluador **identicas** pedido por pedido. La unica diferencia es la que tiene que estar: sin agenda, DODERO acumula 55 contenedor-dia de cola esperando posicion; con agenda, esa espera es planificada y la cola es 0.
@@ -892,7 +894,7 @@ Doce casos. El barrido **no** se corrio en esta tanda por pedido explicito: la e
 | V-FLOTA-MD-09 | El cross dock solo cruza si el viaje llega dentro de la jornada | **Verificado** por lectura de codigo y corrida: `cruceLlegaEnElDia()` exige llegada antes del fin del dia y, si no, la alternativa se descarta con `CRUCE_SIN_LLEGADA_EN_EL_DIA`. Con los libros usados el cross dock sigue sin ganar el ranking, igual que en ADR-054 |
 | V-FLOTA-MD-10 | La evaluacion no muta la agenda | **Verificado** por construccion auditada: `evaluarDisponibilidadFlotaProducto()` trabaja sobre una copia `double[]` de las fechas de disponibilidad y no crea viajes; el unico punto que escribe `disponibleDesde` es `programarViajeProducto()` (y la liberacion de `cancelarViajeProducto()`) |
 | V-FLOTA-MD-11 | Un tramo sin distancia declarada no aborta la corrida | **Verificado** por corrida: antes de la correccion la campana abortaba con `Falta la distancia ZARATE -> PLANTA`; con la lectura simetrica corre y el tramo faltante daria `RUTA_SIN_DISTANCIA` |
-| V-FLOTA-MD-12 | Interruptor de regresion | **Verificado** por corrida pareada: con `habilita_flota_producto_multidiaria = false` el libro vigente da 988 viajes planta→deposito, 23 417 tn transferidas, 27 % de servicio y 14 611 tn exportadas, y con la agenda encendida 989 viajes y los mismos 23 417 tn, 27 % y 14 611 tn. El caso donde la flota no restringe **no se distorsiona** |
+| V-FLOTA-MD-12 | Interruptor de regresion (histórico, retirado en ADR-076) | **Verificado** por corrida pareada: con `habilita_flota_producto_multidiaria = false` el libro vigente da 988 viajes planta→deposito, 23 417 tn transferidas, 27 % de servicio y 14 611 tn exportadas, y con la agenda encendida 989 viajes y los mismos 23 417 tn, 27 % y 14 611 tn. El caso donde la flota no restringe **no se distorsiona** |
 
 **No observados:** la cancelacion de viajes por perder el cut-off (`politica_reprogramacion_buque = CANCELAR`) esta implementada y auditada por C-04, pero los libros usados corren con la politica `CONTINUAR`, asi que la ruta no se ejercito. Tampoco se ejercito `SIN_CAMIONES_CONFIGURADOS` (ningun libro declara flota cero).
 
@@ -904,7 +906,7 @@ Doce casos. El barrido **no** se corrio en esta tanda por pedido explicito: la e
 |---|---|---|
 | Build | — | `Build completed successfully`, 0 errores |
 | Campana completa, agenda encendida | `datos/entrada_ejemplo.xlsx` | 365 dias `Finished` sin excepciones; 1 553 viajes programados y los 1 553 iniciados, espera 0,0 d, 989 viajes planta→deposito, 23 417 tn transferidas, pico de 94 camiones en ruta de 500, servicio 27 %, exportado 14 611 tn |
-| Campana completa, agenda apagada | libro vigente con `habilita_flota_producto_multidiaria = false` | 365 dias `Finished`; 988 viajes, 23 417 tn, servicio 27 %, exportado 14 611 tn |
+| Campana completa, agenda apagada (histórico, ADR-076) | libro vigente con `habilita_flota_producto_multidiaria = false` | 365 dias `Finished`; 988 viajes, 23 417 tn, servicio 27 %, exportado 14 611 tn |
 | Flota chica, agenda encendida | 3 camiones, 10 h | 365 dias `Finished`; utilizacion 91 %, 566 de 578 viajes programados, espera 1,4 d, 25 tn en transito al cierre, servicio 6 %, exportado 7 536 tn |
 | Flota chica, agenda apagada | 3 camiones, 10 h | 365 dias `Finished`; utilizacion 7 %, 548 viajes, servicio 4 %, exportado 7 436 tn |
 

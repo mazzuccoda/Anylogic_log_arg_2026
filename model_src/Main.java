@@ -758,10 +758,8 @@ class Main extends Agent {
             // Lo reservado para un viaje que todavia no salio ya esta saliendo: volver a
             // pedirlo programaria dos veces el mismo desborde (ADR-061). La politica no
             // cambia; cambia que ahora la salida tarda.
-            if (usaFlotaMultidiaria()) {
-                toneladas =
-                    max(0, toneladas - toneladasComprometidasParaViajesDe(producto));
-            }
+            toneladas =
+                max(0, toneladas - toneladasComprometidasParaViajesDe(producto));
 
             boolean critica = plantaEnSobrecargaCritica(producto);
 
@@ -1664,91 +1662,7 @@ class Main extends Agent {
         // Con la agenda de camiones el movimiento deja de ser instantaneo: se programan viajes
         // fisicos, el producto sale al salir el viaje y entra al llegar (ADR-061). El flete y el
         // ingreso al deposito se devengan en esos dos momentos, no aca.
-        if (usaFlotaMultidiaria()) {
-            return programarTransferenciaLote(lote, destino, toneladas, cruza);
-        }
-
-        double aMover = min(
-            min(toneladas, inventario.libreDeLoteEn(lote.idLote, "PLANTA")),
-            destino.getEspacioDisponible(lote.producto)
-        );
-
-        if (aMover <= 0.0001) {
-            return 0;
-        }
-
-        // La flota del dia acota el movimiento: se mueve lo que entra en los viajes que
-        // todavia se pueden hacer hoy, y el resto queda en planta (ADR-044).
-        double camionDiaPorViaje =
-            camionDiaViaje("PLANTA", destino.idUbicacion);
-
-        int viajesPosibles = (int) floor(
-            flotaProductoLibreHoy() / camionDiaPorViaje + 0.0001
-        );
-
-        if (viajesPosibles <= 0) {
-            return 0;
-        }
-
-        aMover = min(
-            aMover,
-            viajesPosibles * datos.escenario.capacidadCamionTn
-        );
-
-        double movidas = inventario.moverLote(
-            lote.idLote,
-            "PLANTA",
-            destino.idUbicacion,
-            aMover,
-            time()
-        );
-
-        if (movidas <= 0.0001) {
-            return 0;
-        }
-
-        tomarFlotaProducto(
-            "PLANTA",
-            destino.idUbicacion,
-            viajesNecesariosCamion(movidas)
-        );
-
-        actualizarUbicacionLote(lote);
-
-        double costoViaje = registrarFleteProducto(
-            "PLANTA",
-            destino.idUbicacion,
-            lote.producto,
-            movidas,
-            viajesNecesariosCamion(movidas),
-            "" + lote.idLote,
-            "",
-            EstrategiaLogistica.SIN_DEFINIR,
-            "TRA-" + diaCampania() + "-" + lote.idLote + "-" + destino.idUbicacion
-                + "-" + cantidadTransferenciasDepositos
-        );
-
-        costoFletePlantaDeposito += costoViaje;
-
-        // El ingreso al almacenamiento lo paga el producto que se queda; el que cruza en cross
-        // dock no entra al stock y no lo paga (ADR-053).
-        if (!cruza) {
-
-            registrarInDeposito(
-                destino.idUbicacion,
-                lote.producto,
-                movidas,
-                "" + lote.idLote,
-                "",
-                "IN-" + diaCampania() + "-" + lote.idLote + "-" + destino.idUbicacion
-                    + "-" + cantidadTransferenciasDepositos
-            );
-        }
-
-        toneladasTransferidasDepositos += movidas;
-        cantidadTransferenciasDepositos++;
-
-        return movidas;
+        return programarTransferenciaLote(lote, destino, toneladas, cruza);
     }
 
     void actualizarUbicacionLote(LoteProducto lote) {
@@ -2190,44 +2104,31 @@ class Main extends Agent {
             return 0;
         }
 
-        if (usaFlotaMultidiaria()) {
-
-            // Cruzar exige que el camion llegue dentro de la jornada: si no, el producto tendria
-            // que dormir en el sitio y eso ya no es cross dock (ADR-010, ADR-061).
-            if (!cruceLlegaEnElDia("PLANTA", sitio.idUbicacion, toneladas)) {
-                contarDescarteFlota(
-                    ViajeProducto.CRUCE_SIN_LLEGADA_EN_EL_DIA, pedido.codigoPedido);
-                crossDockReprogramados++;
-                return 0;
-            }
-
-            ResultadoDisponibilidadFlota disponibilidad =
-                evaluarDisponibilidadFlotaProducto(
-                    "PLANTA", sitio.idUbicacion, toneladas, time(), floor(time()) + 1);
-
-            if (!disponibilidad.puedeProgramarAlgo()) {
-                contarDescarteFlota(
-                    disponibilidad.motivo.isEmpty()
-                    ? ViajeProducto.SIN_FLOTA_ANTES_CUTOFF
-                    : disponibilidad.motivo,
-                    pedido.codigoPedido);
-                crossDockReprogramados++;
-                return 0;
-            }
-
-            // Se cruza lo que la flota puede llevar hoy: el resto vuelve a competir manana.
-            toneladas = min(toneladas, disponibilidad.toneladasProgramables);
-
-        } else if (
-            !flotaProductoAlcanza(
-                "PLANTA",
-                sitio.idUbicacion,
-                toneladas
-            )
-        ) {
+        // Cruzar exige que el camion llegue dentro de la jornada: si no, el producto tendria
+        // que dormir en el sitio y eso ya no es cross dock (ADR-010, ADR-061).
+        if (!cruceLlegaEnElDia("PLANTA", sitio.idUbicacion, toneladas)) {
+            contarDescarteFlota(
+                ViajeProducto.CRUCE_SIN_LLEGADA_EN_EL_DIA, pedido.codigoPedido);
             crossDockReprogramados++;
             return 0;
         }
+
+        ResultadoDisponibilidadFlota disponibilidad =
+            evaluarDisponibilidadFlotaProducto(
+                "PLANTA", sitio.idUbicacion, toneladas, time(), floor(time()) + 1);
+
+        if (!disponibilidad.puedeProgramarAlgo()) {
+            contarDescarteFlota(
+                disponibilidad.motivo.isEmpty()
+                ? ViajeProducto.SIN_FLOTA_ANTES_CUTOFF
+                : disponibilidad.motivo,
+                pedido.codigoPedido);
+            crossDockReprogramados++;
+            return 0;
+        }
+
+        // Se cruza lo que la flota puede llevar hoy: el resto vuelve a competir manana.
+        toneladas = min(toneladas, disponibilidad.toneladasProgramables);
 
         // El cupo de cross dock se toma como reserva de la asignacion y no como un conteo
         // aparte: asi el contenedor que cruza tiene su posicion y la agenda no cuenta dos veces
@@ -2449,10 +2350,7 @@ class Main extends Agent {
         // medida. Sin agenda sigue vigente ADR-044 y el balde es la restriccion.
         flotaProductoOfrecidaHoy = datos.escenario.camionesProducto;
 
-        flotaProductoUsadaHoy =
-            usaFlotaMultidiaria()
-            ? camionesProductoEnRuta(time())
-            : 0;
+        flotaProductoUsadaHoy = camionesProductoEnRuta(time());
 
         flotaPortacontenedores.set_capacity(
             datos.escenario.camionesPortacontenedor
@@ -5301,14 +5199,6 @@ class Main extends Agent {
         }
     }
 
-    boolean flotaProductoAlcanza(String idOrigen, String idDestino, double toneladas) {
-        // El movimiento es todo o nada: si la flota del dia no alcanza para el pedido
-        // entero, no se mueve nada (ADR-010).
-        return flotaProductoLibreHoy() + 0.0001
-            >= viajesNecesariosCamion(toneladas)
-            * camionDiaViaje(idOrigen, idDestino);
-    }
-
     int diaCampania() {
         // Las tarifas reales cambian por mes: el dia de campania es la clave con la que
         // se resuelve cual esta vigente (ADR-051).
@@ -5953,7 +5843,6 @@ class Main extends Agent {
         // para poder medir despues cuanto cuesta la saturacion.
         if (
             toneladas <= 0.0001
-            && usaAgendaCapacidad()
             && alternativa.toneladasSinRestriccionCapacidad > 0.0001
         ) {
 
@@ -6070,17 +5959,6 @@ class Main extends Agent {
                 return;
             }
 
-            // Con la agenda esto ya se resolvio en acotarAlternativaPorFlota(): el volumen
-            // viene acotado a los viajes que llegan hoy (ADR-061).
-            if (
-                !usaFlotaMultidiaria()
-                && !flotaProductoAlcanza("PLANTA", alternativa.idOrigen, toneladas)
-            ) {
-                alternativa.descartar(
-            AlternativaCircuito.SIN_FLOTA_PLANTA_DEPOSITO, "sin flota de producto planta-deposito");
-                return;
-            }
-
         } else {
 
             if (
@@ -6089,16 +5967,6 @@ class Main extends Agent {
             ) {
                 alternativa.descartar(
             AlternativaCircuito.SIN_STOCK, "sin stock libre en " + alternativa.idOrigen);
-                return;
-            }
-
-            if (
-                alternativa.circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL
-                && !usaFlotaMultidiaria()
-                && !flotaProductoAlcanza(alternativa.idOrigen, terminal, toneladas)
-            ) {
-                alternativa.descartar(
-            AlternativaCircuito.SIN_FLOTA_GRANEL_TERMINAL, "sin flota de producto para el granel a terminal");
                 return;
             }
         }
@@ -6642,23 +6510,18 @@ class Main extends Agent {
         int desdeDia = cruza ? diaCampania() : primerDiaVentanaCapacidad(pedido);
         int hastaDia = cruza ? diaCampania() : ultimoDiaVentanaCapacidad(pedido);
 
-        boolean reservaPosiciones = usaAgendaCapacidad() || cruza;
+        double capacidadContenedor =
+            obtenerCapacidadContenedorTon(pedido.producto, pedido.material);
 
-        if (reservaPosiciones) {
+        aReservar =
+            min(
+                aReservar,
+                capacidadDisponibleEnVentana(
+                    tipoRecurso, sitioRecurso, desdeDia, hastaDia)
+                * capacidadContenedor);
 
-            double capacidadContenedor =
-                obtenerCapacidadContenedorTon(pedido.producto, pedido.material);
-
-            aReservar =
-                min(
-                    aReservar,
-                    capacidadDisponibleEnVentana(
-                        tipoRecurso, sitioRecurso, desdeDia, hastaDia)
-                    * capacidadContenedor);
-
-            if (aReservar <= 0.0001) {
-                return 0;
-            }
+        if (aReservar <= 0.0001) {
+            return 0;
         }
 
         AsignacionPedido asignacion =
@@ -6688,35 +6551,32 @@ class Main extends Agent {
         asignacion.toneladasAsignadas = reservadas;
         asignacion.toneladasReservadasActivas = reservadas;
 
-        if (reservaPosiciones) {
+        int necesarias =
+            contenedoresNecesarios(pedido.producto, pedido.material, reservadas);
 
-            int necesarias =
-                contenedoresNecesarios(pedido.producto, pedido.material, reservadas);
+        java.util.List<ReservaCapacidad> posiciones =
+            reservarCapacidad(
+                asignacion.idAsignacion,
+                pedido.codigoPedido,
+                tipoRecurso,
+                sitioRecurso,
+                desdeDia,
+                hastaDia,
+                necesarias);
 
-            java.util.List<ReservaCapacidad> posiciones =
-                reservarCapacidad(
-                    asignacion.idAsignacion,
-                    pedido.codigoPedido,
-                    tipoRecurso,
-                    sitioRecurso,
-                    desdeDia,
-                    hastaDia,
-                    necesarias);
+        if (posiciones.size() < necesarias) {
 
-            if (posiciones.size() < necesarias) {
+            // No deberia pasar: la capacidad se verifico contra la misma agenda un
+            // instante antes. Si pasa, la agenda dejo de ser una restriccion.
+            error(
+                "La asignacion " + asignacion.idAsignacion
+                + " reservo " + reservadas + " tn en " + sitioRecurso
+                + " y solo consiguio " + posiciones.size()
+                + " de " + necesarias + " posiciones.");
+        }
 
-                // No deberia pasar: la capacidad se verifico contra la misma agenda un
-                // instante antes. Si pasa, la agenda dejo de ser una restriccion.
-                error(
-                    "La asignacion " + asignacion.idAsignacion
-                    + " reservo " + reservadas + " tn en " + sitioRecurso
-                    + " y solo consiguio " + posiciones.size()
-                    + " de " + necesarias + " posiciones.");
-            }
-
-            if (cruza) {
-                operacionesCrossDock += posiciones.size();
-            }
+        if (cruza) {
+            operacionesCrossDock += posiciones.size();
         }
 
         if (reservadas + 0.0001 < pedido.toneladasSolicitadas) {
@@ -6961,11 +6821,6 @@ class Main extends Agent {
 
         alternativa.idUbicacionCapacidad = cruza ? idOrigen : sitioEstiba;
 
-        if (!usaAgendaCapacidad()) {
-            acotarAlternativaPorFlota(pedido, alternativa);
-            return alternativa;
-        }
-
         // Capacidad antes que costo (ADR-060): cuantos contenedores puede procesar el sitio
         // entre la apertura del retiro y el cut-off. El cross dock se ejecuta el mismo dia en
         // que el producto cruza, asi que su ventana es hoy.
@@ -7096,9 +6951,7 @@ class Main extends Agent {
         // Un contenedor por posicion reservada (ADR-060): no se arma un contenedor que el sitio
         // no puede procesar dentro de la ventana, por mas stock reservado que haya.
         int posicionesLibres =
-            (usaAgendaCapacidad() || asignacion.esCrossDock)
-            ? reservasLibresDe(asignacion.idAsignacion)
-            : Integer.MAX_VALUE;
+            reservasLibresDe(asignacion.idAsignacion);
 
         int creados = 0;
 
@@ -7337,23 +7190,17 @@ class Main extends Agent {
 
         if (toneladas > 0.0001) {
 
-            if (usaFlotaMultidiaria()) {
+        // Con la agenda el motivo deja de ser "no entra en la jornada": es sin camiones,
+            // sin camion antes de la fecha o solo una parte (ADR-061).
+            ResultadoDisponibilidadFlota disponibilidad =
+                evaluarDisponibilidadFlotaProducto(
+                    "PLANTA", deposito.idUbicacion, toneladas, time(),
+                    limiteLlegadaTransferencia("PLANTA", deposito.idUbicacion, toneladas));
 
-                // Con la agenda el motivo deja de ser "no entra en la jornada": es sin camiones,
-                // sin camion antes de la fecha o solo una parte (ADR-061).
-                ResultadoDisponibilidadFlota disponibilidad =
-                    evaluarDisponibilidadFlotaProducto(
-                        "PLANTA", deposito.idUbicacion, toneladas, time(),
-                        limiteLlegadaTransferencia("PLANTA", deposito.idUbicacion, toneladas));
-
-                if (!disponibilidad.puedeProgramarAlgo()) {
-                    return disponibilidad.motivo.isEmpty()
-                        ? ViajeProducto.SIN_FLOTA_ANTES_CUTOFF
-                        : disponibilidad.motivo;
-                }
-
-            } else if (!flotaProductoAlcanza("PLANTA", deposito.idUbicacion, toneladas)) {
-                return "SIN_FLOTA";
+            if (!disponibilidad.puedeProgramarAlgo()) {
+                return disponibilidad.motivo.isEmpty()
+                    ? ViajeProducto.SIN_FLOTA_ANTES_CUTOFF
+                    : disponibilidad.motivo;
             }
         }
 
@@ -8000,15 +7847,6 @@ class Main extends Agent {
         return contarContenedores(EstadoContenedor.CREADO);
     }
 
-    boolean usaAgendaCapacidad() {
-        // Interruptor maestro de la capacidad finita (ADR-060). Con el permiso apagado la
-        // agenda no reserva nada y el modelo vuelve a la conducta anterior: la capacidad se
-        // verifica el dia de la operacion y la futura es solo diagnostico.
-        return datos != null
-            && datos.escenario != null
-            && datos.escenario.permiteReservaCapacidadFutura;
-    }
-
     String claveRecurso(String tipoRecurso, String idUbicacion) {
         // La unidad de capacidad es el par recurso-sitio: la consolidacion y el cross dock de
         // un mismo deposito son cupos distintos y no se prestan posiciones (ADR-041).
@@ -8344,10 +8182,6 @@ class Main extends Agent {
         // Paso diario: una posicion que no se uso el dia comprometido no se pierde y tampoco
         // bloquea el sitio. Se mueve al proximo dia con lugar dentro de la ventana; si no queda
         // ninguno antes del cut-off, se libera con motivo y el contenedor queda sin posicion.
-        if (!usaAgendaCapacidad()) {
-            return;
-        }
-
         int hoy = diaCampania();
 
         for (ReservaCapacidad reserva : reservasCapacidad) {
@@ -8774,14 +8608,6 @@ class Main extends Agent {
         }
     }
 
-    boolean usaFlotaMultidiaria() {
-        // Interruptor de regresion (ADR-061): en false corre la capacidad diaria agregada de
-        // ADR-044, con el movimiento instantaneo y sin transito.
-        return datos != null
-            && datos.escenario != null
-            && datos.escenario.habilitaFlotaProductoMultidiaria;
-    }
-
     void inicializarFlotaProducto() {
         // Los camiones se crean una sola vez por corrida, despues de leer el escenario. No se
         // recrean cada dia: un camion que salio sigue ocupado manana, y eso es todo el cambio
@@ -8790,10 +8616,6 @@ class Main extends Agent {
         viajesProducto.clear();
         viajeProductoPorId.clear();
         siguienteIdViajeProducto = 1;
-
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
 
         int cantidad = datos.escenario.camionesProducto;
 
@@ -9375,10 +9197,6 @@ class Main extends Agent {
     }
 
     void iniciarViajesProductoDelDia() {
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
-
         double finDelDia = floor(time()) + 1;
 
         for (ViajeProducto viaje : new java.util.ArrayList<ViajeProducto>(viajesProducto)) {
@@ -9402,10 +9220,6 @@ class Main extends Agent {
     }
 
     void recibirViajesProductoDelDia() {
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
-
         double finDelDia = floor(time()) + 1;
 
         for (ViajeProducto viaje : new java.util.ArrayList<ViajeProducto>(viajesProducto)) {
@@ -9420,10 +9234,6 @@ class Main extends Agent {
     }
 
     void completarViajesProductoDelDia() {
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
-
         double finDelDia = floor(time()) + 1;
 
         for (ViajeProducto viaje : new java.util.ArrayList<ViajeProducto>(viajesProducto)) {
@@ -9547,10 +9357,6 @@ class Main extends Agent {
     }
 
     void medirFlotaDelDia() {
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
-
         int enRuta = camionesProductoEnRuta(time());
 
         picoCamionesProductoEnRuta = max(picoCamionesProductoEnRuta, enRuta);
@@ -9574,10 +9380,6 @@ class Main extends Agent {
         // C-04: la agenda de camiones tiene que ser fisicamente posible. Un camion con dos
         // viajes al mismo tiempo o un viaje que ingresa carga que nunca retiro son errores del
         // modelo, no datos (ADR-061).
-        if (!usaFlotaMultidiaria()) {
-            return;
-        }
-
         java.util.List<String> errores = new java.util.ArrayList<String>();
 
         for (UnidadFlotaProducto camion : unidadesFlotaProducto) {
@@ -9704,10 +9506,6 @@ class Main extends Agent {
         // stock (ADR-010). Con viajes fisicos eso deja de ser gratis: si el camion no llega dentro
         // de la jornada, ese sitio no puede cruzar y el pedido tiene que usar otro circuito. Antes
         // el producto se teletransportaba y cualquier distancia cruzaba.
-        if (!usaFlotaMultidiaria()) {
-            return true;
-        }
-
         double salida = fechaSalidaMasTempranaProducto(time());
 
         if (salida < 0) {
@@ -9789,10 +9587,6 @@ class Main extends Agent {
 
         double toneladas = contenedor.cantidadAsignadaTon;
 
-        if (!usaFlotaMultidiaria()) {
-            return flotaProductoAlcanza(contenedor.idSitioOrigen, terminal, toneladas);
-        }
-
         ResultadoDisponibilidadFlota disponibilidad =
             evaluarDisponibilidadFlotaProducto(
                 contenedor.idSitioOrigen, terminal, toneladas, time(),
@@ -9822,16 +9616,6 @@ class Main extends Agent {
         // viaje serian dos verdades (ADR-050, ADR-061).
         String terminal = pedido.puertoSalida.idUbicacion;
 
-        if (!usaFlotaMultidiaria()) {
-
-            tomarFlotaProducto(
-                contenedor.idSitioOrigen,
-                terminal,
-                viajesNecesariosCamion(contenedor.cantidadAsignadaTon));
-
-            return;
-        }
-
         double programadas =
             programarMovimientoProducto(
                 contenedor.idSitioOrigen,
@@ -9860,7 +9644,7 @@ class Main extends Agent {
         // ADR-061 agrega la flota al primer paso). La alternativa vale por lo que la agenda de
         // camiones puede mover dentro de la ventana, no por lo que hay en stock. Esta consulta no
         // muta la agenda: simula sobre una copia de las fechas de disponibilidad.
-        if (!usaFlotaMultidiaria() || alternativa == null || pedido == null) {
+        if (alternativa == null || pedido == null) {
             return;
         }
 

@@ -282,7 +282,7 @@ Todos los números del tablero salen de las mismas corridas que el CSV: son medi
 
 ## 8. Indicadores de flota multidiaria (ADR-061)
 
-Con la agenda activa, el panel *Transporte y flota* cambia de contenido: en vez del camión-día del día muestra **camiones en ruta** sobre la flota y el **pico**, y agrega a las líneas de viajes y de toneladas los viajes iniciados sobre programados, la espera media de flota, las toneladas en tránsito y las toneladas que no se pudieron programar. Con `habilita_flota_producto_multidiaria = false` el panel vuelve al camión-día de ADR-044.
+El panel *Transporte y flota* muestra **camiones en ruta** sobre la flota y el **pico**, y agrega a las líneas de viajes y de toneladas los viajes iniciados sobre programados, la espera media de flota, las toneladas en tránsito y las toneladas que no se pudieron programar.
 
 Diecisiete KPIs nuevos en `resultados/kpis_por_corrida.csv`:
 
