@@ -243,13 +243,12 @@ public class DatosEntrada implements java.io.Serializable {
 	/**
 	 * Como se elige el circuito de cada pedido (seccion 10 de la especificacion de
 	 * costos). Las FIJA_* son la politica por escenario que existia antes del
-	 * evaluador; MANUAL queda declarada y sin uso porque el modelo corre sin
-	 * intervencion durante la campania.
+	 * evaluador.
 	 */
 	public enum PoliticaSeleccion {
 		FIJA_PLANTA, FIJA_DEPOSITO, FIJA_CROSS_DOCK_DEPOSITO, FIJA_CROSS_DOCK_TERMINAL,
 		PRIORIDAD_FRIO_PROPIO, MENOR_COSTO_INCREMENTAL_FACTIBLE,
-		MENOR_COSTO_END_TO_END_FACTIBLE, MANUAL
+		MENOR_COSTO_END_TO_END_FACTIBLE
 	}
 
 	/** La politica del escenario, con el nombre de la columna en el mensaje de error. */

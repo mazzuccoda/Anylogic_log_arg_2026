@@ -992,6 +992,22 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 
 **Consecuencias:** medido en PLE 8.9.9: el maestro en formato viejo y el mismo libro con columnas de rango dan las **siete tablas idénticas byte a byte** a ADR-073. Prueba dirigida con PLANTA/JUGO 5000→3500 (días 120–180): el stock de planta no pasa de 3 313 tn (línea base 4 728) y los egresos suben de 4 176 a 5 440 tn en la ventana; FRINOA/JUGO con capacidad 0 (181–211) conserva sus 1 000 tn y recibe 0 (línea base 703); BOREAS/JUGO con 600 sobre 1 800 tn conserva el stock y recibe 0; tablero `depósitos sobreocupados: 61 días`; descuadre de inventario 0. Las tres pruebas negativas (negativa, grilla distinta, fila faltante) abortan con nombre. El maestro versionado sigue en formato viejo hasta que se entregue la hoja con rangos. **Sin barrido**, por pedido explícito.
 
+## ADR-075 — Limpieza de código sin uso y acumulados por sitio en tablero y CSV
+
+**Estado:** aceptada  
+**Fecha:** 2026-11-28  
+**Contexto:** la revisión `MOD_Revision_Agentes_Logica_Codigo.md` encontró funciones que nadie llama, parámetros que nadie lee y variables que se calculan y nadie lee. Algunas de esas variables son indicadores útiles (consolidación, cross dock y rebalanceo acumulados) que nunca llegaron al tablero.
+
+**Decisión:**
+
+1. Se borran las 20 funciones sin llamadas (más `abrirPosicionesCrossDockDelDia()` y `pedidoTotalmenteDespachado()`, que sólo alimentaban variables sin lectura), los parámetros y variables sin lectura de §4 de la revisión, la política `MANUAL` y los estados de pedido `PENDIENTE_PLANIFICACION`, `PLANIFICADO`, `EN_EJECUCION`, `COMPLETADO` y `EN_TRANSITO`. Al borrarlos quedaron sin lectura `Pedido.costoFleteEstimado`, `Pedido.costoConsolidadoEstimado`, `Pedido.loteSolicitado`, `ContenedorExportacion.lugarConsolidacion`, `PlanLogistico.lugarConsolidacion` y `PlanLogistico.origenProducto`, y también se borran.
+2. Se conservan los acumulados de consolidación y cross dock de `Planta`, `Deposito` y `Terminal`, y `toneladasRebalanceadasEntreDepositos`/`rebalanceosSinDestino`. Se muestran en el panel **Consolidación por sitio (acumulado)** del tablero y se escriben al cierre en `acumulados_sitio.csv`, en formato largo (un indicador es una fila).
+3. La tabla nueva entra al esquema y al manifiesto, pero no es una de las seis tablas de auditoría: las seis no cambian.
+
+**Alternativas:** mostrar todas las variables sin lectura en el tablero (descartada por el usuario: sólo valen las de consolidación, cross dock y rebalanceo); agregar los acumulados como columnas de `snapshot_inventario` (descartada — cambiaría una tabla de la línea base y su grano es diario, no de cierre).
+
+**Consecuencias:** medido en PLE 8.9.9 con `datos/Maestro_Simulacion.xlsx`, E-00, réplica 0, auditoría completa: las seis tablas y `asignaciones_capacidad.csv` salen **idénticas byte a byte** a la línea base de la etapa 0; tablero 29 439 tn exportadas, servicio 72 %, costo de caja 8 453 166 USD. `acumulados_sitio.csv` tiene 44 filas. El `.alp` baja de 1 372 687 a 1 306 347 bytes. **Sin barrido**, por pedido explícito.
+
 ## Plantilla para nuevas decisiones
 
 ```markdown

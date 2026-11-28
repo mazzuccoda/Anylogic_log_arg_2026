@@ -52,10 +52,6 @@
 				<Name><![CDATA[RESERVADO]]></Name>
 			</Option>
 			<Option>
-				<Id>1784231930096</Id>
-				<Name><![CDATA[EN_TRANSITO]]></Name>
-			</Option>
-			<Option>
 				<Id>1784231930097</Id>
 				<Name><![CDATA[ENTREGADO]]></Name>
 			</Option>
@@ -70,22 +66,6 @@
 			<Option>
 				<Id>1784391607150</Id>
 				<Name><![CDATA[EN_PREPARACION]]></Name>
-			</Option>
-			<Option>
-				<Id>1784759511772</Id>
-				<Name><![CDATA[PENDIENTE_PLANIFICACION]]></Name>
-			</Option>
-			<Option>
-				<Id>1784759577927</Id>
-				<Name><![CDATA[PLANIFICADO]]></Name>
-			</Option>
-			<Option>
-				<Id>1784759597871</Id>
-				<Name><![CDATA[EN_EJECUCION]]></Name>
-			</Option>
-			<Option>
-				<Id>1784759619062</Id>
-				<Name><![CDATA[COMPLETADO]]></Name>
 			</Option>
 		</OptionList>
 		<OptionList>
@@ -596,21 +576,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1784397852907</Id>
-					<Name><![CDATA[siguienteIdPedido]]></Name>
-					<X>700</X><Y>-640</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1784397860285</Id>
 					<Name><![CDATA[pedidosRecibidos]]></Name>
 					<X>700</X><Y>-600</Y>
@@ -620,36 +585,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					<ShowLabel>true</ShowLabel>
 					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
 						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1784397865272</Id>
-					<Name><![CDATA[pedidosReservados]]></Name>
-					<X>700</X><Y>-560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1784397872390</Id>
-					<Name><![CDATA[pedidosPendientes]]></Name>
-					<X>700</X><Y>-520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[0]]></Code>
 						</InitialValue>
@@ -697,21 +632,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 						<Type><![CDATA[int]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1784679064882</Id>
-					<Name><![CDATA[enviosGenerados]]></Name>
-					<X>1030</X><Y>-800</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[boolean]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
 						</InitialValue>
 					</Properties>
 				</Variable>
@@ -1091,21 +1011,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1785010312</Id>
-					<Name><![CDATA[capacidadCrossDockOfrecida]]></Name>
-					<X>-300</X><Y>380</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1785010314</Id>
 					<Name><![CDATA[operacionesCrossDock]]></Name>
 					<X>-300</X><Y>400</Y>
@@ -1154,21 +1059,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					<Id>1785010320</Id>
 					<Name><![CDATA[crossDockReprogramados]]></Name>
 					<X>-300</X><Y>460</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1785010322</Id>
-					<Name><![CDATA[crossDockDegradados]]></Name>
-					<X>-300</X><Y>480</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>false</PresentationFlag>
@@ -1304,21 +1194,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					<Id>1794000001</Id>
 					<Name><![CDATA[tonDiaSobreNominalPlanta]]></Name>
 					<X>-300</X><Y>660</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1794000002</Id>
-					<Name><![CDATA[tonDiaSobreCriticoPlanta]]></Name>
-					<X>-300</X><Y>680</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -1762,21 +1637,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 						<Type><![CDATA[int]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400001003</Id>
-					<Name><![CDATA[ultimaAsignacionCreada]]></Name>
-					<X>1400</X><Y>1340</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[AsignacionPedido]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
 						</InitialValue>
 					</Properties>
 				</Variable>
@@ -2255,21 +2115,6 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 					<ShowLabel>true</ShowLabel>
 					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
 						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792600000121</Id>
-					<Name><![CDATA[toneladasReasignadasPorCapacidad]]></Name>
-					<X>-420</X><Y>2500</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[0]]></Code>
 						</InitialValue>
@@ -3788,7 +3633,6 @@ producirEnPlantas();                     // 1. producir
 registrarPedidosDelDia();                // 2. planificar y comprometer
 actualizarVentanasRetiroDelDia();        // 2b. abrir la ventana de retiro del vacio
 abrirPosicionesConsolidacionDelDia();    // 3. abrir la capacidad de estiba del dia
-abrirPosicionesCrossDockDelDia();        // 4. abrir la capacidad de cross dock del dia
 reprogramarReservasCapacidad();          // 4b. mover las posiciones no usadas (ADR-060)
 programarCrossDockDelDia();              // 5. cruzar lo que no necesita guardarse
 revisarTransferenciasPlanta();           // 6. sacar de planta solo lo necesario
@@ -3902,9 +3746,6 @@ if (lote == null) {
     lote.diaProduccion = time();
     lote.estado = EstadoLote.EN_PLANTA;
     lote.ubicacionActual = origen;
-    lote.costoAcumulado = 0;
-    lote.pedidoAsignado = null;
-
     lote.cliente = cliente;
     lote.calidad = calidad;
     lote.toneladasObjetivo = datos.producto(producto, material).toneladasObjetivoLoteTn;
@@ -3939,38 +3780,6 @@ if (
 }
 
 return lote;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784254751278</Id>
-					<Name><![CDATA[toneladasLotesEnPlanta]]></Name>
-					<X>50</X><Y>-760</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[return inventario.stock("PLANTA", producto);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[int]]></ReturnType>
-					<Id>1784254842381</Id>
-					<Name><![CDATA[cantidadLotesEnPlanta]]></Name>
-					<X>50</X><Y>-730</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[return inventario.cantidadLotes("PLANTA", producto);]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -4468,9 +4277,6 @@ tomarFlotaProducto(
     viajesNecesariosCamion(movidas)
 );
 
-lote.depositoActual = destino;
-lote.diaIngresoDeposito = time();
-
 actualizarUbicacionLote(lote);
 
 double costoViaje = registrarFleteProducto(
@@ -4485,10 +4291,9 @@ double costoViaje = registrarFleteProducto(
     "REB-" + dia + "-" + lote.idLote + "-" + origen.idUbicacion + "-" + destino.idUbicacion
 );
 
-lote.costoAcumulado += costoViaje;
 costoFleteEntreDepositos += costoViaje;
 
-double costoOut = registrarOutDepositoTransferencia(
+registrarOutDepositoTransferencia(
     origen.idUbicacion,
     lote.producto,
     movidas,
@@ -4496,9 +4301,7 @@ double costoOut = registrarOutDepositoTransferencia(
     "REB-OUT-" + dia + "-" + lote.idLote + "-" + origen.idUbicacion + "-" + destino.idUbicacion
 );
 
-lote.costoAcumulado += costoOut;
-
-lote.costoAcumulado += registrarInDeposito(
+registrarInDeposito(
     destino.idUbicacion,
     lote.producto,
     movidas,
@@ -4686,28 +4489,6 @@ return total;]]></Body>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784386576844</Id>
-					<Name><![CDATA[toneladasLotesEnDepositos]]></Name>
-					<X>1400</X><Y>-530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[double total = 0;
-
-for (Deposito deposito : depositos) {
-    total += inventario.stock(deposito.idUbicacion, producto);
-}
-
-return total;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
 					<Id>1784386688887</Id>
 					<Name><![CDATA[getCostoAlmacenamientoTotal]]></Name>
 					<X>1400</X><Y>-500</Y>
@@ -4755,8 +4536,6 @@ if (
 
 Pedido pedido = add_pedidos();
 
-pedido.idPedido = siguienteIdPedido;
-siguienteIdPedido++;
 
 pedido.codigoPedido = codigo;
 pedido.producto = producto;
@@ -4799,20 +4578,14 @@ pedido.puertoSalida = puerto;
 // que la de salida del circuito, no un dato aparte (ADR-059).
 pedido.terminalDestino = puerto;
 
-pedido.depositoAsignado = null;
 pedido.depositoComprometido = plan.depositoComprometido;
 pedido.idSitioOrigen = "";
 
 pedido.estado = EstadoPedido.PENDIENTE;
 
-pedido.costoFleteEstimado = 0;
-pedido.costoConsolidadoEstimado = 0;
-pedido.costoTotalEstimado = 0;
-
 pedido.diasAtraso = 0;
 
 pedidosRecibidos++;
-pedidosPendientes++;
 toneladasSolicitadasAcumuladas += toneladas;
 
 return pedido;]]></Body>
@@ -4896,22 +4669,6 @@ for (Deposito deposito : depositos) {
 }
 
 return total;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784408451291</Id>
-					<Name><![CDATA[toneladasReservadasEnLotes]]></Name>
-					<X>1400</X><Y>-440</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[return inventario.reservadoProducto(producto);]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -5033,11 +4790,6 @@ envio.tiempoConsolidacionHoras =
         / envio.terminalDestino
             .velocidadConsolidacionTnHora;
 
-// El round trip del portacontenedor empieza y termina en la terminal: el tramo vacio y
-// el cargado ya son el ciclo completo. El retorno a origen era un cuarto tramo que no
-// existe en la operacion (ADR-062). El campo queda por compatibilidad, en cero.
-envio.tiempoRetornoHoras = 0;
-
 // El ciclo del portacontenedor se cotiza por contenedor y por circuito, no por
 // kilometro: la tarifa cubre terminal -> origen -> terminal (ADR-051). El circuito de
 // terminal no usa portacontenedor: el producto viaja a granel y lo que paga es ese
@@ -5075,8 +4827,6 @@ envio.costoConsolidacionReal =
 envio.costoTotalReal =
     envio.costoFleteReal
     + envio.costoConsolidacionReal;
-
-pedido.cantidadEnvios++;
 
 entradaEnvios.take(envio);
 
@@ -5162,9 +4912,6 @@ pedido.toneladasDespachadas +=
 
 envio.estado =
     EstadoEnvio.CARGANDO;
-
-envio.diaInicioCarga =
-    time();
 
 return true;]]></Body>
 				</Function>
@@ -5691,13 +5438,6 @@ for (Capa capa : inventario.capas) {
 
     capa.costoAlmacenamiento += costoDia;
     deposito.costoAlmacenamientoAcumulado += costoDia;
-
-    LoteProducto lote = buscarLote(capa.idLote);
-
-    if (lote != null) {
-        lote.costoAlmacenamientoLote += costoDia;
-        lote.costoAcumulado += costoDia;
-    }
 }]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
@@ -5817,7 +5557,6 @@ for (LoteProducto lote : lotes) {
         continue;
     }
 
-    lote.pedidoAsignado = pedido;
     lote.diaReserva = time();
 
     if (lote.getToneladasLibres() <= 0.0001) {
@@ -5971,9 +5710,6 @@ tomarFlotaProducto(
     viajesNecesariosCamion(movidas)
 );
 
-lote.depositoActual = destino;
-lote.diaIngresoDeposito = time();
-
 actualizarUbicacionLote(lote);
 
 double costoViaje = registrarFleteProducto(
@@ -5989,14 +5725,13 @@ double costoViaje = registrarFleteProducto(
         + "-" + cantidadTransferenciasDepositos
 );
 
-lote.costoAcumulado += costoViaje;
 costoFletePlantaDeposito += costoViaje;
 
 // El ingreso al almacenamiento lo paga el producto que se queda; el que cruza en cross
 // dock no entra al stock y no lo paga (ADR-053).
 if (!cruza) {
 
-    lote.costoAcumulado += registrarInDeposito(
+    registrarInDeposito(
         destino.idUbicacion,
         lote.producto,
         movidas,
@@ -6006,9 +5741,6 @@ if (!cruza) {
             + "-" + cantidadTransferenciasDepositos
     );
 }
-
-destino.toneladasRecibidasAcumuladas += movidas;
-destino.cantidadRecepciones++;
 
 toneladasTransferidasDepositos += movidas;
 cantidadTransferenciasDepositos++;
@@ -6091,19 +5823,6 @@ for (
 }
 
 return cantidad;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[boolean]]></ReturnType>
-					<Id>1785000210</Id>
-					<Name><![CDATA[consolidaEnDeposito]]></Name>
-					<X>-300</X><Y>1260</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[return estrategiaConsolidacion
-    == EstrategiaLogistica.CONSOLIDACION_DEPOSITO;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -6207,8 +5926,6 @@ if (
     if (!consumirReservaCapacidad(reserva, hoy)) {
         return false;
     }
-
-    contenedor.diaPlanificadoOperacion = hoy;
 
     consolidacionesRealizadas++;
 
@@ -6373,69 +6090,6 @@ for (
 
     contenedor.estado =
         EstadoContenedor.ESPERANDO_CARGA;
-
-    pedido.enviosGenerados =
-        pedidoTotalmenteDespachado(pedido);
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[boolean]]></ReturnType>
-					<Id>1785000220</Id>
-					<Name><![CDATA[pedidoTotalmenteDespachado]]></Name>
-					<X>-300</X><Y>1780</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Body><![CDATA[for (
-    ContenedorExportacion contenedor
-    : pedido.contenedores
-) {
-
-    if (
-        contenedor.estado
-        == EstadoContenedor.ESPERANDO_PROGRAMACION
-    ) {
-        return false;
-    }
-}
-
-return true;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1785010400</Id>
-					<Name><![CDATA[abrirPosicionesCrossDockDelDia]]></Name>
-					<X>-300</X><Y>1400</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Las posiciones de cross dock se cuentan por dia, igual que las de
-// consolidacion (ADR-039): una operacion es un contenedor armado con producto
-// que llega y sale el mismo dia.
-capacidadCrossDockOfrecida = 0;
-
-if (!habilitaCrossDock) {
-    return;
-}
-
-for (Deposito deposito : depositos) {
-
-    if (!deposito.habilitado) {
-        continue;
-    }
-
-    capacidadCrossDockOfrecida +=
-        datos.capacidadCrossDockDia(
-            deposito.idUbicacion
-        );
 }]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
@@ -6769,8 +6423,6 @@ double reservadas =
 double degradadas = max(0, movidas - reservadas);
 
 if (degradadas > 0.0001) {
-
-    crossDockDegradados++;
 
     registrarInDeposito(
         sitio.idUbicacion,
@@ -7403,11 +7055,6 @@ for (TipoProducto producto : TipoProducto.values()) {
 
     tonDiaSobreNominalPlanta += sobreNominal;
 
-    double critico =
-        capacidad * datos.escenario.umbralSobrecargaPct / 100;
-
-    tonDiaSobreCriticoPlanta += max(0, stock - critico);
-
     DatosEntrada.TarifaSitio tarifa =
         datos.tarifaSitio(diaCampania(), "PLANTA", producto);
 
@@ -7719,18 +7366,9 @@ if (envio.contenedor.esCrossDock) {
 envio.diaLlegadaTerminal =
     time();
 
-envio.terminalDestino
-    .toneladasRecibidas +=
-        envio.toneladas;
-
-envio.terminalDestino
-    .cantidadEnviosRecibidos++;
-
 if (envio.contenedor != null) {
     envio.contenedor.estado =
         EstadoContenedor.INGRESADO_TERMINAL;
-
-    envio.contenedor.horaIngresoTerminal = time();
 }
 
 if (usaPortacontenedor(envio)) {
@@ -8094,6 +7732,7 @@ if (!auditoria.activa() || auditoria.cerrada) {
 
 exportarCostosEventos();
 exportarAsignacionesElegidas();
+exportarAcumuladosSitio();
 reconciliarAuditoriaRed();
 escribirManifiestoAuditoria();
 escribirEsquemaAuditoria();
@@ -8102,6 +7741,139 @@ auditoria.cerrar();
 
 traceln(resumenAuditoriaRed());
 traceln(auditoria.resumen());]]></Body>
+				</Function>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
+					<ReturnType><![CDATA[String]]></ReturnType>
+					<Id>1795904539001</Id>
+					<Name><![CDATA[encabezadoAcumuladosSitio]]></Name>
+					<X>-300</X><Y>3400</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Body><![CDATA[// Acumulados de campania por sitio (MOD_Revision_Agentes_Logica_Codigo, D2). Formato largo:
+// un indicador nuevo es una fila mas, no una columna, y el esquema del tablero no cambia.
+return "run_id,escenario,replica,tipo_ubicacion,ubicacion,indicador,valor";]]></Body>
+				</Function>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>VOID</ReturnModificator>
+					<ReturnType><![CDATA[double]]></ReturnType>
+					<Id>1795904539002</Id>
+					<Name><![CDATA[exportarAcumuladosSitio]]></Name>
+					<X>-300</X><Y>3420</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Body><![CDATA[// Consolidacion y cross dock por planta, deposito y terminal, y rebalanceo de la red: son
+// contadores de cierre que no viven en las siete tablas de auditoria. Se escriben al final de
+// la corrida, en una tabla aparte, para no tocar las siete tablas de la linea base.
+if (!auditoria.activa()) {
+    return;
+}
+
+auditoria.abrir(AuditoriaRed.ACUMULADOS, encabezadoAcumuladosSitio());
+
+escribirAcumulado("PLANTA", "PLANTA", "toneladas_consolidadas", planta.toneladasConsolidadas);
+escribirAcumulado("PLANTA", "PLANTA", "contenedores_consolidados", planta.contenedoresConsolidados);
+escribirAcumulado("PLANTA", "PLANTA", "costo_consolidacion_usd", planta.costoConsolidacionAcumulado);
+
+for (Deposito deposito : depositos) {
+    String id = deposito.idUbicacion;
+
+    escribirAcumulado("DEPOSITO", id, "toneladas_consolidadas", deposito.toneladasConsolidadas);
+    escribirAcumulado("DEPOSITO", id, "contenedores_consolidados", deposito.contenedoresConsolidados);
+    escribirAcumulado("DEPOSITO", id, "costo_consolidacion_usd", deposito.costoConsolidacionAcumulado);
+    escribirAcumulado("DEPOSITO", id, "contenedores_cross_dock", deposito.contenedoresCrossDock);
+    escribirAcumulado("DEPOSITO", id, "costo_cross_dock_usd", deposito.costoCrossDockAcumulado);
+}
+
+for (Terminal terminal : terminales) {
+    String id = terminal.idUbicacion;
+
+    escribirAcumulado("TERMINAL", id, "toneladas_consolidadas", terminal.toneladasConsolidadas);
+    escribirAcumulado("TERMINAL", id, "costo_consolidacion_usd", terminal.costoConsolidacionAcumulado);
+}
+
+escribirAcumulado("RED", "RED", "toneladas_rebalanceadas_entre_depositos",
+    toneladasRebalanceadasEntreDepositos);
+escribirAcumulado("RED", "RED", "rebalanceos_sin_destino", rebalanceosSinDestino);]]></Body>
+				</Function>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>VOID</ReturnModificator>
+					<ReturnType><![CDATA[double]]></ReturnType>
+					<Id>1795904539003</Id>
+					<Name><![CDATA[escribirAcumulado]]></Name>
+					<X>-300</X><Y>3440</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Parameter>
+						<Name><![CDATA[tipoUbicacion]]></Name>
+						<Type><![CDATA[String]]></Type>
+					</Parameter>
+					<Parameter>
+						<Name><![CDATA[ubicacion]]></Name>
+						<Type><![CDATA[String]]></Type>
+					</Parameter>
+					<Parameter>
+						<Name><![CDATA[indicador]]></Name>
+						<Type><![CDATA[String]]></Type>
+					</Parameter>
+					<Parameter>
+						<Name><![CDATA[valor]]></Name>
+						<Type><![CDATA[double]]></Type>
+					</Parameter>
+					<Body><![CDATA[auditoria.escribir(
+    AuditoriaRed.ACUMULADOS,
+    auditoria.runId + "," + idEscenario + "," + replica + "," + tipoUbicacion + ","
+        + ubicacion + "," + indicador + "," + AuditoriaRed.num(valor));]]></Body>
+				</Function>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
+					<ReturnType><![CDATA[double]]></ReturnType>
+					<Id>1795904539004</Id>
+					<Name><![CDATA[sumaDepositos]]></Name>
+					<X>-300</X><Y>3460</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Parameter>
+						<Name><![CDATA[valor]]></Name>
+						<Type><![CDATA[java.util.function.ToDoubleFunction<Deposito>]]></Type>
+					</Parameter>
+					<Body><![CDATA[double total = 0;
+
+for (Deposito deposito : depositos) {
+    total += valor.applyAsDouble(deposito);
+}
+
+return total;]]></Body>
+				</Function>
+				<Function AccessType="default" StaticFunction="false">
+					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
+					<ReturnType><![CDATA[double]]></ReturnType>
+					<Id>1795904539005</Id>
+					<Name><![CDATA[sumaTerminales]]></Name>
+					<X>-300</X><Y>3480</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Parameter>
+						<Name><![CDATA[valor]]></Name>
+						<Type><![CDATA[java.util.function.ToDoubleFunction<Terminal>]]></Type>
+					</Parameter>
+					<Body><![CDATA[double total = 0;
+
+for (Terminal terminal : terminales) {
+    total += valor.applyAsDouble(terminal);
+}
+
+return total;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>VOID</ReturnModificator>
@@ -8138,7 +7910,7 @@ try {
 
     String[] tablas = {
         AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-        AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO
+        AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.ACUMULADOS
     };
 
     for (int i = 0; i < tablas.length; i++) {
@@ -8157,6 +7929,9 @@ try {
     salida.println("    \"asignaciones_elegidas\": [\"run_id\", \"id_asignacion\"],");
     salida.println("    \"ejecucion_arcos\": [\"run_id\", \"id_evento_arco\"],");
     salida.println("    \"costos_eventos\": [\"run_id\", \"id_costo\"],");
+    salida.println(
+        "    \"acumulados_sitio\": [\"run_id\", \"tipo_ubicacion\", \"ubicacion\","
+        + " \"indicador\"],");
     salida.println(
         "    \"snapshot_inventario\": [\"run_id\", \"dia\", \"ubicacion\","
         + " \"producto\"],");
@@ -9134,25 +8909,29 @@ return "run_id,escenario,replica,dia,tipo_recurso,ubicacion,capacidad_nominal,"
 // si alguien agrega una columna, aparece aca sin tocar nada (ADR-064).
 String[] tablas = {
     AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-    AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD
+    AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD,
+    AuditoriaRed.ACUMULADOS
 };
 
 String[] archivos = {
     AuditoriaRed.DECISIONES + ".csv", AuditoriaRed.ASIGNACIONES + ".csv",
     AuditoriaRed.ARCOS + ".csv", AuditoriaRed.COSTOS + ".csv",
-    AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv"
+    AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv",
+    AuditoriaRed.ACUMULADOS + ".csv"
 };
 
 String[] encabezados = {
     RegistroDecisionAlternativa.encabezadoCsv(), AsignacionPedido.encabezadoCsv(),
     RegistroEjecucionArco.encabezadoCsv(), encabezadoCostosEventos(),
-    SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos()
+    SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos(),
+    encabezadoAcumuladosSitio()
 };
 
 String[] claves = {
     "run_id|id_alternativa", "run_id|id_asignacion", "run_id|id_evento_arco",
     "run_id|id_costo", "run_id|dia|ubicacion|producto",
-    "run_id|dia|tipo_recurso|ubicacion"
+    "run_id|dia|tipo_recurso|ubicacion",
+    "run_id|tipo_ubicacion|ubicacion|indicador"
 };
 
 java.io.PrintWriter salida = null;
@@ -10578,9 +10357,6 @@ pedido.costoFleteReal +=
 pedido.costoConsolidacionReal +=
     envio.costoConsolidacionReal;
 
-pedido.costoLogisticoReal +=
-    envio.costoTotalReal;
-
 switch (envio.circuito) {
 
     case CONSOLIDACION_PLANTA:
@@ -10631,8 +10407,6 @@ if (envio.contenedor != null) {
 // origen y circuito son las asignaciones y, por envio, el contenedor (ADR-055).
 if (pedido.idSitioOrigen.isEmpty()) {
     pedido.idSitioOrigen = asignacion.idSitioOrigen;
-    pedido.depositoAsignado = buscarDeposito(asignacion.idSitioOrigen);
-    pedido.estrategiaSeleccionada = asignacion.circuito;
     pedido.esCrossDock = asignacion.esCrossDock;
 }
 
@@ -10640,8 +10414,6 @@ boolean primera = pedido.diaReserva < 0;
 
 if (primera) {
     pedido.diaReserva = time();
-    pedidosReservados++;
-    pedidosPendientes--;
 }
 
 pedido.toneladasReservadas =
@@ -10654,33 +10426,6 @@ if (pedido.estado == EstadoPedido.PENDIENTE) {
 }
 
 double toneladas = asignacion.toneladasAsignadas;
-
-pedido.costoFleteEstimado +=
-    datos.importeFlete(
-        diaCampania(),
-        asignacion.idSitioOrigen,
-        pedido.puertoSalida.idUbicacion,
-        pedido.producto,
-        toneladas,
-        viajesNecesariosCamion(toneladas)
-    );
-
-pedido.costoConsolidadoEstimado +=
-    importeServicioEstiba(
-        sitioEstiba(
-            asignacion.idSitioOrigen,
-            asignacion.circuito,
-            pedido.puertoSalida
-        ),
-        asignacion.esCrossDock,
-        pedido.producto,
-        toneladas,
-        contenedoresNecesarios(pedido.producto, pedido.material, toneladas)
-    );
-
-pedido.costoTotalEstimado =
-    pedido.costoFleteEstimado
-    + pedido.costoConsolidadoEstimado;
 
 toneladasReservadasAcumuladas += toneladas;]]></Body>
 				</Function>
@@ -11634,83 +11379,6 @@ return esperado;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1791300000345</Id>
-					<Name><![CDATA[costoEndToEndPedido]]></Name>
-					<X>-300</X><Y>2260</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Todo lo devengado contra el pedido. El almacenaje del stock del que se sirvio es
-// del lote y ya estaba incurrido cuando el pedido eligio su origen (ADR-053).
-return pedido == null
-    ? 0
-    : registro.totalDePedido(pedido.codigoPedido, RegistroCostos.Tipo.CAJA);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1791300000347</Id>
-					<Name><![CDATA[costoIncrementalPedido]]></Name>
-					<X>-300</X><Y>2320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Lo que agrega la decision: los cargos posteriores al dia en que el pedido eligio
-// origen y circuito. Es la vista con la que se comparan alternativas.
-return pedido == null
-    ? 0
-    : registro.totalIncrementalDePedido(
-        pedido.codigoPedido, RegistroCostos.Tipo.CAJA, pedido.diaReserva);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1791300000349</Id>
-					<Name><![CDATA[costoHistoricoPedido]]></Name>
-					<X>-300</X><Y>2360</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Costo hundido: lo devengado contra el pedido antes de la decision mas el
-// almacenaje y el flete del stock que va a consumir. No debe entrar en la comparacion
-// entre alternativas, y se reporta para poder explicarlo.
-if (pedido == null) {
-    return 0;
-}
-
-double historico = registro.totalHistoricoDePedido(
-    pedido.codigoPedido, RegistroCostos.Tipo.CAJA, pedido.diaReserva);
-
-for (LoteProducto lote : lotes) {
-
-    if (
-        lote.producto == pedido.producto
-        && inventario.reservadoDeLotePorPedido(lote.idLote, pedido.codigoPedido) > 0
-    ) {
-        historico += registro.totalDeLote("" + lote.idLote, RegistroCostos.Tipo.CAJA);
-    }
-}
-
-return historico;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[boolean]]></ReturnType>
 					<Id>1791300000201</Id>
 					<Name><![CDATA[usaEvaluador]]></Name>
@@ -11719,7 +11387,7 @@ return historico;]]></Body>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Las politicas FIJA_* y MANUAL son la conducta previa al evaluador y quedan como
+					<Body><![CDATA[// Las politicas FIJA_* son la conducta previa al evaluador y quedan como
 // regresion: solo las de costo y la de frio propio generan y comparan alternativas.
 return politicaSeleccion == DatosEntrada.PoliticaSeleccion.PRIORIDAD_FRIO_PROPIO
     || politicaSeleccion
@@ -12562,7 +12230,6 @@ plan.terminal = pedido.puertoSalida;
 plan.politica = "" + politicaSeleccion;
 plan.diaDecision = time();
 plan.alternativas = alternativas;
-plan.alternativasEvaluadas = alternativas.size();
 
 int descartadas = 0;
 
@@ -12573,31 +12240,17 @@ for (AlternativaCircuito alternativa : alternativas) {
     }
 }
 
-plan.alternativasDescartadas = descartadas;
-
 alternativasEvaluadasTotal += alternativas.size();
 alternativasDescartadasTotal += descartadas;
 
 plan.estrategia = elegida.circuito;
 plan.idOrigen = elegida.idOrigen;
-plan.idSitioEstiba = elegida.sitioEstiba;
 plan.toneladas = toneladasAsignadas;
 plan.cantidadContenedores = elegida.contenedores;
 plan.diaEntregaEstimado = elegida.diaEntregaEstimado;
 plan.llegaATiempo = elegida.llegaATiempo;
-plan.tiempoEstimado = horasCicloAlternativa(pedido, elegida);
 plan.factible = true;
 plan.estado = EstadoPlanLogistico.SELECCIONADO;
-
-plan.origenProducto =
-    "PLANTA".equals(elegida.idOrigen)
-    ? (Agent) planta
-    : (Agent) buscarDeposito(elegida.idOrigen);
-
-plan.lugarConsolidacion =
-    elegida.sitioEstiba.equals(elegida.idOrigen)
-    ? plan.origenProducto
-    : (Agent) pedido.puertoSalida;
 
 // La descomposicion viaja al plan concepto por concepto: el total no se copia, lo
 // recalcula el propio plan y despues se exige que coincida.
@@ -12619,12 +12272,6 @@ exigirIgual(
     plan.costoTotalEndToEnd,
     elegida.costoEndToEnd,
     "plan " + plan.idPlan + " contra la alternativa elegida");
-
-plan.motivoSeleccion =
-    (decideEndToEnd() ? "menor costo end-to-end factible" : "menor costo incremental factible")
-    + " USD " + Math.round(elegida.costoSegun(decideEndToEnd()))
-    + " entre " + (alternativas.size() - descartadas) + " factibles"
-    + (elegida.llegaATiempo ? "" : " (ninguna llega a tiempo)");
 
 planesEmitidos++;
 
@@ -12753,8 +12400,6 @@ return asignacion;]]></Body>
 					<Body><![CDATA[// Reserva lo que el sitio pueda dar y conserva lo reservado aunque no alcance para el
 // pedido completo (ADR-055). Es la operacion que reemplaza al todo-o-nada: antes, un
 // pedido de 500 tn con 300 disponibles no reservaba nada y devolvia las 300.
-ultimaAsignacionCreada = null;
-
 if (
     pedido == null
     || idSitio == null
@@ -12874,8 +12519,6 @@ if (reservaPosiciones) {
 if (reservadas + 0.0001 < pedido.toneladasSolicitadas) {
     asignacionesParciales++;
 }
-
-ultimaAsignacionCreada = asignacion;
 
 confirmarAsignacion(pedido, asignacion);
 
@@ -13454,17 +13097,6 @@ while (disponible > 0.0001 && creados < posicionesLibres) {
     contenedor.circuito = asignacion.circuito;
     contenedor.esCrossDock = asignacion.esCrossDock;
 
-    contenedor.diaProgramadoCrossDock =
-        asignacion.esCrossDock ? time() : -1;
-
-    contenedor.lugarConsolidacion =
-        sitioDeEstiba.equals("PLANTA")
-        ? (Agent) planta
-        : (
-            buscarDeposito(sitioDeEstiba) != null
-            ? (Agent) buscarDeposito(sitioDeEstiba)
-            : (Agent) pedido.puertoSalida
-        );
 
     // Ventana maritima (ADR-059): comprometer no es ejecutar. Con la ventana
     // cerrada el contenedor existe planificado y no entra al flujo fisico
@@ -13482,7 +13114,6 @@ while (disponible > 0.0001 && creados < posicionesLibres) {
         posicion.idContenedor = contenedor.idContenedor;
 
         contenedor.claveReservaCapacidad = posicion.claveReserva;
-        contenedor.diaPlanificadoOperacion = posicion.diaPlanificado;
         contenedor.idUbicacionOperacion = posicion.idUbicacion;
         contenedor.tipoRecursoOperacion = posicion.tipoRecurso;
 
@@ -13982,15 +13613,12 @@ for (DatosEntrada.StockInicial fila : datos.stockInicial) {
         lote.idLote = siguienteIdLote;
         siguienteIdLote++;
 
-        lote.codigoLoteExterno = fila.codigoLote;
         lote.esStockInicial = true;
         lote.producto = fila.producto;
         lote.material = fila.material;
         lote.cliente = fila.cliente;
         lote.calidad = fila.calidad;
         lote.diaProduccion = fila.diaProduccion;
-        lote.costoAcumulado = 0;
-        lote.pedidoAsignado = null;
 
         // Un lote historico no recibe produccion de campania: queda cerrado y sin
         // objetivo, asi que la regla de cierre de crearLoteEnPlanta() no lo alcanza.
@@ -14017,12 +13645,6 @@ for (DatosEntrada.StockInicial fila : datos.stockInicial) {
 
     lote.toneladasIniciales += fila.toneladas;
     lote.diaProduccion = min(lote.diaProduccion, fila.diaProduccion);
-
-    // Ningun costo lee estos dos campos hoy, pero la presentacion del modelo si.
-    if (!fila.idUbicacion.equals("PLANTA")) {
-        lote.depositoActual = buscarDeposito(fila.idUbicacion);
-        lote.diaIngresoDeposito = fila.diaIngreso;
-    }
 }
 
 for (LoteProducto lote : porCodigo.values()) {
@@ -14499,13 +14121,9 @@ for (Pedido pedido : pedidos) {
                 cancelarViajeProducto(viaje, "pedido cancelado por cut-off");
             }
         }
-
-    } else {
-
-        // Politica por defecto: el saldo se rolea y sigue hasta entregarse.
-        pedido.reprogramado = true;
-        pedido.cantidadReprogramaciones++;
     }
+
+    // Con la politica por defecto el saldo se rolea y sigue hasta entregarse.
 }]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
@@ -15543,8 +15161,6 @@ for (AlternativaCircuito alternativa : alternativas) {
 if (mejorSinRestriccion + 0.0001 < costoElegido) {
     costoAdicionalSaturacion +=
         (costoElegido - mejorSinRestriccion) * toneladas;
-
-    toneladasReasignadasPorCapacidad += toneladas;
 }
 
 if (exportarDiagnosticoCapacidad) {
@@ -15745,27 +15361,6 @@ for (ReservaCapacidad reserva : reservasCapacidad) {
 }
 
 return total;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1792600003016</Id>
-					<Name><![CDATA[resumenCapacidad]]></Name>
-					<X>-300</X><Y>4570</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Linea del tablero: la capacidad como restriccion, no como dato de catalogo.
-return "Capacidad · reservadas " + capacidadReservadaTotal
-    + " · consumidas " + capacidadConsumidaTotal
-    + " · liberadas " + capacidadLiberadaTotal
-    + " · reprogramadas " + reservasReprogramadas
-    + " · sin posición antes del cut-off " + contenedoresSinPosicionFutura
-    + " | multi-circuito " + pedidosMultiCircuito
-    + " · fallback política fija " + fallbacksPoliticaFija
-    + " · sobrecosto por saturación USD "
-    + String.format("%,.0f", costoAdicionalSaturacion);]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>VOID</ReturnModificator>
@@ -16076,39 +15671,6 @@ return horas;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1793100005010</Id>
-					<Name><![CDATA[duracionTotalViajeProductoDias]]></Name>
-					<X>700</X><Y>3100</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[origen]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[destino]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[toneladas]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Lo que el camion queda ocupado: ida, manipuleo y retorno. Es el mismo numero que
-// camionDiaViaje() calculaba para la capacidad diaria (ADR-044), mas el manipuleo; lo
-// que cambia es que ya no tiene que entrar en una sola jornada.
-double jornada = datos.escenario.horasOperativasDia;
-
-return duracionIdaProductoDias(origen, destino)
-    + duracionRetornoProductoDias(origen, destino)
-    + (jornada <= 0
-        ? 0
-        : horasManipuleoViajeProducto(origen, destino, toneladas) / jornada);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[UnidadFlotaProducto]]></ReturnType>
 					<Id>1793100005012</Id>
 					<Name><![CDATA[buscarCamionDisponibleMasTemprano]]></Name>
@@ -16160,31 +15722,6 @@ return elegido;]]></Body>
 					<Body><![CDATA[UnidadFlotaProducto camion = buscarCamionDisponibleMasTemprano(noAntesDe);
 
 return camion == null ? -1 : camion.salidaMasTemprana(noAntesDe);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[int]]></ReturnType>
-					<Id>1793100005016</Id>
-					<Name><![CDATA[camionesDisponiblesEn]]></Name>
-					<X>700</X><Y>3160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[dia]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[int cantidad = 0;
-
-for (UnidadFlotaProducto camion : unidadesFlotaProducto) {
-
-    if (camion.disponibleEn(dia)) {
-        cantidad++;
-    }
-}
-
-return cantidad;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -16745,12 +16282,6 @@ if (!viaje.ocupaSoloFlota) {
 
     viaje.fleteRegistrado = true;
 
-    LoteProducto lote = buscarLote(viaje.idLote);
-
-    if (lote != null) {
-        lote.costoAcumulado += costo;
-    }
-
     if (buscarTerminal(viaje.destino) == null) {
         costoFletePlantaDeposito += costo;
     }
@@ -16826,27 +16357,14 @@ LoteProducto lote = buscarLote(viaje.idLote);
 
 if (destino != null) {
 
-    destino.toneladasRecibidasAcumuladas += viaje.toneladas;
-    destino.cantidadRecepciones++;
-
     // El ingreso al almacenamiento lo paga el producto que se queda: el que cruza no entra
     // al stock y no lo paga (ADR-053).
     if (!viaje.crossDock) {
 
-        double costoIn =
-            registrarInDeposito(
-                viaje.destino, viaje.producto, viaje.toneladas,
-                viaje.idLote > 0 ? "" + viaje.idLote : "", viaje.codigoPedido,
-                "INV-" + viaje.idViaje);
-
-        if (lote != null) {
-            lote.costoAcumulado += costoIn;
-        }
-    }
-
-    if (lote != null) {
-        lote.depositoActual = destino;
-        lote.diaIngresoDeposito = viaje.diaLlegadaDestino;
+        registrarInDeposito(
+            viaje.destino, viaje.producto, viaje.toneladas,
+            viaje.idLote > 0 ? "" + viaje.idLote : "", viaje.codigoPedido,
+            "INV-" + viaje.idViaje);
     }
 
     toneladasTransferidasDepositos += viaje.toneladas;
@@ -17182,35 +16700,6 @@ return max(
     0,
     deposito.getEspacioDisponible(producto)
     - toneladasEnTransitoHacia(deposito.idUbicacion, producto));]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1793100005052</Id>
-					<Name><![CDATA[toneladasProductoEnTransitoDe]]></Name>
-					<X>700</X><Y>3520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[double total = 0;
-
-for (ViajeProducto viaje : viajesProducto) {
-
-    if (
-        viaje.enTransito()
-        && !viaje.ocupaSoloFlota
-        && viaje.producto == producto
-    ) {
-        total += viaje.toneladas;
-    }
-}
-
-return total;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -17873,21 +17362,6 @@ alternativa.contenedores =
 							<Name><![CDATA[ubicacionActual]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[costoAcumulado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[pedidoAsignado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[depositoActual]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaIngresoDeposito]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAlmacenamientoLote]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[diaReserva]]></Name>
 						</Parameter>
 						<Parameter>
@@ -17962,12 +17436,6 @@ alternativa.contenedores =
 							<Name><![CDATA[estrategia]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[origenProducto]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[lugarConsolidacion]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[terminal]]></Name>
 						</Parameter>
 						<Parameter>
@@ -17981,12 +17449,6 @@ alternativa.contenedores =
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[cantidadContenedores]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoEstimado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[parameter5]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[costoFleteGuarda]]></Name>
@@ -18084,12 +17546,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["FRINOA"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[1]]></Code>
@@ -18162,12 +17618,6 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["GRUPO_PAZ"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA["GRUPO_PAZ"]]></Code>
 							</Value>
@@ -18250,12 +17700,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["CONTROL_UNION"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[7]]></Code>
@@ -18328,12 +17772,6 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["NORRY"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA["NORRY"]]></Code>
 							</Value>
@@ -18416,12 +17854,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["BOREAS"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[3]]></Code>
@@ -18494,12 +17926,6 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["RUTA9"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA["RUTA9"]]></Code>
 							</Value>
@@ -18582,12 +18008,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["DODERO"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[5]]></Code>
@@ -18665,12 +18085,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["Zarate"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idTerminal]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[1]]></Code>
@@ -18742,12 +18156,6 @@ alternativa.contenedores =
 							</Value>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[nombreTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["T4"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[idTerminal]]></Name>
 							<Value Class="CodeValue">
 								<Code><![CDATA[2]]></Code>
@@ -18813,9 +18221,6 @@ alternativa.contenedores =
 					</GenericParameterSubstitute>
 					<Parameters>
 						<Parameter>
-							<Name><![CDATA[idPedido]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[codigoPedido]]></Name>
 						</Parameter>
 						<Parameter>
@@ -18834,9 +18239,6 @@ alternativa.contenedores =
 							<Name><![CDATA[puertoSalida]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[depositoAsignado]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[diaLlegada]]></Name>
 						</Parameter>
 						<Parameter>
@@ -18852,22 +18254,10 @@ alternativa.contenedores =
 							<Name><![CDATA[estado]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[costoFleteEstimado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoConsolidadoEstimado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoTotalEstimado]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[diasAtraso]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[toneladasDespachadas]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[cantidadEnvios]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[enviosEntregados]]></Name>
@@ -18877,15 +18267,6 @@ alternativa.contenedores =
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[costoConsolidacionReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoLogisticoReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[enviosGenerados]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[loteSolicitado]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[terminalDestino]]></Name>
@@ -18898,9 +18279,6 @@ alternativa.contenedores =
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[fechaLimiteTerminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[estrategiaSeleccionada]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[tipoContenedor]]></Name>
@@ -18919,9 +18297,6 @@ alternativa.contenedores =
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[costoReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[planificacionNuevaActiva]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[asignaciones]]></Name>
@@ -18986,16 +18361,7 @@ alternativa.contenedores =
 							<Name><![CDATA[diaCreacion]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[diaInicioCarga]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaSalidaDeposito]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[diaLlegadaTerminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoRetornoHoras]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[diaEntrega]]></Name>
@@ -19166,27 +18532,6 @@ alternativa.contenedores =
 										</Parameter>
 										<Parameter>
 											<Name><![CDATA[capacidadTn]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[velocidadKmHora]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[costoKm]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[costoFijoViaje]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[kilometrosRecorridos]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[toneladasTransportadas]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[cantidadViajes]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[costoAcumulado]]></Name>
 										</Parameter>
 									</Parameters>
 									<ReplicationFlag>true</ReplicationFlag>
@@ -19953,10 +19298,6 @@ registrarEtapaEnvio((Envio) agent, "viajarVacioAlOrigen", ((Envio) agent).tiempo
 // no existe fisicamente; se arma en la terminal.
 envio.estado = EstadoEnvio.CARGANDO;
 
-if (envio.contenedor != null) {
-    envio.contenedor.horaInicioCarga = time();
-}
-
 registrarEtapaEnvio((Envio) agent, "cargarGranel", ((Envio) agent).tiempoCargaHoras);]]></Code>
 							</Value>
 						</Parameter>
@@ -20052,11 +19393,6 @@ registrarEtapaEnvio((Envio) agent, "cargarGranel", ((Envio) agent).tiempoCargaHo
 								<Code><![CDATA[Envio envio = (Envio) agent;
 
 envio.estado = EstadoEnvio.EN_TRANSITO;
-envio.diaSalidaDeposito = time();
-
-if (envio.contenedor != null) {
-    envio.contenedor.horaFinCarga = time();
-}
 
 registrarEtapaEnvio((Envio) agent, "viajarTerminalGranel", ((Envio) agent).tiempoViajeIdaHoras);]]></Code>
 							</Value>
@@ -20249,8 +19585,6 @@ registrarEtapaEnvio((Envio) agent, "descargarTerminal", ((Envio) agent).tiempoDe
 // Circuitos 1 a 3: el contenedor se estiba en el origen, con el portacontenedor
 // esperando al pie (ADR-050).
 if (envio.contenedor != null) {
-    envio.contenedor.horaInicioCarga = time();
-
     envio.contenedor.estado =
         EstadoContenedor.CONSOLIDANDO;
 }
@@ -20355,8 +19689,6 @@ registrarEtapaEnvio((Envio) agent, "cargarCamion", ((Envio) agent).tiempoCargaHo
 if (envio.contenedor != null) {
     envio.contenedor.estado =
         EstadoContenedor.EN_TRANSITO_CARGADO;
-
-    envio.contenedor.horaFinCarga = time();
 }
 
 registrarEtapaEnvio((Envio) agent, "viajarPuerto", ((Envio) agent).tiempoViajeIdaHoras);]]></Code>
@@ -20918,31 +20250,7 @@ if (!retirado) {
 							<Name><![CDATA[estado]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[lugarConsolidacion]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[camionPortacontenedor]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horaRetiroVacio]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horaLlegadaLugarCarga]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horaInicioCarga]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horaFinCarga]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horaIngresoTerminal]]></Name>
-						</Parameter>
-						<Parameter>
 							<Name><![CDATA[costoEstimado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaProgramadoCrossDock]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[esCrossDock]]></Name>
@@ -21979,6 +21287,167 @@ if (!retirado) {
 					<TextCode><![CDATA["Pedidos multi-circuito: " + pedidosMultiCircuito
 + " · fallback fija: " + fallbacksPoliticaFija
 + " · sobrecosto saturación USD " + round(costoAdicionalSaturacion)]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>10</Size>
+						<Style>0</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Rectangle>
+					<Id>1795904539006</Id>
+					<Name><![CDATA[panelSitios]]></Name>
+					<X>1480</X><Y>320</Y>
+					<Label><X>10</X><Y>10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<Lock>true</Lock>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>-1</Z>
+					<ZHeight>1</ZHeight>
+					<LineWidth>1</LineWidth>
+					<LineColor>-4342339</LineColor>
+					<LineMaterial>null</LineMaterial>
+					<LineStyle>SOLID</LineStyle>
+					<Width>350</Width>
+					<Height>135</Height>
+					<Rotation>0.0</Rotation>
+					<FillColor>-657931</FillColor>
+					<FillMaterial>null</FillMaterial>
+				</Rectangle>
+				<Text>
+					<Id>1795904539007</Id>
+					<Name><![CDATA[panelSitiosTitulo]]></Name>
+					<X>1494</X><Y>330</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-12629812</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Consolidación por sitio (acumulado)"]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>12</Size>
+						<Style>1</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Text>
+					<Id>1795904539008</Id>
+					<Name><![CDATA[panelSitiosLinea0]]></Name>
+					<X>1494</X><Y>358</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-16777216</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Planta: " + round(planta.toneladasConsolidadas) + " tn · " + planta.contenedoresConsolidados
++ " cont. · USD " + round(planta.costoConsolidacionAcumulado)]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>10</Size>
+						<Style>0</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Text>
+					<Id>1795904539009</Id>
+					<Name><![CDATA[panelSitiosLinea1]]></Name>
+					<X>1494</X><Y>378</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-16777216</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Depósitos: " + round(sumaDepositos(d -> d.toneladasConsolidadas)) + " tn · "
++ round(sumaDepositos(d -> d.contenedoresConsolidados)) + " cont. · USD "
++ round(sumaDepositos(d -> d.costoConsolidacionAcumulado))]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>10</Size>
+						<Style>0</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Text>
+					<Id>1795904539010</Id>
+					<Name><![CDATA[panelSitiosLinea2]]></Name>
+					<X>1494</X><Y>398</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-16777216</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Cross dock en depósitos: " + round(sumaDepositos(d -> d.contenedoresCrossDock))
++ " cont. · USD " + round(sumaDepositos(d -> d.costoCrossDockAcumulado))]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>10</Size>
+						<Style>0</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Text>
+					<Id>1795904539011</Id>
+					<Name><![CDATA[panelSitiosLinea3]]></Name>
+					<X>1494</X><Y>418</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-16777216</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Terminales: " + round(sumaTerminales(t -> t.toneladasConsolidadas)) + " tn · USD "
++ round(sumaTerminales(t -> t.costoConsolidacionAcumulado))]]></TextCode>
+					<Font>
+						<Name>SansSerif</Name>
+						<Size>10</Size>
+						<Style>0</Style>
+					</Font>
+					<Alignment>LEFT</Alignment>
+				</Text>
+				<Text>
+					<Id>1795904539012</Id>
+					<Name><![CDATA[panelSitiosLinea4]]></Name>
+					<X>1494</X><Y>438</Y>
+					<Label><X>0</X><Y>-10</Y></Label>
+					<PublicFlag>true</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>false</ShowLabel>
+					<DrawMode>SHAPE_DRAW_2D</DrawMode>
+					<EmbeddedIcon>false</EmbeddedIcon>
+					<Z>0</Z>
+					<Rotation>0.0</Rotation>
+					<Color>-16777216</Color>
+					<Text><![CDATA[text]]></Text>
+					<TextCode><![CDATA["Rebalanceo: " + round(toneladasRebalanceadasEntreDepositos) + " tn · sin destino: "
++ rebalanceosSinDestino]]></TextCode>
 					<Font>
 						<Name>SansSerif</Name>
 						<Size>10</Size>
@@ -23938,26 +23407,6 @@ Main modelo = (Main) getRootAgent();
 
 modelo.crearLoteEnPlanta(producto, material, toneladas, this);]]></Body>
 				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1793000003</Id>
-					<Name><![CDATA[getOcupacionPct]]></Name>
-					<X>130</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[double capacidad = getCapacidad(producto);
-
-return capacidad <= 0
-    ? 0
-    : 100 * getStock(producto) / capacidad;]]></Body>
-				</Function>
 			</Functions>
 			<AgentLinks>
 				<AgentLink>
@@ -24131,36 +23580,6 @@ return capacidad <= 0
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1784376427740</Id>
-					<Name><![CDATA[toneladasRecibidasAcumuladas]]></Name>
-					<X>400</X><Y>220</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1784376443396</Id>
-					<Name><![CDATA[cantidadRecepciones]]></Name>
-					<X>770</X><Y>110</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1785000103</Id>
 					<Name><![CDATA[toneladasConsolidadas]]></Name>
 					<X>140</X><Y>520</Y>
@@ -24267,30 +23686,6 @@ return capacidad <= 0
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1791000000025</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784336483229</Id>
-					<Name><![CDATA[nombreDeposito]]></Name>
-					<X>180</X><Y>110</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA["Deposito"]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784336483227</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -24555,34 +23950,6 @@ return modelo.datos.capacidadDeclaradaTn(idUbicacion, producto, modelo.diaCampan
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[boolean]]></ReturnType>
-					<Id>1784376814171</Id>
-					<Name><![CDATA[puedeRecibir]]></Name>
-					<X>200</X><Y>570</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[producto]]></Name>
-						<Type><![CDATA[TipoProducto]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[toneladas]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[if (!habilitado) {
-    return false;
-}
-
-if (toneladas <= 0) {
-    return false;
-}
-
-return getEspacioDisponible(producto) >= toneladas;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[double]]></ReturnType>
 					<Id>1784395664486</Id>
 					<Name><![CDATA[getImporteFletePuerto]]></Name>
@@ -24683,31 +24050,6 @@ if (toneladas <= 0) {
 }
 
 return getDisponible(producto) >= toneladas;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784593269983</Id>
-					<Name><![CDATA[getDistanciaTerminal]]></Name>
-					<X>670</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[terminal]]></Name>
-						<Type><![CDATA[Terminal]]></Type>
-					</Parameter>
-					<Body><![CDATA[if (terminal == null) {
-    return Double.POSITIVE_INFINITY;
-}
-
-Main modelo = (Main) getRootAgent();
-
-return modelo.datos.distanciaKm(
-    idUbicacion,
-    terminal.idUbicacion
-);]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
@@ -24935,39 +24277,9 @@ return modelo.datos.importeCrossDock(
 			<ConnectionsId>1784232148448</ConnectionsId>
 			<Variables>
 				<Variable Class="PlainVariable">
-					<Id>1784593737537</Id>
-					<Name><![CDATA[toneladasRecibidas]]></Name>
-					<X>650</X><Y>230</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1784593741115</Id>
 					<Name><![CDATA[toneladasConsolidadas]]></Name>
 					<X>650</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1784593745383</Id>
-					<Name><![CDATA[cantidadEnviosRecibidos]]></Name>
-					<X>650</X><Y>340</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -25035,30 +24347,6 @@ return modelo.datos.importeCrossDock(
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784391699247</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784391703769</Id>
-					<Name><![CDATA[nombreTerminal]]></Name>
-					<X>110</X><Y>160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA["Terminal"]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784391703767</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -25524,60 +24812,6 @@ return modelo.datos.importeConsolidacion(
 						</InitialValue>
 					</Properties>
 				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1785900070</Id>
-					<Name><![CDATA[reprogramado]]></Name>
-					<X>-140</X><Y>1040</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[boolean]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1785900080</Id>
-					<Name><![CDATA[cantidadReprogramaciones]]></Name>
-					<X>-140</X><Y>1060</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784396835308</Id>
-					<Name><![CDATA[idPedido]]></Name>
-					<X>50</X><Y>50</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[int]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784396835306</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
 				<Variable Class="Parameter">
 					<Id>1784396838203</Id>
 					<Name><![CDATA[codigoPedido]]></Name>
@@ -25715,30 +24949,6 @@ return modelo.datos.importeConsolidacion(
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784396887390</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784396890276</Id>
-					<Name><![CDATA[depositoAsignado]]></Name>
-					<X>250</X><Y>210</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Deposito]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784396890274</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -25915,78 +25125,6 @@ return modelo.datos.importeConsolidacion(
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784396920368</Id>
-					<Name><![CDATA[costoFleteEstimado]]></Name>
-					<X>600</X><Y>100</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784396920366</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784396923164</Id>
-					<Name><![CDATA[costoConsolidadoEstimado]]></Name>
-					<X>600</X><Y>150</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784396923162</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784397521130</Id>
-					<Name><![CDATA[costoTotalEstimado]]></Name>
-					<X>600</X><Y>200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784397521128</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1784397544970</Id>
 					<Name><![CDATA[diasAtraso]]></Name>
 					<X>840</X><Y>50</Y>
@@ -26027,30 +25165,6 @@ return modelo.datos.importeConsolidacion(
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784592189583</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592194090</Id>
-					<Name><![CDATA[cantidadEnvios]]></Name>
-					<X>60</X><Y>370</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592194088</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -26123,78 +25237,6 @@ return modelo.datos.importeConsolidacion(
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784592203928</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592206873</Id>
-					<Name><![CDATA[costoLogisticoReal]]></Name>
-					<X>310</X><Y>430</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592206871</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784682644787</Id>
-					<Name><![CDATA[enviosGenerados]]></Name>
-					<X>590</X><Y>300</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[boolean]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784682644785</Id>
-							<EditorContolType>CHECK_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784759824163</Id>
-					<Name><![CDATA[loteSolicitado]]></Name>
-					<X>60</X><Y>520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[LoteProducto]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784759824161</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -26291,30 +25333,6 @@ return modelo.datos.importeConsolidacion(
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784759840028</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784759842983</Id>
-					<Name><![CDATA[estrategiaSeleccionada]]></Name>
-					<X>300</X><Y>510</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstrategiaLogistica]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstrategiaLogistica.SIN_DEFINIR]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784759842981</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -26468,30 +25486,6 @@ return modelo.datos.importeConsolidacion(
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784760416399</Id>
-					<Name><![CDATA[planificacionNuevaActiva]]></Name>
-					<X>570</X><Y>600</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[boolean]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784760416397</Id>
-							<EditorContolType>CHECK_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1792400000201</Id>
 					<Name><![CDATA[asignaciones]]></Name>
 					<X>300</X><Y>760</Y>
@@ -26517,28 +25511,6 @@ return modelo.datos.importeConsolidacion(
 				</Variable>
 			</Variables>
 			<Functions>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[int]]></ReturnType>
-					<Id>1784760643917</Id>
-					<Name><![CDATA[calcularCantidadContenedores]]></Name>
-					<X>570</X><Y>650</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[if (capacidadContenedorTon <= 0) {
-    error(
-        "Capacidad de contenedor inválida para pedido: "
-        + this
-    );
-    return 0;
-}
-
-return (int) Math.ceil(
-    toneladasSolicitadas / capacidadContenedorTon
-);]]></Body>
-				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[double]]></ReturnType>
@@ -26694,51 +25666,6 @@ for (AsignacionPedido asignacion : asignaciones) {
 }
 
 return sitios.size();]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[java.util.List<AsignacionPedido>]]></ReturnType>
-					<Id>1792400000317</Id>
-					<Name><![CDATA[asignacionesActivas]]></Name>
-					<X>560</X><Y>760</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[java.util.List<AsignacionPedido> activas =
-    new java.util.ArrayList<AsignacionPedido>();
-
-for (AsignacionPedido asignacion : asignaciones) {
-
-    if (asignacion.activa()) {
-        activas.add(asignacion);
-    }
-}
-
-return activas;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[AsignacionPedido]]></ReturnType>
-					<Id>1792400000319</Id>
-					<Name><![CDATA[buscarAsignacion]]></Name>
-					<X>560</X><Y>760</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[idAsignacion]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Body><![CDATA[for (AsignacionPedido asignacion : asignaciones) {
-
-    if (asignacion.idAsignacion.equals(idAsignacion)) {
-        return asignacion;
-    }
-}
-
-return null;]]></Body>
 				</Function>
 			</Functions>
 			<AgentLinks>
@@ -26898,21 +25825,6 @@ return null;]]></Body>
 			<ConnectionsId>1784232342995</ConnectionsId>
 			<Variables>
 				<Variable Class="PlainVariable">
-					<Id>300100</Id>
-					<Name><![CDATA[codigoLoteExterno]]></Name>
-					<X>-140</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>300110</Id>
 					<Name><![CDATA[esStockInicial]]></Name>
 					<X>-140</X><Y>600</Y>
@@ -27065,126 +25977,6 @@ return null;]]></Body>
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784253256651</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253292520</Id>
-					<Name><![CDATA[costoAcumulado]]></Name>
-					<X>370</X><Y>310</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253292518</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253343558</Id>
-					<Name><![CDATA[pedidoAsignado]]></Name>
-					<X>590</X><Y>150</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Pedido]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253343556</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784378533653</Id>
-					<Name><![CDATA[depositoActual]]></Name>
-					<X>600</X><Y>220</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Deposito]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784378533651</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784378570365</Id>
-					<Name><![CDATA[diaIngresoDeposito]]></Name>
-					<X>610</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784378570363</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784378908612</Id>
-					<Name><![CDATA[costoAlmacenamientoLote]]></Name>
-					<X>600</X><Y>350</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784378908610</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -27588,171 +26380,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 						</ParameterEditor>
 					</Properties>                 
 				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592384124</Id>
-					<Name><![CDATA[velocidadKmHora]]></Name>
-					<X>90</X><Y>180</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[70]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592384122</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592385968</Id>
-					<Name><![CDATA[costoKm]]></Name>
-					<X>90</X><Y>240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[1.20]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592385966</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592389354</Id>
-					<Name><![CDATA[costoFijoViaje]]></Name>
-					<X>90</X><Y>300</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[150]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592389352</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592392052</Id>
-					<Name><![CDATA[kilometrosRecorridos]]></Name>
-					<X>320</X><Y>50</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592392050</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592394483</Id>
-					<Name><![CDATA[toneladasTransportadas]]></Name>
-					<X>320</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592394481</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592397551</Id>
-					<Name><![CDATA[cantidadViajes]]></Name>
-					<X>320</X><Y>180</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592397549</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592400314</Id>
-					<Name><![CDATA[costoAcumulado]]></Name>
-					<X>330</X><Y>240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<ParameterEditor>
-							<Id>1784592400312</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
 			</Variables>
 			<AgentLinks>
 				<AgentLink>
@@ -28064,54 +26691,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784590402670</Id>
-					<Name><![CDATA[diaInicioCarga]]></Name>
-					<X>60</X><Y>150</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784590402668</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784590405145</Id>
-					<Name><![CDATA[diaSalidaDeposito]]></Name>
-					<X>60</X><Y>200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784590405143</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1784590419144</Id>
 					<Name><![CDATA[diaLlegadaTerminal]]></Name>
 					<X>60</X><Y>250</Y>
@@ -28248,30 +26827,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1785807500004</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784590423359</Id>
-					<Name><![CDATA[tiempoRetornoHoras]]></Name>
-					<X>520</X><Y>40</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784590423357</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -28916,21 +27471,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1792600000013</Id>
-					<Name><![CDATA[diaPlanificadoOperacion]]></Name>
-					<X>-140</X><Y>680</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1792600000015</Id>
 					<Name><![CDATA[idUbicacionOperacion]]></Name>
 					<X>-140</X><Y>720</Y>
@@ -29202,175 +27742,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784748843202</Id>
-					<Name><![CDATA[lugarConsolidacion]]></Name>
-					<X>260</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Agent]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<UnitOfValue Class="AccelerationUnits"><![CDATA[MPS_SQ]]></UnitOfValue>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748843200</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748846697</Id>
-					<Name><![CDATA[camionPortacontenedor]]></Name>
-					<X>260</X><Y>170</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Camion]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748846695</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748849578</Id>
-					<Name><![CDATA[horaRetiroVacio]]></Name>
-					<X>260</X><Y>220</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748849576</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748852519</Id>
-					<Name><![CDATA[horaLlegadaLugarCarga]]></Name>
-					<X>260</X><Y>270</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748852517</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748856498</Id>
-					<Name><![CDATA[horaInicioCarga]]></Name>
-					<X>260</X><Y>320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748856496</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748859296</Id>
-					<Name><![CDATA[horaFinCarga]]></Name>
-					<X>260</X><Y>370</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748859294</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748862469</Id>
-					<Name><![CDATA[horaIngresoTerminal]]></Name>
-					<X>260</X><Y>420</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748862467</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1784748865927</Id>
 					<Name><![CDATA[costoEstimado]]></Name>
 					<X>260</X><Y>470</Y>
@@ -29387,30 +27758,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784748865925</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748881086</Id>
-					<Name><![CDATA[diaProgramadoCrossDock]]></Name>
-					<X>260</X><Y>570</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748881084</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -29639,21 +27986,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1791200000313</Id>
-					<Name><![CDATA[idSitioEstiba]]></Name>
-					<X>-140</X><Y>530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1791200000315</Id>
 					<Name><![CDATA[toneladas]]></Name>
 					<X>-140</X><Y>560</Y>
@@ -29725,51 +28057,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 						<Type><![CDATA[String]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000325</Id>
-					<Name><![CDATA[motivoSeleccion]]></Name>
-					<X>-140</X><Y>710</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000327</Id>
-					<Name><![CDATA[alternativasEvaluadas]]></Name>
-					<X>-140</X><Y>740</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000329</Id>
-					<Name><![CDATA[alternativasDescartadas]]></Name>
-					<X>-140</X><Y>770</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
 						</InitialValue>
 					</Properties>
 				</Variable>
@@ -29853,54 +28140,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784762917446</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762919831</Id>
-					<Name><![CDATA[origenProducto]]></Name>
-					<X>50</X><Y>220</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Agent]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762919829</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762922767</Id>
-					<Name><![CDATA[lugarConsolidacion]]></Name>
-					<X>50</X><Y>270</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Agent]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762922765</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -30022,51 +28261,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784763095845</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763098883</Id>
-					<Name><![CDATA[tiempoEstimado]]></Name>
-					<X>260</X><Y>280</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763098881</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763104835</Id>
-					<Name><![CDATA[parameter5]]></Name>
-					<X>260</X><Y>320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<ParameterEditor>
-							<Id>1784763104833</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -30439,80 +28633,6 @@ costoIncremental =
 
 costoTotalEndToEnd =
     costoHistorico + costoIncremental;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784763703515</Id>
-					<Name><![CDATA[validarPlan]]></Name>
-					<X>720</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[factible = true;
-motivoNoFactible = "";
-
-if (pedido == null) {
-    factible = false;
-    motivoNoFactible = "El plan no tiene pedido.";
-}
-
-else if (pedido.loteSolicitado == null) {
-    factible = false;
-    motivoNoFactible = "El pedido no tiene lote solicitado.";
-}
-
-else if (origenProducto == null) {
-    factible = false;
-    motivoNoFactible = "No se definió el origen del producto.";
-}
-
-else if (lugarConsolidacion == null) {
-    factible = false;
-    motivoNoFactible = "No se definió el lugar de consolidación.";
-}
-
-else if (terminal == null) {
-    factible = false;
-    motivoNoFactible = "No se definió la terminal.";
-}
-
-else if (cantidadContenedores <= 0) {
-    factible = false;
-    motivoNoFactible = "La cantidad de contenedores es inválida.";
-}
-
-estado = factible
-    ? EstadoPlanLogistico.FACTIBLE
-    : EstadoPlanLogistico.NO_FACTIBLE;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784763761504</Id>
-					<Name><![CDATA[imprimirResumen]]></Name>
-					<X>720</X><Y>350</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[traceln(
-    "PLAN: " + idPlan
-    + " | Pedido: "
-    + (pedido != null ? pedido.codigoPedido : "SIN PEDIDO")
-    + " | Estrategia: " + estrategia
-    + " | Factible: " + factible
-    + " | Contenedores: " + cantidadContenedores
-    + " | Histórico: USD " + costoHistorico
-    + " | Incremental: USD " + costoIncremental
-    + " | Total: USD " + costoTotalEndToEnd
-    + (
-        factible
-        ? ""
-        : " | Motivo: " + motivoNoFactible
-      )
-);]]></Body>
 				</Function>
 			</Functions>
 			<AgentLinks>
@@ -32000,13 +30120,12 @@ public class DatosEntrada implements java.io.Serializable {
 	/**
 	 * Como se elige el circuito de cada pedido (seccion 10 de la especificacion de
 	 * costos). Las FIJA_* son la politica por escenario que existia antes del
-	 * evaluador; MANUAL queda declarada y sin uso porque el modelo corre sin
-	 * intervencion durante la campania.
+	 * evaluador.
 	 */
 	public enum PoliticaSeleccion {
 		FIJA_PLANTA, FIJA_DEPOSITO, FIJA_CROSS_DOCK_DEPOSITO, FIJA_CROSS_DOCK_TERMINAL,
 		PRIORIDAD_FRIO_PROPIO, MENOR_COSTO_INCREMENTAL_FACTIBLE,
-		MENOR_COSTO_END_TO_END_FACTIBLE, MANUAL
+		MENOR_COSTO_END_TO_END_FACTIBLE
 	}
 
 	/** La politica del escenario, con el nombre de la columna en el mensaje de error. */
@@ -37683,6 +35802,7 @@ public class AuditoriaRed implements java.io.Serializable {
 	public static final String COSTOS = "costos_eventos";
 	public static final String INVENTARIO = "snapshot_inventario";
 	public static final String CAPACIDAD = "snapshot_capacidad_recursos";
+	public static final String ACUMULADOS = "acumulados_sitio";
 
 	/**
 	 * Tablas ya abiertas por esta JVM. La primera corrida escribe el encabezado y las

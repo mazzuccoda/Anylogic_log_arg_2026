@@ -10,12 +10,10 @@ Definir variables, relaciones, unidades y reglas de integridad. Los nombres se b
 
 | Campo | Tipo | Unidad | Estado | Regla |
 |---|---|---|---|---|
-| `idPedido` | int | — | Actual | Identificador interno |
 | `codigoPedido` | String | — | Actual | Único |
 | `producto` | TipoProducto | — | Actual | Obligatorio |
 | `cliente` | String/Agent | — | Objetivo | Obligatorio futuro |
 | `calidad` | String/OptionList | — | Objetivo | Obligatoria futuro |
-| `loteSolicitado` | LoteProducto | — | Actual | Obligatorio para planificar |
 | `toneladasSolicitadas` | double | tn | Actual | > 0 |
 | `toneladasReservadas` | double | tn | Actual | 0..solicitadas |
 | `toneladasDespachadas` | double | tn | Actual | 0..solicitadas |
@@ -84,9 +82,6 @@ Clase Java plana serializable, no un tipo de agente: el modelo está en 10 de 10
 | `diaApertura` | double | día | Objetivo (hoy lo cubre `diaProduccion`) |
 | `diaCierre` | double | día | Objetivo |
 | `estado` | EstadoLote | — | Actual |
-| `pedidoAsignado` | Pedido | — | Actual, demasiado restrictivo |
-| `costoAcumulado` | double | USD | Actual |
-| `codigoLoteExterno` | String | — | Actual, código del lote histórico del Excel; vacío en lotes de campaña (ADR-057) |
 | `esStockInicial` | boolean | — | Actual, marca el lote de inventario preexistente al día 0 (ADR-057) |
 
 Un lote acumula la producción de varios días: `crearLoteEnPlanta()` reutiliza el lote abierto compatible por producto, cliente y calidad, y cada día de producción agrega una capa nueva con el mismo `idLote` en lugar de una identidad nueva. El lote se cierra al alcanzar `toneladasObjetivo` en producción acumulada; el despacho y la transferencia parcial no lo cierran, porque descuentan capas y no producción histórica (ADR-047). De ahí que `toneladasIniciales` y el saldo físico puedan diferir: el primero responde "cuánto se produjo", las capas responden "cuánto queda y dónde".
@@ -124,7 +119,7 @@ Se mantienen como referencia comercial y de presentación; no son saldos y no de
 
 Desde la fase 6 los contenedores son reales: `Main.crearContenedoresParaPedido()` crea uno por cada carga en que se divide lo reservado del pedido, y `Envio.contenedor` los vincula con el flujo de transporte. Los campos `hora*` guardan tiempo del modelo, cuya unidad es el día.
 
-Desde la fase 7 `lugarConsolidacion` es el sitio donde efectivamente se estiba —el depósito o la terminal, según `Main.estrategiaConsolidacion` (ADR-040)— y es el que cobra la tarifa y consume la posición del día. Desde la fase 8, un contenedor de un pedido cruzado se estiba siempre en el depósito de cross dock, cobra la tarifa `CROSS_DOCK` y tiene prioridad de despacho, porque su producto no puede quedarse guardado (ADR-041).
+Desde la fase 7 el sitio de estiba (`sitioEstiba()`) es el sitio donde efectivamente se estiba —el depósito o la terminal, según `Main.estrategiaConsolidacion` (ADR-040)— y es el que cobra la tarifa y consume la posición del día. Desde la fase 8, un contenedor de un pedido cruzado se estiba siempre en el depósito de cross dock, cobra la tarifa `CROSS_DOCK` y tiene prioridad de despacho, porque su producto no puede quedarse guardado (ADR-041).
 
 | Campo | Tipo | Unidad |
 |---|---|---|
@@ -136,20 +131,11 @@ Desde la fase 7 `lugarConsolidacion` es el sitio donde efectivamente se estiba �
 | `capacidadTon` | double | tn |
 | `cantidadAsignadaTon` | double | tn |
 | `terminalDestino` | Terminal | — |
-| `lugarConsolidacion` | Agent | — |
-| `camionPortacontenedor` | Camion | — |
 | `estado` | EstadoContenedor | — |
 | `diasEsperaPosicion` | int | días que el contenedor esperó una posición de consolidación (fase 7) |
 | `esCrossDock` | boolean | el contenedor se arma con producto que cruza el depósito sin almacenarse (fase 8) |
-| `diaProgramadoCrossDock` | double | día en que se programó el cruce; `-1` si no es cross dock |
-| `horaRetiroVacio` | double | día simulado; sin usar (ciclo del vacío no modelado) |
-| `horaLlegadaLugarCarga` | double | día simulado; sin usar |
-| `horaInicioCarga` | double | día simulado |
-| `horaFinCarga` | double | día simulado |
-| `horaIngresoTerminal` | double | día simulado |
 | `costoEstimado` | double | USD |
 | `costoReal` | double | USD |
-| `diaProgramadoCrossDock` | double | día |
 | `esCrossDock` | boolean | — |
 
 ## 5. PlanLogistico
@@ -159,14 +145,11 @@ Desde la fase 7 `lugarConsolidacion` es el sitio donde efectivamente se estiba �
 | `idPlan` | String/int | — |
 | `pedido` | Pedido | — |
 | `estrategia` | EstrategiaLogistica | — |
-| `origenProducto` | Agent | — |
-| `lugarConsolidacion` | Agent | — |
 | `terminal` | Terminal | — |
 | `estado` | EstadoPlanLogistico | — |
 | `factible` | boolean | — |
 | `motivoNoFactible` | String | — |
 | `cantidadContenedores` | int | cont |
-| `tiempoEstimado` | double | días/horas |
 | `costoHistorico` | double | USD |
 | `costoIncremental` | double | USD |
 | `costoTotalEndToEnd` | double | USD |

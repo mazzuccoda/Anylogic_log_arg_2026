@@ -82,12 +82,4 @@ class Planta extends Agent {
 
         modelo.crearLoteEnPlanta(producto, material, toneladas, this);
     }
-
-    double getOcupacionPct(TipoProducto producto) {
-        double capacidad = getCapacidad(producto);
-
-        return capacidad <= 0
-            ? 0
-            : 100 * getStock(producto) / capacidad;
-    }
 }

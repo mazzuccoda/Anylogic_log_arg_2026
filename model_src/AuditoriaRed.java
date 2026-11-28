@@ -38,6 +38,7 @@ public class AuditoriaRed implements java.io.Serializable {
 	public static final String COSTOS = "costos_eventos";
 	public static final String INVENTARIO = "snapshot_inventario";
 	public static final String CAPACIDAD = "snapshot_capacidad_recursos";
+	public static final String ACUMULADOS = "acumulados_sitio";
 
 	/**
 	 * Tablas ya abiertas por esta JVM. La primera corrida escribe el encabezado y las

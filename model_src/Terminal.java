@@ -7,16 +7,13 @@ class Terminal extends Agent {
     // ----- Parámetros -----
     String idUbicacion = "";
     int idTerminal = 0;
-    String nombreTerminal = "Terminal";
     double capacidadDiariaTn = 0;
     boolean habilitada = true;
     double velocidadDescargaTnHora = 60;
     double velocidadConsolidacionTnHora = 40;
 
     // ----- Variables -----
-    double toneladasRecibidas = 0;
     double toneladasConsolidadas = 0;
-    double cantidadEnviosRecibidos = 0;
     double costoConsolidacionAcumulado = 0;
 
     // ----- Funciones -----

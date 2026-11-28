@@ -15,15 +15,7 @@ class ContenedorExportacion extends Agent {
     double capacidadTon = 0;
     Terminal terminalDestino = null;
     EstadoContenedor estado = EstadoContenedor.CREADO;
-    Agent lugarConsolidacion = null;
-    Camion camionPortacontenedor = null;
-    double horaRetiroVacio = -1;
-    double horaLlegadaLugarCarga = -1;
-    double horaInicioCarga = -1;
-    double horaFinCarga = -1;
-    double horaIngresoTerminal = -1;
     double costoEstimado = 0;
-    double diaProgramadoCrossDock = -1;
     boolean esCrossDock = false;
     double costoReal = 0;
 
@@ -34,7 +26,6 @@ class ContenedorExportacion extends Agent {
     String idSitioOrigen = "";
     EstrategiaLogistica circuito = EstrategiaLogistica.SIN_DEFINIR;
     String claveReservaCapacidad = "";
-    int diaPlanificadoOperacion = -1;
     String idUbicacionOperacion = "";
     String tipoRecursoOperacion = "";
 
