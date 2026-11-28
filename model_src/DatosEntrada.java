@@ -77,7 +77,6 @@ public class DatosEntrada implements java.io.Serializable {
 		public int diasEntreCutoffYEtdDefault = 1;
 		public boolean permiteReservaAntesRetiro = true;
 		public boolean permiteTransferenciaAntesRetiro = true;
-		public boolean permiteReservaCapacidadFutura = true;
 
 		/**
 		 * Con politica fija y sin capacidad, que hacer con el saldo (ADR-060). Sin
@@ -93,12 +92,6 @@ public class DatosEntrada implements java.io.Serializable {
 		public boolean exportarDiagnosticoCapacidad = false;
 		public String politicaReprogramacionBuque = "CONTINUAR";   // CONTINUAR | CANCELAR
 
-		/**
-		 * Flota de producto como camiones discretos con viajes multidiarios (ADR-061). En
-		 * false corre la logica anterior de capacidad diaria agregada (ADR-044) y es la
-		 * regresion exacta: sin agenda, sin transito y con el movimiento instantaneo.
-		 */
-		public boolean habilitaFlotaProductoMultidiaria = true;
 
 		/**
 		 * Cuantos dias hacia adelante puede comprometer la agenda de camiones. Programar

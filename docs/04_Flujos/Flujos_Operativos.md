@@ -250,4 +250,4 @@ Desde ADR-061 el movimiento planta→depósito no es instantáneo. La secuencia 
 
 El cross dock exige que el viaje **llegue dentro de la jornada**: si no llega, no cruza y la alternativa se descarta con `CRUCE_SIN_LLEGADA_EN_EL_DIA`. El tramo hacia la terminal ya tenía duración física en el flujo del envío, así que el viaje a terminal solo ocupa camión (`ocupaSoloFlota`) y no mueve producto ni cobra por segunda vez.
 
-Con `habilita_flota_producto_multidiaria = false` el flujo vuelve a ser el instantáneo de ADR-044.
+El flujo instantáneo de ADR-044 se retiró en ADR-076.

@@ -102,14 +102,20 @@ public class ImportadorExcel implements java.io.Serializable {
 					f.booleanoOpcional("permite_reserva_antes_retiro", true);
 			e.permiteTransferenciaAntesRetiro =
 					f.booleanoOpcional("permite_transferencia_antes_retiro", true);
-			e.permiteReservaCapacidadFutura =
-					f.booleanoOpcional("permite_reserva_capacidad_futura", true);
+			// Sin agenda de capacidad y flota camion-dia fueron caminos de regresion y se retiraron
+			// (ADR-076): un libro que todavia los pide aborta, no corre en silencio con otra logica.
+			if (!f.booleanoOpcional("permite_reserva_capacidad_futura", true)) {
+				throw new RuntimeException("Escenario: permite_reserva_capacidad_futura = false ya no"
+						+ " existe; la agenda de capacidad es obligatoria (ADR-076).");
+			}
 			e.permiteFallbackPoliticaFija =
 					f.booleanoOpcional("permite_fallback_politica_fija", false);
 			e.exportarDiagnosticoCapacidad =
 					f.booleanoOpcional("exportar_diagnostico_capacidad", false);
-			e.habilitaFlotaProductoMultidiaria =
-					f.booleanoOpcional("habilita_flota_producto_multidiaria", true);
+			if (!f.booleanoOpcional("habilita_flota_producto_multidiaria", true)) {
+				throw new RuntimeException("Escenario: habilita_flota_producto_multidiaria = false ya no"
+						+ " existe; la flota de producto es siempre la agenda de camiones (ADR-076).");
+			}
 			e.diasMaxProgramacionFlota =
 					f.numeroOpcional("dias_max_programacion_flota", 2);
 			e.politicaReprogramacionBuque =

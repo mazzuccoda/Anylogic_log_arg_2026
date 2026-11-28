@@ -498,7 +498,7 @@ Los tres pasos diarios corren en este orden, antes de producir: `completarViajes
 
 `acotarAlternativaPorFlota()` acota las toneladas de la alternativa por lo que la agenda puede prometer y escribe el diagnostico. `reconciliarFlotaProducto()` es C-04 y corre todos los dias.
 
-`usaFlotaMultidiaria()` es el interruptor: en `false` todo lo anterior queda inactivo y el modelo vuelve a la capacidad diaria agregada de ADR-044.
+La agenda de camiones es el único camino: el interruptor `usaFlotaMultidiaria()` y la capacidad diaria agregada de ADR-044 se retiraron en ADR-076.
 
 ## 11. THC por naviera y cobertura de tarifas del maestro nuevo (ADR-068, seguimiento)
 
