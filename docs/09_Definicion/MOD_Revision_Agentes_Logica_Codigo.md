@@ -155,3 +155,9 @@ Quedan declarados sin uso los códigos de motivo `SIN_FLOTA_PLANTA_DEPOSITO` y `
 **`Main` más chico (ADR-078).** La vista de red pasó a la clase `VistaRed` y el registro y la exportación de la auditoría a `RegistroAuditoria`. Las funciones conservan nombre y cuerpo; sólo cambia que leen el modelo por la referencia a `Main`. `Main` bajó de 9 739 a 7 728 líneas, menos que lo estimado (~6 500): el resto es lógica de la campaña.
 
 **Verificación.** Compila en PLE, la vista de red se dibuja y la campaña del maestro termina sin excepción. Las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la línea base.
+
+## 11. Resultado de la etapa 5
+
+**Documentos regenerados.** `docs/02_Modelo/Agentes.md` y `docs/03_Logica/Inventario_del_Modelo.md` describen el modelo actual: 7 tipos de agente, las clases Java que los acompañan, las poblaciones desde `Ubicacion`, el contenedor que recorre el flujo y las clases `VistaRed` y `RegistroAuditoria`. No se tocó el `.alp`.
+
+**Hallazgo nuevo (H-15).** Quedan declaradas sin uso tres Option Lists completas (`EstadoCamion`, `TipoMovimiento`, `TipoCamion`) y varios valores de otras, entre ellos `EstadoLote.ENTREGADOENTREGADO`, con el nombre duplicado. Retirarlas es un cambio del modelo y queda para una etapa aparte.
