@@ -19,6 +19,7 @@ class Main extends Agent {
     boolean debugPlanificacion = false;
 
     // ----- Variables -----
+    java.util.ArrayList<ContenedorExportacion> envios = new java.util.ArrayList<ContenedorExportacion>();
     java.util.ArrayList<LoteProducto> lotes = new java.util.ArrayList<LoteProducto>();
     java.util.ArrayList<PlanLogistico> planes = new java.util.ArrayList<PlanLogistico>();
     DatosEntrada datos = null;
@@ -184,7 +185,6 @@ class Main extends Agent {
     //  redDepositos
     //  redTerminales
     //  pedidos
-    //  envios
     //  flotaPortacontenedores
     //  colaCamiones
     //  tomarCamion
@@ -923,7 +923,7 @@ class Main extends Agent {
         return total;
     }
 
-    Envio crearEnvio(Pedido pedido, AsignacionPedido asignacion, double toneladas) {
+    ContenedorExportacion crearEnvio(ContenedorExportacion contenedor, Pedido pedido, AsignacionPedido asignacion, double toneladas) {
         // El envio es de una asignacion, no del pedido: de ahi salen el origen, el circuito y la
         // clave de reserva contra la que se va a despachar (ADR-055).
         if (
@@ -936,7 +936,9 @@ class Main extends Agent {
             return null;
         }
 
-        Envio envio = add_envios();
+        ContenedorExportacion envio = contenedor;
+
+        envios.add(envio);
 
         envio.idEnvio = siguienteIdEnvio;
         siguienteIdEnvio++;
@@ -972,7 +974,7 @@ class Main extends Agent {
         envio.toneladas =
             toneladas;
 
-        envio.estado =
+        envio.estadoEnvio =
             EstadoEnvio.ESPERANDO_CAMION;
 
         envio.diaCreacion =
@@ -1065,7 +1067,7 @@ class Main extends Agent {
         return envio;
     }
 
-    boolean retirarReservaParaEnvio(Envio envio) {
+    boolean retirarReservaParaEnvio(ContenedorExportacion envio) {
         // El producto sale contra la reserva de su asignacion y no contra el codigo del pedido:
         // dos asignaciones del mismo pedido en el mismo sitio no se pisan (ADR-055).
         if (
@@ -1130,7 +1132,7 @@ class Main extends Agent {
         pedido.toneladasDespachadas +=
             envio.toneladas;
 
-        envio.estado =
+        envio.estadoEnvio =
             EstadoEnvio.CARGANDO;
 
         return true;
@@ -1139,9 +1141,9 @@ class Main extends Agent {
     int contarEnvios(EstadoEnvio estadoBuscado) {
         int cantidad = 0;
 
-        for (Envio envio : envios) {
+        for (ContenedorExportacion envio : envios) {
 
-            if (envio.estado == estadoBuscado) {
+            if (envio.estadoEnvio == estadoBuscado) {
                 cantidad++;
             }
         }
@@ -1152,14 +1154,14 @@ class Main extends Agent {
     double toneladasEnProceso(TipoProducto producto) {
         double total = 0;
 
-        for (Envio envio : envios) {
+        for (ContenedorExportacion envio : envios) {
 
             if (
                 envio.producto == producto
-                && envio.estado != EstadoEnvio.CREADO
-                && envio.estado != EstadoEnvio.ESPERANDO_CAMION
-                && envio.estado != EstadoEnvio.ENTREGADO
-                && envio.estado != EstadoEnvio.CANCELADO
+                && envio.estadoEnvio != EstadoEnvio.CREADO
+                && envio.estadoEnvio != EstadoEnvio.ESPERANDO_CAMION
+                && envio.estadoEnvio != EstadoEnvio.ENTREGADO
+                && envio.estadoEnvio != EstadoEnvio.CANCELADO
             ) {
                 total += envio.toneladas;
             }
@@ -1171,11 +1173,11 @@ class Main extends Agent {
     double toneladasEntregadas(TipoProducto producto) {
         double total = 0;
 
-        for (Envio envio : envios) {
+        for (ContenedorExportacion envio : envios) {
 
             if (
                 envio.producto == producto
-                && envio.estado == EstadoEnvio.ENTREGADO
+                && envio.estadoEnvio == EstadoEnvio.ENTREGADO
             ) {
                 total += envio.toneladas;
             }
@@ -1804,8 +1806,8 @@ class Main extends Agent {
 
                     int orden =
                         Double.compare(
-                            a.Pedido.diaLimite,
-                            b.Pedido.diaLimite
+                            a.pedido.diaLimite,
+                            b.pedido.diaLimite
                         );
 
                     if (orden != 0) {
@@ -1833,7 +1835,7 @@ class Main extends Agent {
             ContenedorExportacion contenedor
             : pendientes
         ) {
-            Pedido pedido = contenedor.Pedido;
+            Pedido pedido = contenedor.pedido;
 
             // El origen y el circuito son del contenedor, que los hereda de su asignacion: el
             // mismo pedido puede tener contenedores de dos circuitos distintos (ADR-055).
@@ -1885,8 +1887,9 @@ class Main extends Agent {
                 continue;
             }
 
-            Envio envio =
+            ContenedorExportacion envio =
                 crearEnvio(
+                    contenedor,
                     pedido,
                     asignacion,
                     contenedor.cantidadAsignadaTon
@@ -1899,7 +1902,6 @@ class Main extends Agent {
                 );
             }
 
-            envio.contenedor = contenedor;
 
             // La espera por una posicion es un arco de espera: sin ella la suma de las etapas no
             // reconstruye el tiempo del envio (ADR-064).
@@ -2667,7 +2669,7 @@ class Main extends Agent {
             : idSitioOrigen;
     }
 
-    boolean usaPortacontenedor(Envio envio) {
+    boolean usaPortacontenedor(ContenedorExportacion envio) {
         // Los circuitos de planta, deposito y cross dock mandan el contenedor vacio al
         // origen y lo traen cargado: ocupan un portacontenedor de punta a punta. El de
         // terminal manda el producto a granel y no toca el pool.
@@ -2676,12 +2678,11 @@ class Main extends Agent {
                 != EstrategiaLogistica.CONSOLIDACION_TERMINAL;
     }
 
-    void registrarEstibaEnOrigen(Envio envio) {
+    void registrarEstibaEnOrigen(ContenedorExportacion envio) {
         // El servicio se devenga donde se arma el contenedor (ADR-050): planta, deposito
         // o cross dock en deposito. Cada sitio lleva su propia estadistica.
         if (
             envio == null
-            || envio.contenedor == null
             || !estibaEnOrigen(envio)
         ) {
             return;
@@ -2706,7 +2707,7 @@ class Main extends Agent {
             return;
         }
 
-        if (envio.contenedor.esCrossDock) {
+        if (envio.esCrossDock) {
 
             deposito.toneladasCrossDock +=
                 envio.toneladas;
@@ -2728,17 +2729,15 @@ class Main extends Agent {
         }
     }
 
-    void registrarIngresoTerminal(Envio envio) {
-        envio.estado =
+    void registrarIngresoTerminal(ContenedorExportacion envio) {
+        envio.estadoEnvio =
             EstadoEnvio.DESCARGANDO;
 
         envio.diaLlegadaTerminal =
             time();
 
-        if (envio.contenedor != null) {
-            envio.contenedor.estado =
-                EstadoContenedor.INGRESADO_TERMINAL;
-        }
+        envio.estado =
+            EstadoContenedor.INGRESADO_TERMINAL;
 
         if (usaPortacontenedor(envio)) {
 
@@ -2798,7 +2797,7 @@ class Main extends Agent {
         );
     }
 
-    void registrarConsolidacionEnTerminal(Envio envio) {
+    void registrarConsolidacionEnTerminal(ContenedorExportacion envio) {
         // Circuito 4: el producto llego a granel y el contenedor se arma en la terminal.
         // Cross docking y consolidacion en terminal son el mismo servicio (ADR-050).
         envio.terminalDestino
@@ -2809,10 +2808,8 @@ class Main extends Agent {
             .costoConsolidacionAcumulado +=
                 envio.costoConsolidacionReal;
 
-        if (envio.contenedor != null) {
-            envio.contenedor.estado =
-                EstadoContenedor.CONSOLIDANDO;
-        }
+        envio.estado =
+            EstadoContenedor.CONSOLIDANDO;
 
         // El contenedor recien existe aca, asi que este es el evento que devenga THC y costo
         // de terminal en el circuito de terminal (ADR-053).
@@ -3692,7 +3689,7 @@ class Main extends Agent {
         return "";
     }
 
-    void cerrarArcoEnvio(Envio envio) {
+    void cerrarArcoEnvio(ContenedorExportacion envio) {
         // Cierra el arco en el que estaba el envio. Se cierra al salir y no al entrar porque recien
         // al salir existen la duracion real y el estado final; los campos de etapa que ADR-063 ya
         // puso para C-05 son los que dicen donde estaba y cuanto deberia haber durado.
@@ -3715,7 +3712,7 @@ class Main extends Agent {
         arco.tipoArco = tipo;
         arco.codigoPedido = envio.pedido == null ? "" : envio.pedido.codigoPedido;
         arco.idEnvio = envio.codigoEnvio;
-        arco.idContenedor = envio.contenedor == null ? "" : envio.contenedor.idContenedor;
+        arco.idContenedor = envio.idContenedor;
         arco.idAsignacion = envio.idAsignacionPedido;
 
         AsignacionPedido asignacion = asignacionDeEnvio(envio);
@@ -3726,15 +3723,15 @@ class Main extends Agent {
         }
 
         arco.idLote =
-            envio.contenedor == null || envio.contenedor.lote == null
+            envio.lote == null
             ? ""
-            : "" + envio.contenedor.lote.idLote;
+            : "" + envio.lote.idLote;
 
         arco.producto = "" + envio.producto;
         arco.circuito = "" + envio.circuito;
         arco.esCrossDock = envio.esCrossDock;
         arco.toneladas = envio.toneladas;
-        arco.contenedores = envio.contenedor == null ? 0 : 1;
+        arco.contenedores = 1;
         arco.viajes = 1;
 
         String[] extremos = extremosArcoEnvio(envio, tipo);
@@ -3822,7 +3819,7 @@ class Main extends Agent {
         RegistroEjecucionArco arco = new RegistroEjecucionArco();
 
         arco.tipoArco = RegistroEjecucionArco.ESPERA_POSICION;
-        arco.codigoPedido = contenedor.Pedido == null ? "" : contenedor.Pedido.codigoPedido;
+        arco.codigoPedido = contenedor.pedido == null ? "" : contenedor.pedido.codigoPedido;
         arco.idContenedor = contenedor.idContenedor;
         arco.idAsignacion = contenedor.idAsignacionPedido;
         arco.producto = "" + contenedor.producto;
@@ -4074,7 +4071,7 @@ class Main extends Agent {
         return texto;
     }
 
-    void registrarEtapaEnvio(Envio envio, String bloque, double horasEsperadas) {
+    void registrarEtapaEnvio(ContenedorExportacion envio, String bloque, double horasEsperadas) {
         // C-05: cada envio declara en que bloque del flujo esta y cuanto deberia durar. Una
         // espera de recurso no tiene techo (horasEsperadas < 0); un Delay si (ADR-063).
         if (envio == null) {
@@ -4560,7 +4557,7 @@ class Main extends Agent {
         moverFigurasRedVisual();
     }
 
-    String[] extremosArcoEnvio(Envio envio, String tipo) {
+    String[] extremosArcoEnvio(ContenedorExportacion envio, String tipo) {
         // Los dos extremos fisicos del bloque en el que esta el envio. La fila de ejecucion_arcos
         // (ADR-064) y la figura que se mueve (ADR-073) los piden a la misma funcion: escrita dos
         // veces, la animacion podria mostrar un sentido y la tabla auditar el otro.
@@ -4663,10 +4660,10 @@ class Main extends Agent {
         int portacontenedoresVacios = 0;
         double toneladasHaciaTerminal = 0;
 
-        for (Envio envio : envios) {
+        for (ContenedorExportacion envio : envios) {
 
             if (
-                envio.estado == EstadoEnvio.ENTREGADO
+                envio.estadoEnvio == EstadoEnvio.ENTREGADO
                 || envio.bloqueActual == null
                 || envio.bloqueActual.isEmpty()
                 || envio.diaEntradaBloque < 0
@@ -4861,10 +4858,10 @@ class Main extends Agent {
         java.util.LinkedHashMap<String, Integer> retenidosPorBloque =
             new java.util.LinkedHashMap<String, Integer>();
 
-        for (Envio envio : envios) {
+        for (ContenedorExportacion envio : envios) {
 
             if (
-                envio.estado == EstadoEnvio.ENTREGADO
+                envio.estadoEnvio == EstadoEnvio.ENTREGADO
                 || envio.bloqueActual == null
                 || envio.bloqueActual.isEmpty()
                 || envio.diaEntradaBloque < 0
@@ -4944,10 +4941,10 @@ class Main extends Agent {
         }
     }
 
-    void finalizarEnvio(Envio envio) {
+    void finalizarEnvio(ContenedorExportacion envio) {
         // Cierre del envio, comun a los cuatro circuitos: el contenedor de terminal sale
         // por su propia salida y no puede tener otra contabilidad que el resto.
-        envio.estado =
+        envio.estadoEnvio =
             EstadoEnvio.ENTREGADO;
 
         // El servicio se mide en el instante fisico en que el envio queda listo en la terminal
@@ -5081,13 +5078,11 @@ class Main extends Agent {
                 break;
         }
 
-        if (envio.contenedor != null) {
-            envio.contenedor.estado =
-                EstadoContenedor.EXPORTADO;
+        envio.estado =
+            EstadoContenedor.EXPORTADO;
 
-            envio.contenedor.costoReal =
-                envio.costoTotalReal;
-        }
+        envio.costoReal =
+            envio.costoTotalReal;
     }
 
     void confirmarAsignacion(Pedido pedido, AsignacionPedido asignacion) {
@@ -5130,7 +5125,7 @@ class Main extends Agent {
             : datos.importeConsolidacion(dia, sitio, producto, toneladas, contenedores);
     }
 
-    boolean estibaEnOrigen(Envio envio) {
+    boolean estibaEnOrigen(ContenedorExportacion envio) {
         // Tres de los cuatro circuitos estiban en el origen; solo el de terminal manda el
         // producto a granel y arma el contenedor en el puerto. Se lee del envio, que lleva el
         // circuito de su asignacion (ADR-055).
@@ -5255,7 +5250,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double registrarRoundTrip(Envio envio) {
+    double registrarRoundTrip(ContenedorExportacion envio) {
         // El ciclo se devenga recien cuando se completa: un circuito truncado al cierre de
         // la campania no genera cargo (ADR-051). La tarifa es la del dia en que salio.
         if (!usaPortacontenedor(envio)) {
@@ -5282,7 +5277,7 @@ class Main extends Agent {
             RegistroCostos.Categoria.ROUND_TRIP,
             RegistroCostos.Tipo.CAJA,
             pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, envio.terminalDestino.idUbicacion, envio.idSitioOrigen,
             envio.circuito, tarifa.proveedor,
@@ -5301,7 +5296,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double registrarServicioEstiba(Envio envio) {
+    double registrarServicioEstiba(ContenedorExportacion envio) {
         // Consolidar y cruzar son dos servicios distintos del mismo sitio, y la unidad de
         // la tarifa decide si se cobran por tonelada o por contenedor completo (ADR-051).
         int diaTarifa = (int) Math.floor(envio.diaCreacion);
@@ -5336,7 +5331,7 @@ class Main extends Agent {
                 : RegistroCostos.Categoria.CONSOLIDACION,
             RegistroCostos.Tipo.CAJA,
             pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, envio.terminalDestino.idUbicacion, sitio,
             envio.circuito, tarifa.proveedor,
@@ -5432,7 +5427,7 @@ class Main extends Agent {
         return importe;
     }
 
-    boolean pagaOutDeposito(Envio envio) {
+    boolean pagaOutDeposito(ContenedorExportacion envio) {
         // Solo paga egreso el producto que estuvo almacenado en un deposito de terceros: no
         // lo paga lo que sale del frio propio ni lo que cruza en cross dock (ADR-053). Se lee
         // del envio: en el mismo pedido puede haber una fraccion que cruza y otra que no.
@@ -5444,8 +5439,8 @@ class Main extends Agent {
 
     double registrarOutDepositoTransferencia(String idSitio, TipoProducto producto, double toneladas, String idLote, String idOperacion) {
         // ADR-066: egreso de un deposito de terceros por un rebalanceo hacia otro
-        // deposito, no por un despacho a pedido -no hay Envio-. Mismo cargo que
-        // registrarOutDeposito(Envio).
+        // deposito, no por un despacho a pedido -no hay ContenedorExportacion-. Mismo cargo que
+        // registrarOutDeposito(ContenedorExportacion).
         DatosEntrada.TarifaSitio tarifa =
             datos.tarifaSitio(diaCampania(), idSitio, producto);
 
@@ -5465,7 +5460,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double registrarOutDeposito(Envio envio) {
+    double registrarOutDeposito(ContenedorExportacion envio) {
         if (!pagaOutDeposito(envio)) {
             return 0;
         }
@@ -5478,7 +5473,7 @@ class Main extends Agent {
             RegistroCostos.Categoria.OUT_DEPOSITO,
             RegistroCostos.Tipo.CAJA,
             envio.pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, envio.terminalDestino.idUbicacion, envio.idSitioOrigen,
             envio.circuito, tarifa.proveedor,
@@ -5491,7 +5486,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double registrarCargosTerminal(Envio envio) {
+    double registrarCargosTerminal(ContenedorExportacion envio) {
         // THC y costo de terminal se cobran por contenedor y no por tonelada: el ultimo
         // contenedor parcial paga completo (respuesta del negocio, C1). Se devengan cuando el
         // contenedor cargado entra a la terminal, una sola vez por envio (ADR-053).
@@ -5514,7 +5509,7 @@ class Main extends Agent {
             RegistroCostos.Categoria.THC,
             RegistroCostos.Tipo.CAJA,
             envio.pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, terminal, terminal,
             envio.circuito, tarifa.proveedor,
@@ -5528,7 +5523,7 @@ class Main extends Agent {
             RegistroCostos.Categoria.COSTO_TERMINAL,
             RegistroCostos.Tipo.CAJA,
             envio.pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, terminal, terminal,
             envio.circuito, tarifa.proveedor,
@@ -5543,7 +5538,7 @@ class Main extends Agent {
         return thc + terminalCargo;
     }
 
-    double registrarDespachante(Envio envio) {
+    double registrarDespachante(ContenedorExportacion envio) {
         // El despachante se cobra por contenedor o por pedido segun el contrato: con la
         // unidad por pedido el cargo es uno por pedido y el registro descarta el segundo
         // envio del mismo pedido por clave repetida (ADR-052).
@@ -5569,7 +5564,7 @@ class Main extends Agent {
             pedido.codigoPedido,
             porPedido
                 ? ""
-                : (envio.contenedor == null ? "" : envio.contenedor.idContenedor),
+                : envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, terminal, terminal,
             envio.circuito, tarifa.proveedor,
@@ -5585,7 +5580,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double registrarEspera(Envio envio, String tipoRecurso, String idSitio, double horas, String motivo) {
+    double registrarEspera(ContenedorExportacion envio, String tipoRecurso, String idSitio, double horas, String motivo) {
         // Se paga solo lo que pasa la franquicia del sitio, y el recurso decide el contrato:
         // el camion de producto y el portacontenedor no esperan al mismo precio (ADR-053).
         int dia = diaCampania();
@@ -5610,7 +5605,7 @@ class Main extends Agent {
             categoria,
             RegistroCostos.Tipo.CAJA,
             envio.pedido.codigoPedido,
-            envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+            envio.idContenedor,
             "", envio.producto,
             envio.idSitioOrigen, envio.terminalDestino.idUbicacion, idSitio,
             envio.circuito, tarifa.proveedor,
@@ -5627,7 +5622,7 @@ class Main extends Agent {
         return importe;
     }
 
-    double costoEsperadoCircuito(Envio envio) {
+    double costoEsperadoCircuito(ContenedorExportacion envio) {
         // Auditoria de costeo por circuito (V-COST-01 a V-COST-05): reconstruye lo que el
         // circuito tiene que pagar leyendo las tarifas y sin mirar el registro. Si no coincide
         // con lo devengado, falta un cargo o hay uno de mas.
@@ -6845,7 +6840,7 @@ class Main extends Agent {
         return null;
     }
 
-    AsignacionPedido asignacionDeEnvio(Envio envio) {
+    AsignacionPedido asignacionDeEnvio(ContenedorExportacion envio) {
         return envio == null
             ? null
             : asignacionDe(envio.pedido, envio.idAsignacionPedido);
@@ -6944,7 +6939,7 @@ class Main extends Agent {
             contenedor.idContenedor =
                 pedido.codigoPedido + "-C" + pedido.cantidadContenedores;
 
-            contenedor.Pedido = pedido;
+            contenedor.pedido = pedido;
             contenedor.producto = pedido.producto;
             contenedor.material = pedido.material;
             contenedor.tipoContenedor = pedido.tipoContenedor;
@@ -7730,7 +7725,7 @@ class Main extends Agent {
     double holguraContenedor(ContenedorExportacion contenedor) {
         // Dias que le sobran al contenedor para entrar a la terminal antes del cut-off.
         // Negativa significa que ya no llega ni empezando ahora.
-        Pedido pedido = contenedor.Pedido;
+        Pedido pedido = contenedor.pedido;
 
         if (pedido == null) {
             return Double.POSITIVE_INFINITY;
