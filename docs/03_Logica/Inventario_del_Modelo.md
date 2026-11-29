@@ -12,15 +12,16 @@ Los hallazgos marcados **resuelto** ya se corrigieron en el `.alp`; el resto des
 
 | Elemento | Cantidad | Detalle |
 |---|---:|---|
-| Tipos de agente | 10 | `Main`, `Planta`, `Deposito`, `Terminal`, `Pedido`, `LoteProducto`, `Camion`, `Envio`, `ContenedorExportacion`, `PlanLogistico` |
-| Option Lists | 12 | ver `model_src/OptionLists.java` |
-| Experimentos | 1 | `Simulation` |
+| Tipos de agente | 7 | `Main`, `Planta`, `Deposito`, `Terminal`, `Pedido`, `ContenedorExportacion`, `Portacontenedor` (ADR-077) |
+| Clases Java | 20 | dominio, datos, inventario, costos, auditoría y vista de red; ver [Agentes](../02_Modelo/Agentes.md) §1 y §8 |
+| Option Lists | 15 | ver `model_src/OptionLists.java` |
+| Experimentos | 2 | `Simulation` y `Escenarios` (Parameter Variation, ADR-032) |
 | Librerías requeridas | 1 | Process Modeling Library |
 | Unidad de tiempo del modelo | — | `Day` |
-| Funciones | 63 | 35 en `Main` |
-| Eventos | 1 | `Main.pasoDiario`, cada 1 día |
-| Objetos embebidos en `Main` | 23 | 7 agentes de ubicación, 3 poblaciones, 1 `ResourcePool`, 11 bloques de flowchart |
-| Variables de estado | 40 | 39 escalares (`Main` 17, `Planta` 9, `Deposito` 9, `Terminal` 4) más la colección `Main.depositos` |
+| Funciones de agente | 252 | 228 en `Main`, sin contar arranque ni acciones de eventos |
+| Eventos | 2 | `Main.pasoDiario` cada 1 día y `Main.pasoAnimacion` cada `pasoAnimacionDias` |
+| Objetos embebidos en `Main` | 20 | `planta`, 4 poblaciones (`redDepositos`, `redTerminales`, `pedidos`, `contenedoresExportacion`), 1 `ResourcePool` y 14 bloques de flowchart |
+| Líneas de `Main` en el espejo | 7 729 | eran 9 739 antes de ADR-078 |
 
 ## 2. Límites verificados de la edición PLE
 
@@ -28,46 +29,48 @@ Valores oficiales de la [comparación de ediciones](https://www.anylogic.help/an
 
 | Límite PLE | Valor | Uso actual | Margen |
 |---|---:|---:|---|
-| Tipos de agente por modelo | 10 | **10** | **agotado** |
+| Tipos de agente por modelo | 10 | 7 | 3 libres (ADR-077) |
 | Agentes creados dinámicamente por corrida | 50 000 | ~600 en la corrida de prueba | amplio, pero crece con lotes y contenedores |
-| Poblaciones y bloques de flowchart por agente | 200 | 23 en `Main` | amplio |
+| Poblaciones y bloques de flowchart por agente | 200 | 20 en `Main` | amplio |
 | Variables de dinámica de sistemas por agente | 200 | 0 | no aplica |
 | Tiempo de modelo | 5 h, **excepto** Process Modeling Library | el modelo sólo usa PML | **no aplica**: la campaña de 183 días es válida |
 
 Experimentos disponibles en PLE: Simulation, **Parameter Variation**, **Monte Carlo**, Compare Runs, Sensitivity Analysis, Calibration, Optimization con motor genético. No disponibles: Custom Experiment y aplicación autónoma. OptQuest limitado a 500 iteraciones y 7 variables de decisión.
 
-Consecuencia práctica: **el barrido de escenarios con réplicas es viable en PLE.** El único límite que el proyecto ya está tocando es el de 10 tipos de agente.
+Consecuencia práctica: **el barrido de escenarios con réplicas es viable en PLE.** Desde ADR-077 quedan 3 tipos de agente libres.
 
 ## 3. Contenido por agente
 
-| Agente | Parámetros | Funciones | Eventos | Rol real en el código |
-|---|---:|---:|---:|---|
-| `Main` | 4 | 35 | 1 | coordina todo: crea lotes, transfiere, reserva, crea envíos, costea |
-| `Planta` | 12 | 6 | 0 | produce por día y mantiene stock y excedente por producto |
-| `Deposito` | 15 | 15 | 0 | stock, reserva y tarifas por producto |
-| `Terminal` | 9 | 1 | 0 | costos de consolidación |
-| `Pedido` | 37 | 2 | 0 | demanda, estado comercial y contenedores |
-| `LoteProducto` | 15 | 1 | 0 | identidad del lote y saldos |
-| `Camion` | 9 | 0 | 0 | recurso del flowchart legado |
-| `Envio` | 21 | 0 | 0 | mecanismo de despacho legado |
-| `ContenedorExportacion` | 20 | 0 | 0 | creado, sin lógica de ejecución |
-| `PlanLogistico` | 26 | 3 | 0 | estima costos y valida |
+| Agente | Parámetros | Variables | Funciones | Eventos | Rol real en el código |
+|---|---:|---:|---:|---:|---|
+| `Main` | 12 | 137 | 228 | 2 | datos, paso diario, evaluador de circuitos, reservas, flota, costos y flujo |
+| `Planta` | 0 | 6 | 5 | 0 | ingresa la producción del plan y consulta su stock en el `Inventario` |
+| `Deposito` | 8 | 7 | 10 | 0 | stock, reserva, tarifas y acumulados de consolidación y cross dock |
+| `Terminal` | 6 | 2 | 1 | 0 | costo y acumulado de consolidación en puerto |
+| `Pedido` | 29 | 11 | 8 | 0 | demanda, fechas de la ventana marítima, asignaciones y saldos |
+| `ContenedorExportacion` | 33 | 11 | 0 | 0 | unidad física que recorre el flujo (ADR-077) |
+| `Portacontenedor` | 0 | 0 | 0 | 0 | unidad del `ResourcePool flotaPortacontenedores` |
+
+Variables de `Main` sin contar las colecciones `depositos` y `terminales`. Vista de red y auditoría ya no están en `Main`: son `VistaRed` y `RegistroAuditoria` (ADR-078).
 
 Eventos y su cadencia:
 
 | Agente | Evento | Cadencia |
 |---|---|---|
 | `Main` | `pasoDiario` | 1 día |
+| `Main` | `pasoAnimacion` | `pasoAnimacionDias`; sólo mueve figuras (ADR-073) |
 
 `pasoDiario` invoca las siete fases en orden fijo (ADR-034); cada fase es una función de `Main`. Los seis eventos diarios anteriores y `Planta.produccionDiaria` ya no existen: su cuerpo pasó a la función de la fase correspondiente.
 
 ## 4. Hallazgos
 
-### H-01 — El límite de tipos de agente de PLE está agotado
+### H-01 — El límite de tipos de agente de PLE está agotado — **resuelto**
 
 10 de 10. Confirma por qué no pudo crearse `ExistenciaLote` (ADR-007) y convierte la restricción en una regla de diseño permanente: **ninguna estructura nueva puede ser un tipo de agente** mientras no se libere un slot.
 
 Slots liberables: `Envio` y `Camion` pertenecen al camino legado (§H-12). Retirarlos deja 2 disponibles.
+
+**Resuelto (ADR-077).** `LoteProducto` y `PlanLogistico` pasaron a clases Java, `Camion` quedó como `Portacontenedor` y `Envio` se fusionó en `ContenedorExportacion`: 7 de 10, quedan 3 libres.
 
 ### H-02 — Todo el estado está declarado como parámetro — **resuelto**
 
@@ -141,7 +144,7 @@ Diagnóstico original:
 
 Cinco eventos ocurren cada 1 día. AnyLogic desempata por orden interno de programación, no por una regla del modelo. Que la producción ocurra antes o después del devengo de almacenaje cambia el costo del día. La secuencia diaria debe ser explícita (ADR-034).
 
-### H-08 — Ubicaciones cableadas como agentes embebidos
+### H-08 — Ubicaciones cableadas como agentes embebidos — **resuelto**
 
 Cinco depósitos (`depFrinoa`, `depNorry`, `depBoreas`, `depRuta9`, `depDodero`) y dos terminales (`terminalZarate`, `terminalT4`) son objetos embebidos individuales, y la lista se arma a mano en el código de arranque de `Main`:
 
@@ -153,7 +156,7 @@ depositos.add(depNorry);
 
 Agregar o quitar un depósito exige editar el modelo. Con esto no se puede barrer "cuántos depósitos hacen falta", que es la pregunta P1 del proyecto. Deben ser una población cargada desde datos.
 
-**Parcialmente resuelto.** Los cinco depósitos y las dos terminales siguen siendo objetos embebidos, pero dejaron de ser la fuente de sus datos: cada uno declara un `idUbicacion` y `Main.aplicarDatosAAgentes()` les escribe capacidades, tarifas y velocidades desde las tablas. Falta convertirlos en población para poder variar la cantidad, lo que exige antes resolver el vínculo con la vista de `Main`.
+**Resuelto (ADR-077).** Depósitos y terminales son las poblaciones `redDepositos` y `redTerminales`, creadas desde las filas de `Ubicacion` en su orden; agregar uno es agregar una fila. El orden de las filas es el desempate entre depósitos equivalentes. Un `id_ubicacion` repetido aborta la carga.
 
 ### H-09 — La demanda es un caso de prueba cableado
 
@@ -178,28 +181,48 @@ Contradice el contrato de datos (ADR-029) y hace que cada cambio de tarifa sea u
 
 **Resuelto.** Las consultas de `DatosEntrada` lanzan una excepción con la clave faltante y `validar()` recorre todas las combinaciones alcanzables antes del día 1 (ADR-037).
 
-### H-12 — Conviven dos caminos de despacho
+### H-12 — Conviven dos caminos de despacho — **resuelto**
 
 `Envio` más el flowchart de `Main` (`seleccionarCircuito → {colaCamiones → tomarCamion → viajarVacioAlOrigen → cargarCamion → viajarPuerto → descargarPuerto → liberarCamion | cargarGranel → viajarTerminalGranel → descargarTerminal → consolidarCarga}` (ADR-050)) con el `ResourcePool flotaCamiones`, frente a `ContenedorExportacion`, que existe pero no tiene lógica de ejecución (0 funciones, 0 eventos).
 
 El camino nuevo todavía no reemplaza nada. La migración segura exige mantener ambos hasta la comparación, pero conviene fijar el momento del retiro: retirar `Envio` y `Camion` es lo que libera los dos slots de agente que el proyecto va a necesitar.
 
-### H-13 — No hay experimento de barrido
+**Resuelto (ADR-077).** Hay un solo camino: `ContenedorExportacion` recorre el flujo y el pool es `flotaPortacontenedores`. Los caminos sin agenda de capacidad y con flota camión-día también se retiraron (ADR-076).
+
+### H-13 — No hay experimento de barrido — **resuelto**
 
 Sólo existe el experimento `Simulation`. No hay Parameter Variation ni control de semilla, y sin eso no hay réplicas ni resultados reproducibles.
 
-### H-14 — La consolidación y el cross docking no están implementados
+**Resuelto (ADR-032, ADR-042).** Existe el experimento `Escenarios` (Parameter Variation) con semilla calculada por escenario y réplica.
 
-Ni `ContenedorExportacion` ni `Terminal` tienen lógica; `Terminal` sólo calcula un costo. Los flujos documentados de consolidación, cross docking y ciclo de portacontenedor son diseño, no código.
+### H-14 — La consolidación y el cross docking no están implementados — **resuelto**
+
+Ni `ContenedorExportacion` ni `Terminal` tenían lógica; `Terminal` sólo calculaba un costo.
+
+**Resuelto (ADR-039, ADR-041, ADR-050).** La consolidación y el cross dock usan posiciones contadas por día y se registran por sitio en `acumulados_sitio.csv` (ADR-075). El contenedor recorre el flujo con su propio camión.
+
+### H-15 — Option Lists y valores declarados sin uso
+
+En `model_src/OptionLists.java`:
+
+- `EstadoCamion`, `TipoMovimiento` y `TipoCamion` no se usan en ningún lado.
+- `EstadoLote.ENTREGADOENTREGADO` tiene el nombre duplicado por error y no se usa; `EN_TRANSITO_DEPOSITO` tampoco.
+- `EstadoContenedor`: `ESPERANDO_RETIRO_VACIO`, `EN_TRANSITO_VACIO` y `EN_TRANSITO_CARGADO` no se asignan.
+- `EstadoEnvio`: `EN_TRANSITO`, `CONSOLIDANDO` y `RETORNANDO` no se asignan.
+- `EstadoPlanLogistico`: sólo se usan `BORRADOR` y `SELECCIONADO`.
+- `Naviera`: sólo se usa `SIN_DEFINIR`; ningún dato asigna una naviera.
+- `EstrategiaLogistica.CROSS_DOCK_TERMINAL` y `EstadoViajeProducto.LISTO_PARA_SALIR` no se asignan.
+
+No cambian resultados. Retirarlos es un cambio del modelo, fuera de la etapa de documentación.
 
 ## 5. Prioridad de corrección
 
 | Prioridad | Hallazgos | Motivo |
 |---|---|---|
-| Bloquea el uso definido | ~~H-02~~, H-08 (parcial), ~~H-09~~, ~~H-10~~, H-13 | sin esto no se puede barrer ni un solo escenario |
+| Bloquea el uso definido | ~~H-02~~, ~~H-08~~, ~~H-09~~, ~~H-10~~, ~~H-13~~ | sin esto no se puede barrer ni un solo escenario |
 | Corrompe resultados | ~~H-04~~, ~~H-05~~, ~~H-11~~ | producen números que parecen válidos y no lo son |
 | Corrompe la semántica temporal | ~~H-06~~, ~~H-07~~ | el reloj diario no es consistente |
-| Deuda estructural | H-01, ~~H-03~~, H-12, H-14 | condicionan el diseño de todo lo que sigue |
+| Deuda estructural | ~~H-01~~, ~~H-03~~, ~~H-12~~, ~~H-14~~, H-15 | condicionan el diseño de todo lo que sigue |
 
 Tachados: resueltos en el `.alp`.
 

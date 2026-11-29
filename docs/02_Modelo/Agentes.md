@@ -2,313 +2,181 @@
 
 [← Volver al índice](../README.md)
 
+Describe lo que el `.alp` contiene hoy (espejo en `model_src/`). El modelo usa **7 de los 10 tipos de agente** que permite PLE (ADR-077); todo lo que no tiene conducta propia en el flujo es una clase Java (ADR-030).
+
+| # | Agente | Instancias | Rol |
+|---:|---|---|---|
+| 1 | `Main` | 1 | raíz: datos, paso diario, decisión, costos y flujo |
+| 2 | `Planta` | 1 (`planta`) | producción y stock de origen |
+| 3 | `Deposito` | población `redDepositos`, una por fila `DEPOSITO` de `Ubicacion` | almacenaje, consolidación y cross dock |
+| 4 | `Terminal` | población `redTerminales`, una por fila `TERMINAL` de `Ubicacion` | descarga y consolidación en puerto |
+| 5 | `Pedido` | población `pedidos` | demanda de exportación |
+| 6 | `ContenedorExportacion` | población `contenedoresExportacion` | unidad física que recorre el flujo |
+| 7 | `Portacontenedor` | unidades del `ResourcePool flotaPortacontenedores` | camión del ciclo de contenedor |
+
 ## 1. Main
 
 ### Rol
 
-Agente raíz y coordinador del modelo.
+Agente raíz. Carga los datos, corre el paso diario en orden fijo (ADR-034), decide el circuito de cada pedido (ADR-054), registra costos y contiene el flujo de Process Modeling.
 
-### Responsabilidades actuales
+### Parámetros
 
-- contener poblaciones;
-- crear lotes, pedidos, planes y contenedores;
-- ejecutar asignaciones;
-- iniciar transferencias;
-- calcular parte de los costos;
-- consolidar indicadores.
+| Parámetro | Uso |
+|---|---|
+| `origenDatos`, `rutaExcel` | de dónde salen los datos (`SINTETICO` o `EXCEL`) |
+| `idEscenario`, `replica`, `semillaBase` | identidad de la corrida y semilla (ADR-042) |
+| `fechaInicioCampania` | fecha del día 1 (ADR-071) |
+| `diasEstimadosAlmacenamiento` | estimación de almacenaje del evaluador |
+| `nivelAuditoriaRed` | `DESACTIVADA`, `RESUMIDA` o `COMPLETA` (ADR-064) |
+| `animacionRed`, `pasoAnimacionDias`, `maximoFigurasRedVisual` | vista de red en vivo (ADR-072, ADR-073) |
+| `debugPlanificacion` | trazas del planificador |
 
-### Problema arquitectónico
+### Colecciones
 
-Concentra demasiadas responsabilidades. Debe evolucionar hacia un orquestador, delegando operación física y validación a los agentes locales.
-
-### Poblaciones conocidas
-
-| Población | Tipo | Uso |
+| Colección | Tipo | Contenido |
 |---|---|---|
-| `pedidos` | Pedido | Demanda de exportación |
-| `lotes` | LoteProducto | Lotes físicos/comerciales actuales |
-| `camiones` | Camion | Recursos de transporte |
-| `envios` | Envio | Ejecución heredada |
-| `planesLogisticos` | PlanLogistico | Alternativas evaluadas |
-| `contenedoresExportacion` | ContenedorExportacion | Unidades exportables |
+| `depositos`, `terminales` | `ArrayList` | los agentes de `redDepositos` y `redTerminales`, en el orden de las filas de `Ubicacion` (ese orden es el desempate) |
+| `lotes` | `ArrayList<LoteProducto>` | lotes comerciales |
+| `planes` | `ArrayList<PlanLogistico>` | una constancia por decisión |
+| `envios` | `ArrayList<ContenedorExportacion>` | contenedores que ya entraron al flujo |
+| `reservasCapacidad` | `ArrayList<ReservaCapacidad>` | posiciones comprometidas por sitio y día (ADR-060) |
+| `unidadesFlotaProducto`, `viajesProducto` | `ArrayList` | camiones de producto y sus viajes (ADR-061) |
+
+### Componentes que no son agentes
+
+| Campo | Clase | Qué hace |
+|---|---|---|
+| `datos` | `DatosEntrada` | tablas de entrada (ADR-036) |
+| `inventario` | `Inventario` | capas físicas; única fuente del stock (ADR-023) |
+| `registro` | `RegistroCostos` | cargos de la campaña (ADR-052) |
+| `auditoria` | `AuditoriaRed` | escritura de los CSV de auditoría en streaming (ADR-064) |
+| `registroAuditoria` | `RegistroAuditoria` | arma las filas de auditoría, manifiesto, esquema y acumulados (ADR-078) |
+| `redVisual` | `VistaRed` | vista de red en vivo; no decide nada (ADR-078) |
+
+### Flujo de Process Modeling
+
+```text
+entradaEnvios → seleccionarCircuito
+  ├─ colaCamiones → tomarCamion → viajarVacioAlOrigen → cargarCamion → viajarPuerto → descargarPuerto → liberarCamion
+  └─ cargarGranel → viajarTerminalGranel → descargarTerminal → consolidarCarga
+→ salidaEnvios
+```
+
+El agente que recorre el flujo es `ContenedorExportacion` (ADR-077). `tomarCamion` toma un `Portacontenedor` de `flotaPortacontenedores`.
+
+### Eventos
+
+| Evento | Cadencia | Qué hace |
+|---|---|---|
+| `pasoDiario` | 1 día | las fases del día en orden fijo (ADR-034) |
+| `pasoAnimacion` | `pasoAnimacionDias` | mueve las figuras de la vista de red; no decide nada (ADR-073) |
 
 ## 2. Planta
 
-### Rol
+Origen productivo. No tiene parámetros: capacidades y producción salen de `DatosEntrada`.
 
-Origen productivo y ubicación de stock inicial.
+| Elemento | Detalle |
+|---|---|
+| Funciones | `producir()`, `ingresarProduccion(producto, material, tn)`, `getStock`, `getCapacidad`, `getEspacioDisponible` |
+| Variables | `produccionAcumulada{Jugo,Cascara,Aceite}`, `toneladasConsolidadas`, `contenedoresConsolidados`, `costoConsolidacionAcumulado` |
 
-### Responsabilidades
-
-- generar producción diaria;
-- medir ocupación y sobrecarga contra la capacidad nominal;
-- almacenar y retirar producto;
-- alimentar lotes;
-- consolidar contenedores.
-
-### Estado
-
-Implementada para producción y stock. Pendiente consolidación DES completa.
-
-### Variables principales
-
-| Variable | Tipo | Unidad | Descripción |
-|---|---|---|---|
-| `getStock(producto)` | double | tn | Stock actual, derivado de las capas de la planta (ADR-023) |
-| `capacidadJugo` | double | tn | Capacidad máxima |
-| `capacidadCascara` | double | tn | Capacidad máxima |
-| `capacidadAceite` | double | tn | Capacidad máxima |
-| `produccionDiaria*` | double | tn/día | Producción por producto |
-| `produccionAcumulada*` | double | tn | Producción generada |
-
-La capacidad es **nominal**: la producción del plan ingresa completa aunque el stock la supere, y no hay descarte (ADR-048). Los umbrales de transferencia dejaron de ser toneladas del agente (`nivelActivacion*`, `stockObjetivo*`) y son porcentajes del escenario (`umbral_alerta_pct`, `umbral_objetivo_pct`, `umbral_sobrecarga_pct`); el desborde se mide en `Main` con `tonDiaSobreNominalPlanta`, `tonDiaSobreCriticoPlanta`, `diasSobrecargaPlanta` y `picoOcupacionPlantaPct`.
+La capacidad es un umbral, no un tope: la producción entra completa aunque supere la capacidad (ADR-048). El stock se deriva de las capas del `Inventario` (ADR-023).
 
 ## 3. Deposito
 
-### Rol
+Almacenaje externo, consolidación y cross dock. Cada agente se crea desde una fila `DEPOSITO` de `Ubicacion` (ADR-077).
 
-Ubicación externa de almacenamiento, consolidación o cross docking.
-
-### Responsabilidades
-
-- validar compatibilidad por producto;
-- controlar capacidad;
-- recibir producto;
-- reservar y liberar stock;
-- aplicar IN, almacenamiento y OUT;
-- consolidar;
-- operar cross docking;
-- administrar posiciones y colas.
-
-### Regla simplificada de habilitación
-
-```text
-capacidad del producto > 0
-```
-
-### Variables objetivo
-
-| Grupo | Variables |
+| Elemento | Detalle |
 |---|---|
-| Capacidad | capacidad por producto |
-| Inventario | stock, reservado y libre por producto |
-| Costos | IN, almacenamiento diario, OUT |
-| Recursos | posiciones consolidación y cross dock |
-| Tiempos | descarga, carga, cross dock |
-| Indicadores | ocupación, esperas, utilización |
+| Parámetros | `idUbicacion`, `idDeposito`, `habilitado`, `costo{Jugo,Cascara,Aceite}TnDia`, `velocidadCargaTnHora`, `velocidadConsolidacionTnHora` |
+| Funciones | `getStock`, `getCapacidad`, `getEspacioDisponible`, `getReservado`, `getDisponible`, `puedeReservar`, `getTarifaAlmacenamiento`, `getImporteFletePuerto`, `getImporteConsolidacion`, `getImporteCrossDock` |
+| Variables | `costoAlmacenamientoAcumulado`, `toneladasConsolidadas`, `contenedoresConsolidados`, `costoConsolidacionAcumulado`, `toneladasCrossDock`, `contenedoresCrossDock`, `costoCrossDockAcumulado` |
+
+Un depósito admite un producto si su capacidad para ese producto es mayor que cero (ADR-009).
 
 ## 4. Terminal
 
-### Rol
+Nodo portuario. Cada agente se crea desde una fila `TERMINAL` de `Ubicacion`.
 
-Nodo portuario que entrega vacíos y recibe contenedores cargados.
-
-### Terminales iniciales
-
-- Zárate.
-- T4.
-
-### Responsabilidades objetivo
-
-- entregar vacío;
-- administrar disponibilidad de contenedores;
-- recibir cargado;
-- operar cross docking o consolidación terminal;
-- aplicar costo terminal y THC;
-- registrar ingreso y cierre operativo.
+| Elemento | Detalle |
+|---|---|
+| Parámetros | `idUbicacion`, `idTerminal`, `capacidadDiariaTn`, `habilitada`, `velocidadDescargaTnHora`, `velocidadConsolidacionTnHora` |
+| Funciones | `getImporteConsolidacion` |
+| Variables | `toneladasConsolidadas`, `costoConsolidacionAcumulado` |
 
 ## 5. Pedido
 
-### Rol
+Demanda de exportación. Se crea el día de llegada desde la tabla `PedidoPlan`.
 
-Demanda comercial de exportación.
+| Grupo | Campos |
+|---|---|
+| Identidad | `codigoPedido`, `producto`, `material`, `naviera`, `incoterm`, `tipoContenedor`, `capacidadContenedorTon` |
+| Fechas | `diaLlegada`, `diaLimite`, `diaConocimiento`, `diaAperturaRetiroVacio`, `diaETD`, `fechaLimiteTerminal`, `diaReserva`, `diaEntrega` |
+| Destino | `puertoSalida`, `terminalDestino`, `buque`, `viajeBuque` |
+| Avance | `toneladasSolicitadas`, `toneladasReservadas`, `toneladasDespachadas`, `toneladasEntregadas`, `enviosEntregados`, `cantidadContenedores`, `estado`, `diasAtraso` |
+| Relaciones | `asignaciones` (`AsignacionPedido`, ADR-055), `contenedores` |
+| Costos | `costoEstimado`, `costoReal`, `costoFleteReal`, `costoConsolidacionReal` |
 
-### Datos mínimos
+Funciones de saldo: `toneladasAsignadasAcumuladas`, `toneladasReservadasActivas`, `toneladasContenerizadas`, `toneladasEnProceso`, `toneladasPendientesAsignar`, `toneladasPendientesEntregar`, `estaCompleto`, `cantidadOrigenes`.
 
-- código;
-- cliente;
-- producto;
-- calidad;
-- lote solicitado;
-- toneladas;
-- terminal;
-- naviera;
-- incoterm;
-- día de llegada;
-- día límite.
+Estados (`EstadoPedido`): `PENDIENTE`, `RESERVADO`, `EN_PREPARACION`, `ENTREGADO`, `ATRASADO`, `CANCELADO`.
 
-### Relaciones
+## 6. ContenedorExportacion
 
-```mermaid
-flowchart LR
-    Pedido --> LoteProducto
-    Pedido --> PlanLogistico
-    Pedido --> ContenedorExportacion
-    Pedido --> Deposito
-    Pedido --> Terminal
-```
+Unidad física: se crea al asignar un pedido y recorre el flujo de `Main` (ADR-077, que fusionó el antiguo `Envio`).
 
-### Estados esperados
-
-- PENDIENTE;
-- ATRASADO;
-- RESERVADO;
-- PLANIFICADO;
-- EN_EJECUCION;
-- COMPLETADO;
-- CANCELADO.
-
-## 6. LoteProducto
-
-### Rol actual
-
-Combina identidad comercial y ubicación física.
-
-### Rol objetivo
-
-Representar la identidad comercial del lote, mientras mantiene temporalmente saldos físicos por ubicación mediante listas paralelas.
-
-### Reglas
-
-- puede producirse varios días;
-- puede despacharse antes de completarse;
-- puede dividirse físicamente;
-- conserva una sola identidad;
-- sus toneladas deben reconciliarse.
-
-### Identidad objetivo
-
-- producto;
-- cliente;
-- calidad;
-- número de lote;
-- toneladas objetivo;
-- fecha de apertura;
-- fecha de cierre;
-- estado comercial.
-
-### Saldos objetivo
-
-- producido acumulado;
-- reservado total;
-- despachado total;
-- disponible total;
-- pendiente de producir.
-
-## 7. Camion
-
-### Roles diferenciados
-
-#### Camión de producto
-
-Transporta producto a granel o embalado entre planta, depósito y punto de cross docking.
-
-#### Portacontenedor
-
-Retira el vacío, espera carga y devuelve el contenedor cargado.
-
-### Estados objetivo
-
-- DISPONIBLE;
-- ASIGNADO;
-- VIAJANDO_VACIO;
-- ESPERANDO;
-- CARGANDO;
-- VIAJANDO_CARGADO;
-- DESCARGANDO;
-- FUERA_DE_SERVICIO.
-
-## 8. Envio
-
-### Estado
-
-Entidad heredada.
-
-### Decisión
-
-Mantener mientras se valida `ContenedorExportacion`. No agregar nuevas responsabilidades salvo correcciones indispensables.
-
-## 9. ContenedorExportacion
-
-### Rol
-
-Unidad física y operativa independiente.
-
-### Datos
-
-- identificador;
-- pedido;
-- lote;
-- producto;
-- tipo;
-- capacidad;
-- toneladas asignadas;
-- terminal;
-- lugar de carga;
-- camión;
-- estrategia;
-- estado;
-- tiempos;
-- costos.
-
-### Estados
+| Grupo | Campos |
+|---|---|
+| Identidad | `idContenedor`, `idEnvio`, `codigoEnvio`, `pedido`, `lote`, `producto`, `material`, `tipoContenedor`, `capacidadTon`, `cantidadAsignadaTon`, `toneladas` |
+| Circuito | `circuito`, `esCrossDock`, `depositoOrigen`, `idSitioOrigen`, `terminalDestino`, `idAsignacionPedido`, `claveReserva`, `claveReservaCapacidad` |
+| Estado | `estado` (`EstadoContenedor`), `estadoEnvio` (`EstadoEnvio`), `bloqueActual`, `diaEntradaBloque`, `horasEsperadasBloque`, `diasEsperaPosicion` |
+| Tiempos | `diaCreacion`, `diaLlegadaTerminal`, `diaListoEnTerminal`, `diaEntrega`, `tiempo{Carga,ViajeVacio,ViajeIda,Descarga,Consolidacion}Horas` |
+| Costos | `costoEstimado`, `costoReal`, `costoFleteReal`, `costoConsolidacionReal`, `costoCargosReal`, `costoTotalReal` |
 
 ```mermaid
 stateDiagram-v2
     [*] --> CREADO
     CREADO --> ESPERANDO_PROGRAMACION
-    ESPERANDO_PROGRAMACION --> ESPERANDO_RETIRO_VACIO
-    ESPERANDO_RETIRO_VACIO --> EN_TRANSITO_VACIO
-    EN_TRANSITO_VACIO --> ESPERANDO_CARGA
-    ESPERANDO_CARGA --> CONSOLIDANDO
-    CONSOLIDANDO --> EN_TRANSITO_CARGADO
-    EN_TRANSITO_CARGADO --> INGRESADO_TERMINAL
+    ESPERANDO_PROGRAMACION --> ESPERANDO_CARGA
+    ESPERANDO_CARGA --> INGRESADO_TERMINAL
+    INGRESADO_TERMINAL --> CONSOLIDANDO: consolidación en terminal
     INGRESADO_TERMINAL --> EXPORTADO
-    CREADO --> CANCELADO
+    CONSOLIDANDO --> EXPORTADO
 ```
 
-## 10. PlanLogistico
+Los estados los asignan `despacharContenedoresPendientes` (`ESPERANDO_CARGA`), `registrarIngresoTerminal`, `registrarConsolidacionEnTerminal` y `finalizarEnvio` (`EXPORTADO`).
 
-### Rol
+`EstadoContenedor` declara además `ESPERANDO_RETIRO_VACIO`, `EN_TRANSITO_VACIO` y `EN_TRANSITO_CARGADO`, que el código no asigna (ver [Inventario](../03_Logica/Inventario_del_Modelo.md), H-15).
 
-Guardar la decisión de un pedido: qué alternativas se evaluaron, cuáles se descartaron y por qué, cuál se eligió y con qué costo. Desde ADR-054 se emite uno por pedido cuando la política del escenario es económica; con política fija no se emite ninguno.
+## 7. Portacontenedor
 
-### Contenido
+Unidad del `ResourcePool flotaPortacontenedores`. No tiene parámetros ni funciones: el flujo lo toma en `tomarCamion` y lo libera en `liberarCamion`, de modo que el mismo camión hace todo el ciclo del contenedor (ADR-002, ADR-062).
 
-Del plan: pedido, origen elegido, sitio de estiba, toneladas, día de decisión, día de entrega estimado, si llega a tiempo, política, motivo de selección, alternativas evaluadas y descartadas, y la lista completa de `AlternativaCircuito`.
+## 8. Clases Java del dominio
 
-De cada alternativa (`AlternativaCircuito`, clase Java plana):
+No son agentes; no consumen el cupo de PLE.
 
-- origen del producto;
-- lugar de consolidación;
-- terminal;
-- estrategia;
-- factibilidad;
-- motivo de rechazo;
-- cantidad de contenedores;
-- tiempo estimado;
-- costos desglosados;
-- costo histórico;
-- costo incremental;
-- costo end-to-end.
+| Clase | Qué representa |
+|---|---|
+| `LoteProducto` | identidad comercial del lote; su saldo físico vive en las capas (ADR-023, ADR-047) |
+| `Capa` | un lote en una ubicación con su día de ingreso (ADR-021) |
+| `PlanLogistico` | constancia de una decisión del evaluador (ADR-054) |
+| `AlternativaCircuito` | una alternativa evaluada: origen, sitio de armado, factibilidad, tiempos y costos |
+| `AsignacionPedido` | parte de un pedido servida desde un origen por un circuito (ADR-055) |
+| `ReservaCapacidad` | posición comprometida en un sitio y día (ADR-060) |
+| `UnidadFlotaProducto`, `ViajeProducto` | camión de producto y cada viaje suyo (ADR-061) |
+| `ResultadoDisponibilidadFlota` | lo que la agenda de camiones puede prometer, sin mutarla |
+| `RegistroDecisionAlternativa`, `RegistroEjecucionArco`, `SnapshotInventario` | filas de la auditoría de red (ADR-064) |
 
-### Estados
+## 9. Matriz de responsabilidades
 
-- BORRADOR;
-- FACTIBLE;
-- NO_FACTIBLE;
-- SELECCIONADO;
-- EN_EJECUCION;
-- COMPLETADO;
-- CANCELADO.
-
-## 11. Matriz de responsabilidades
-
-| Proceso | Main | Planta | Depósito | Terminal | Pedido | Lote | Contenedor | Plan |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Producción | Coordina | Ejecuta |  |  |  | Registra |  |  |
-| Transferencia | Coordina | Retira | Recibe |  |  | Actualiza saldo |  | Estima |
-| Reserva | Coordina | Consulta | Consulta |  | Solicita | Registra | Asocia | Valida |
-| Consolidación | Coordina | Ejecuta | Ejecuta | Ejecuta |  | Descuenta | Cambia estado | Estima |
-| Transporte | Coordina |  |  |  |  |  | Ejecuta | Estima |
-| Costos | Consolida | Registra local | Registra local | Registra local | Acumula | Acumula | Acumula | Estima |
+| Proceso | Main | Planta | Depósito | Terminal | Pedido | Contenedor | Portacontenedor |
+|---|---|---|---|---|---|---|---|
+| Producción | ejecuta la fase | ingresa producción |  |  |  |  |  |
+| Transferencia y rebalanceo | decide y agenda viajes | entrega | recibe y, al rebalancear, entrega |  |  |  |  |
+| Decisión del circuito | evalúa alternativas | informa stock | informa stock, capacidad y tarifas | informa tarifas | aporta demanda y fechas |  |  |
+| Reserva | registra en `Inventario` y `ReservaCapacidad` |  | `puedeReservar` |  | acumula asignaciones | guarda claves |  |
+| Consolidación y cross dock | recurso por día | acumula | acumula | acumula |  | recorre el flujo |  |
+| Transporte a terminal | flujo y pool |  |  |  |  | recorre el flujo | ciclo completo |
+| Costos | `RegistroCostos` | tarifas desde datos | tarifas | tarifas | acumula | acumula |  |
