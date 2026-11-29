@@ -384,22 +384,7 @@
 		<ActiveObjectClass>
 			<Id>1784231466968</Id>
 			<Name><![CDATA[Main]]></Name>
-			<StartupCode><![CDATA[depositos.clear();
-
-depositos.add(depFrinoa);
-depositos.add(depNorry);
-depositos.add(depBoreas);
-depositos.add(depRuta9);
-depositos.add(depDodero);
-depositos.add(depGrupoPaz);
-depositos.add(depControlUnion);
-
-terminales.clear();
-
-terminales.add(terminalZarate);
-terminales.add(terminalT4);
-
-cargarDatosEntrada();
+			<StartupCode><![CDATA[cargarDatosEntrada();
 inicializarFlotaProducto();
 cargarStockInicial();
 abrirAuditoriaRed();
@@ -500,6 +485,51 @@ dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide 
 			<CurrentLevel>1784231466974</CurrentLevel>
 			<ConnectionsId>1784231466969</ConnectionsId>
 			<Variables>
+				<Variable Class="PlainVariable">
+					<Id>1797000000003</Id>
+					<Name><![CDATA[envios]]></Name>
+					<X>280</X><Y>-840</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[java.util.ArrayList<ContenedorExportacion>]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[new java.util.ArrayList<ContenedorExportacion>()]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1797000000001</Id>
+					<Name><![CDATA[lotes]]></Name>
+					<X>280</X><Y>-880</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[java.util.ArrayList<LoteProducto>]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[new java.util.ArrayList<LoteProducto>()]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1797000000002</Id>
+					<Name><![CDATA[planes]]></Name>
+					<X>280</X><Y>-860</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[java.util.ArrayList<PlanLogistico>]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[new java.util.ArrayList<PlanLogistico>()]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
 				<Variable Class="PlainVariable">
 					<Id>1791000000019</Id>
 					<Name><![CDATA[datos]]></Name>
@@ -3736,7 +3766,8 @@ String calidad = datos.escenario.calidadDefault;
 LoteProducto lote = buscarLoteComercialAbierto(producto, material, cliente, calidad);
 
 if (lote == null) {
-    lote = add_lotes();
+    lote = new LoteProducto(this);
+    lotes.add(lote);
 
     lote.idLote = siguienteIdLote;
     siguienteIdLote++;
@@ -4670,7 +4701,7 @@ return total;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[Envio]]></ReturnType>
+					<ReturnType><![CDATA[ContenedorExportacion]]></ReturnType>
 					<Id>1784677672320</Id>
 					<Name><![CDATA[crearEnvio]]></Name>
 					<X>360</X><Y>-540</Y>
@@ -4678,6 +4709,10 @@ return total;]]></Body>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
 					<ShowLabel>true</ShowLabel>
+					<Parameter>
+						<Name><![CDATA[contenedor]]></Name>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
+					</Parameter>
 					<Parameter>
 						<Name><![CDATA[pedido]]></Name>
 						<Type><![CDATA[Pedido]]></Type>
@@ -4702,7 +4737,9 @@ if (
     return null;
 }
 
-Envio envio = add_envios();
+ContenedorExportacion envio = contenedor;
+
+envios.add(envio);
 
 envio.idEnvio = siguienteIdEnvio;
 siguienteIdEnvio++;
@@ -4738,7 +4775,7 @@ envio.producto =
 envio.toneladas =
     toneladas;
 
-envio.estado =
+envio.estadoEnvio =
     EstadoEnvio.ESPERANDO_CAMION;
 
 envio.diaCreacion =
@@ -4842,7 +4879,7 @@ return envio;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// El producto sale contra la reserva de su asignacion y no contra el codigo del pedido:
 // dos asignaciones del mismo pedido en el mismo sitio no se pisan (ADR-055).
@@ -4908,7 +4945,7 @@ if (asignacion.diaPrimerDespacho < 0) {
 pedido.toneladasDespachadas +=
     envio.toneladas;
 
-envio.estado =
+envio.estadoEnvio =
     EstadoEnvio.CARGANDO;
 
 return true;]]></Body>
@@ -4929,9 +4966,9 @@ return true;]]></Body>
 					</Parameter>
 					<Body><![CDATA[int cantidad = 0;
 
-for (Envio envio : envios) {
+for (ContenedorExportacion envio : envios) {
 
-    if (envio.estado == estadoBuscado) {
+    if (envio.estadoEnvio == estadoBuscado) {
         cantidad++;
     }
 }
@@ -4954,14 +4991,14 @@ return cantidad;]]></Body>
 					</Parameter>
 					<Body><![CDATA[double total = 0;
 
-for (Envio envio : envios) {
+for (ContenedorExportacion envio : envios) {
 
     if (
         envio.producto == producto
-        && envio.estado != EstadoEnvio.CREADO
-        && envio.estado != EstadoEnvio.ESPERANDO_CAMION
-        && envio.estado != EstadoEnvio.ENTREGADO
-        && envio.estado != EstadoEnvio.CANCELADO
+        && envio.estadoEnvio != EstadoEnvio.CREADO
+        && envio.estadoEnvio != EstadoEnvio.ESPERANDO_CAMION
+        && envio.estadoEnvio != EstadoEnvio.ENTREGADO
+        && envio.estadoEnvio != EstadoEnvio.CANCELADO
     ) {
         total += envio.toneladas;
     }
@@ -4985,11 +5022,11 @@ return total;]]></Body>
 					</Parameter>
 					<Body><![CDATA[double total = 0;
 
-for (Envio envio : envios) {
+for (ContenedorExportacion envio : envios) {
 
     if (
         envio.producto == producto
-        && envio.estado == EstadoEnvio.ENTREGADO
+        && envio.estadoEnvio == EstadoEnvio.ENTREGADO
     ) {
         total += envio.toneladas;
     }
@@ -5127,35 +5164,24 @@ if (!errores.isEmpty()) {
     );
 }
 
-// La red del modelo es un superconjunto de la del libro: un escenario puede no
-// declarar un deposito que existe en el canvas. Se lo saca de la coleccion en vez de
-// dejarlo pidiendo capacidades y tarifas que el libro no tiene por que traer (ADR-069).
-for (int i = depositos.size() - 1; i >= 0; i--) {
-    Deposito deposito = depositos.get(i);
+// La red fisica se crea desde la hoja Ubicacion, en el orden de sus filas: ese orden
+// es el desempate entre depositos equivalentes (ADR-077).
+depositos.clear();
 
-    if (!datos.existeUbicacion(deposito.idUbicacion)) {
-        deposito.habilitado = false;
-        depositos.remove(i);
-
-        traceln(
-            "Advertencia de datos: el libro no declara el deposito "
-            + deposito.idUbicacion
-            + ", que queda fuera de la red de esta corrida."
-        );
-    }
+for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
+    Deposito deposito = add_redDepositos();
+    deposito.set_idUbicacion(u.idUbicacion);
+    deposito.set_idDeposito(depositos.size() + 1);
+    depositos.add(deposito);
 }
 
-// El caso inverso si es un error: la red fisica son agentes del canvas (limitacion
-// declarada en ADR-069) y un deposito del libro sin agente no almacena nada. Sin este
-// aviso el sintoma aparece mucho despues como "la ubicacion no tiene capacidad".
-for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("DEPOSITO")) {
-    if (u.habilitada && buscarDeposito(u.idUbicacion) == null) {
-        error(
-            "El libro declara el deposito " + u.idUbicacion
-            + " pero la red del modelo no tiene un agente Deposito para el:"
-            + " hay que agregarlo en Main (ADR-069)."
-        );
-    }
+terminales.clear();
+
+for (DatosEntrada.Ubicacion u : datos.ubicacionesDeTipo("TERMINAL")) {
+    Terminal terminal = add_redTerminales();
+    terminal.set_idUbicacion(u.idUbicacion);
+    terminal.set_idTerminal(terminales.size() + 1);
+    terminales.add(terminal);
 }
 
 aplicarEscenario();
@@ -5897,8 +5923,8 @@ java.util.Collections.sort(
 
             int orden =
                 Double.compare(
-                    a.Pedido.diaLimite,
-                    b.Pedido.diaLimite
+                    a.pedido.diaLimite,
+                    b.pedido.diaLimite
                 );
 
             if (orden != 0) {
@@ -5926,7 +5952,7 @@ for (
     ContenedorExportacion contenedor
     : pendientes
 ) {
-    Pedido pedido = contenedor.Pedido;
+    Pedido pedido = contenedor.pedido;
 
     // El origen y el circuito son del contenedor, que los hereda de su asignacion: el
     // mismo pedido puede tener contenedores de dos circuitos distintos (ADR-055).
@@ -5978,8 +6004,9 @@ for (
         continue;
     }
 
-    Envio envio =
+    ContenedorExportacion envio =
         crearEnvio(
+            contenedor,
             pedido,
             asignacion,
             contenedor.cantidadAsignadaTon
@@ -5992,7 +6019,6 @@ for (
         );
     }
 
-    envio.contenedor = contenedor;
 
     // La espera por una posicion es un arco de espera: sin ella la suma de las etapas no
     // reconstruye el tiempo del envio (ADR-064).
@@ -7171,7 +7197,7 @@ return circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Los circuitos de planta, deposito y cross dock mandan el contenedor vacio al
 // origen y lo traen cargado: ocupan un portacontenedor de punta a punta. El de
@@ -7192,13 +7218,12 @@ return envio != null
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// El servicio se devenga donde se arma el contenedor (ADR-050): planta, deposito
 // o cross dock en deposito. Cada sitio lleva su propia estadistica.
 if (
     envio == null
-    || envio.contenedor == null
     || !estibaEnOrigen(envio)
 ) {
     return;
@@ -7223,7 +7248,7 @@ if (deposito == null) {
     return;
 }
 
-if (envio.contenedor.esCrossDock) {
+if (envio.esCrossDock) {
 
     deposito.toneladasCrossDock +=
         envio.toneladas;
@@ -7256,18 +7281,16 @@ if (envio.contenedor.esCrossDock) {
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
-					<Body><![CDATA[envio.estado =
+					<Body><![CDATA[envio.estadoEnvio =
     EstadoEnvio.DESCARGANDO;
 
 envio.diaLlegadaTerminal =
     time();
 
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.INGRESADO_TERMINAL;
-}
+envio.estado =
+    EstadoContenedor.INGRESADO_TERMINAL;
 
 if (usaPortacontenedor(envio)) {
 
@@ -7338,7 +7361,7 @@ envio.costoCargosReal += registrarEspera(
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Circuito 4: el producto llego a granel y el contenedor se arma en la terminal.
 // Cross docking y consolidacion en terminal son el mismo servicio (ADR-050).
@@ -7350,10 +7373,8 @@ envio.terminalDestino
     .costoConsolidacionAcumulado +=
         envio.costoConsolidacionReal;
 
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.CONSOLIDANDO;
-}
+envio.estado =
+    EstadoContenedor.CONSOLIDANDO;
 
 // El contenedor recien existe aca, asi que este es el evento que devenga THC y costo
 // de terminal en el circuito de terminal (ADR-053).
@@ -8496,7 +8517,7 @@ return "";]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Cierra el arco en el que estaba el envio. Se cierra al salir y no al entrar porque recien
 // al salir existen la duracion real y el estado final; los campos de etapa que ADR-063 ya
@@ -8520,7 +8541,7 @@ RegistroEjecucionArco arco = new RegistroEjecucionArco();
 arco.tipoArco = tipo;
 arco.codigoPedido = envio.pedido == null ? "" : envio.pedido.codigoPedido;
 arco.idEnvio = envio.codigoEnvio;
-arco.idContenedor = envio.contenedor == null ? "" : envio.contenedor.idContenedor;
+arco.idContenedor = envio.idContenedor;
 arco.idAsignacion = envio.idAsignacionPedido;
 
 AsignacionPedido asignacion = asignacionDeEnvio(envio);
@@ -8531,15 +8552,15 @@ if (asignacion != null) {
 }
 
 arco.idLote =
-    envio.contenedor == null || envio.contenedor.lote == null
+    envio.lote == null
     ? ""
-    : "" + envio.contenedor.lote.idLote;
+    : "" + envio.lote.idLote;
 
 arco.producto = "" + envio.producto;
 arco.circuito = "" + envio.circuito;
 arco.esCrossDock = envio.esCrossDock;
 arco.toneladas = envio.toneladas;
-arco.contenedores = envio.contenedor == null ? 0 : 1;
+arco.contenedores = 1;
 arco.viajes = 1;
 
 String[] extremos = extremosArcoEnvio(envio, tipo);
@@ -8655,7 +8676,7 @@ if (!auditoria.activa() || contenedor == null || diasEspera <= 0) {
 RegistroEjecucionArco arco = new RegistroEjecucionArco();
 
 arco.tipoArco = RegistroEjecucionArco.ESPERA_POSICION;
-arco.codigoPedido = contenedor.Pedido == null ? "" : contenedor.Pedido.codigoPedido;
+arco.codigoPedido = contenedor.pedido == null ? "" : contenedor.pedido.codigoPedido;
 arco.idContenedor = contenedor.idContenedor;
 arco.idAsignacion = contenedor.idAsignacionPedido;
 arco.producto = "" + contenedor.producto;
@@ -8950,7 +8971,7 @@ return texto;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Parameter>
 						<Name><![CDATA[bloque]]></Name>
@@ -9632,7 +9653,7 @@ moverFigurasRedVisual();]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Parameter>
 						<Name><![CDATA[tipo]]></Name>
@@ -9792,10 +9813,10 @@ int contenedoresCargados = 0;
 int portacontenedoresVacios = 0;
 double toneladasHaciaTerminal = 0;
 
-for (Envio envio : envios) {
+for (ContenedorExportacion envio : envios) {
 
     if (
-        envio.estado == EstadoEnvio.ENTREGADO
+        envio.estadoEnvio == EstadoEnvio.ENTREGADO
         || envio.bloqueActual == null
         || envio.bloqueActual.isEmpty()
         || envio.diaEntradaBloque < 0
@@ -10042,10 +10063,10 @@ java.util.LinkedHashMap<String, Integer> porBloque =
 java.util.LinkedHashMap<String, Integer> retenidosPorBloque =
     new java.util.LinkedHashMap<String, Integer>();
 
-for (Envio envio : envios) {
+for (ContenedorExportacion envio : envios) {
 
     if (
-        envio.estado == EstadoEnvio.ENTREGADO
+        envio.estadoEnvio == EstadoEnvio.ENTREGADO
         || envio.bloqueActual == null
         || envio.bloqueActual.isEmpty()
         || envio.diaEntradaBloque < 0
@@ -10136,11 +10157,11 @@ if (enviosRetenidos > 0 && !retenidosPorBloque.isEmpty()) {
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Cierre del envio, comun a los cuatro circuitos: el contenedor de terminal sale
 // por su propia salida y no puede tener otra contabilidad que el resto.
-envio.estado =
+envio.estadoEnvio =
     EstadoEnvio.ENTREGADO;
 
 // El servicio se mide en el instante fisico en que el envio queda listo en la terminal
@@ -10274,13 +10295,11 @@ switch (envio.circuito) {
         break;
 }
 
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.EXPORTADO;
+envio.estado =
+    EstadoContenedor.EXPORTADO;
 
-    envio.contenedor.costoReal =
-        envio.costoTotalReal;
-}]]></Body>
+envio.costoReal =
+    envio.costoTotalReal;]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>VOID</ReturnModificator>
@@ -10378,7 +10397,7 @@ return cruza
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Tres de los cuatro circuitos estiban en el origen; solo el de terminal manda el
 // producto a granel y arma el contenedor en el puerto. Se lee del envio, que lleva el
@@ -10595,7 +10614,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// El ciclo se devenga recien cuando se completa: un circuito truncado al cierre de
 // la campania no genera cargo (ADR-051). La tarifa es la del dia en que salio.
@@ -10623,7 +10642,7 @@ double importe = registro.registrar(
     RegistroCostos.Categoria.ROUND_TRIP,
     RegistroCostos.Tipo.CAJA,
     pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, envio.terminalDestino.idUbicacion, envio.idSitioOrigen,
     envio.circuito, tarifa.proveedor,
@@ -10653,7 +10672,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Consolidar y cruzar son dos servicios distintos del mismo sitio, y la unidad de
 // la tarifa decide si se cobran por tonelada o por contenedor completo (ADR-051).
@@ -10689,7 +10708,7 @@ double importe = registro.registrar(
         : RegistroCostos.Categoria.CONSOLIDACION,
     RegistroCostos.Tipo.CAJA,
     pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, envio.terminalDestino.idUbicacion, sitio,
     envio.circuito, tarifa.proveedor,
@@ -10856,7 +10875,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Solo paga egreso el producto que estuvo almacenado en un deposito de terceros: no
 // lo paga lo que sale del frio propio ni lo que cruza en cross dock (ADR-053). Se lee
@@ -10897,8 +10916,8 @@ return envio != null
 						<Type><![CDATA[String]]></Type>
 					</Parameter>
 					<Body><![CDATA[// ADR-066: egreso de un deposito de terceros por un rebalanceo hacia otro
-// deposito, no por un despacho a pedido -no hay Envio-. Mismo cargo que
-// registrarOutDeposito(Envio).
+// deposito, no por un despacho a pedido -no hay ContenedorExportacion-. Mismo cargo que
+// registrarOutDeposito(ContenedorExportacion).
 DatosEntrada.TarifaSitio tarifa =
     datos.tarifaSitio(diaCampania(), idSitio, producto);
 
@@ -10929,7 +10948,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[if (!pagaOutDeposito(envio)) {
     return 0;
@@ -10943,7 +10962,7 @@ double importe = registro.registrar(
     RegistroCostos.Categoria.OUT_DEPOSITO,
     RegistroCostos.Tipo.CAJA,
     envio.pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, envio.terminalDestino.idUbicacion, envio.idSitioOrigen,
     envio.circuito, tarifa.proveedor,
@@ -10967,7 +10986,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// THC y costo de terminal se cobran por contenedor y no por tonelada: el ultimo
 // contenedor parcial paga completo (respuesta del negocio, C1). Se devengan cuando el
@@ -10991,7 +11010,7 @@ double thc = registro.registrar(
     RegistroCostos.Categoria.THC,
     RegistroCostos.Tipo.CAJA,
     envio.pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, terminal, terminal,
     envio.circuito, tarifa.proveedor,
@@ -11005,7 +11024,7 @@ double terminalCargo = registro.registrar(
     RegistroCostos.Categoria.COSTO_TERMINAL,
     RegistroCostos.Tipo.CAJA,
     envio.pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, terminal, terminal,
     envio.circuito, tarifa.proveedor,
@@ -11031,7 +11050,7 @@ return thc + terminalCargo;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// El despachante se cobra por contenedor o por pedido segun el contrato: con la
 // unidad por pedido el cargo es uno por pedido y el registro descarta el segundo
@@ -11058,7 +11077,7 @@ double importe = registro.registrar(
     pedido.codigoPedido,
     porPedido
         ? ""
-        : (envio.contenedor == null ? "" : envio.contenedor.idContenedor),
+        : envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, terminal, terminal,
     envio.circuito, tarifa.proveedor,
@@ -11085,7 +11104,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Parameter>
 						<Name><![CDATA[tipoRecurso]]></Name>
@@ -11127,7 +11146,7 @@ double importe = registro.registrar(
     categoria,
     RegistroCostos.Tipo.CAJA,
     envio.pedido.codigoPedido,
-    envio.contenedor == null ? "" : envio.contenedor.idContenedor,
+    envio.idContenedor,
     "", envio.producto,
     envio.idSitioOrigen, envio.terminalDestino.idUbicacion, idSitio,
     envio.circuito, tarifa.proveedor,
@@ -11155,7 +11174,7 @@ return importe;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[// Auditoria de costeo por circuito (V-COST-01 a V-COST-05): reconstruye lo que el
 // circuito tiene que pagar leyendo las tarifas y sin mirar el registro. Si no coincide
@@ -12068,7 +12087,8 @@ return asignadas;]]></Body>
 					<Body><![CDATA[// El plan es la constancia de la decision: que se eligio, contra que se lo comparo y
 // con que numeros. PlanLogistico existia desde el primer dia del proyecto sin ninguna
 // referencia; esta es la funcion que lo pone a vivir (ADR-054).
-PlanLogistico plan = add_planes();
+PlanLogistico plan = new PlanLogistico();
+planes.add(plan);
 
 plan.idPlan = "PL-" + siguienteIdPlan;
 siguienteIdPlan++;
@@ -12788,7 +12808,7 @@ return null;]]></Body>
 					<ShowLabel>true</ShowLabel>
 					<Parameter>
 						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[Envio]]></Type>
+						<Type><![CDATA[ContenedorExportacion]]></Type>
 					</Parameter>
 					<Body><![CDATA[return envio == null
     ? null
@@ -12916,7 +12936,7 @@ while (disponible > 0.0001 && creados < posicionesLibres) {
     contenedor.idContenedor =
         pedido.codigoPedido + "-C" + pedido.cantidadContenedores;
 
-    contenedor.Pedido = pedido;
+    contenedor.pedido = pedido;
     contenedor.producto = pedido.producto;
     contenedor.material = pedido.material;
     contenedor.tipoContenedor = pedido.tipoContenedor;
@@ -13435,7 +13455,8 @@ for (DatosEntrada.StockInicial fila : datos.stockInicial) {
     LoteProducto lote = porCodigo.get(fila.claveLote());
 
     if (lote == null) {
-        lote = add_lotes();
+        lote = new LoteProducto(this);
+        lotes.add(lote);
 
         lote.idLote = siguienteIdLote;
         siguienteIdLote++;
@@ -13969,7 +13990,7 @@ for (Pedido pedido : pedidos) {
 					</Parameter>
 					<Body><![CDATA[// Dias que le sobran al contenedor para entrar a la terminal antes del cut-off.
 // Negativa significa que ya no llega ni empezando ahora.
-Pedido pedido = contenedor.Pedido;
+Pedido pedido = contenedor.pedido;
 
 if (pedido == null) {
     return Double.POSITIVE_INFINITY;
@@ -17072,204 +17093,8 @@ alternativa.contenedores =
 					</QuantityColumn>
 				</EmbeddedObject>
 				<EmbeddedObject>
-					<Id>1784253407429</Id>
-					<Name><![CDATA[lotes]]></Name>
-					<X>280</X><Y>-880</Y>
-					<Label><X>-60</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[LoteProducto]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[LoteProducto]]></ClassName>
-							<ItemName><![CDATA[1784232342999]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idLote]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[producto]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[toneladasIniciales]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaProduccion]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[estado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[ubicacionActual]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaReserva]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[cliente]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[calidad]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[toneladasObjetivo]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[estadoComercial]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[material]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>true</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784253407427</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1791200000301</Id>
-					<Name><![CDATA[planes]]></Name>
-					<X>700</X><Y>-880</Y>
-					<Label><X>-60</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[PlanLogistico]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[PlanLogistico]]></ClassName>
-							<ItemName><![CDATA[1784762888962]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idPlan]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[pedido]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[estrategia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[terminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[estado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[factible]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[motivoNoFactible]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[cantidadContenedores]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoFleteGuarda]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAlmacenajeIn]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAlmacenajeDiario]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAlmacenajeOut]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoFleteCrossDock]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCicloContenedor]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoConsolidacion]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCrossDock]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoTerminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoTHC]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoDespachante]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoHistorico]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoIncremental]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoTotalEndToEnd]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>true</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1791200000302</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
 					<Id>1784377437359</Id>
-					<Name><![CDATA[depFrinoa]]></Name>
+					<Name><![CDATA[redDepositos]]></Name>
 					<X>780</X><Y>-960</Y>
 					<Label><X>-45</X><Y>-35</Y></Label>
 					<PublicFlag>false</PublicFlag>
@@ -17289,15 +17114,9 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["FRINOA"]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[1]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[habilitado]]></Name>
@@ -17318,9 +17137,9 @@ alternativa.contenedores =
 							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
 						</Parameter>
 					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
+					<ReplicationFlag>true</ReplicationFlag>
 					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
+						<Code><![CDATA[0]]></Code>
 					</Replication>
 					<CollectionType>ARRAY_LIST_BASED</CollectionType>
 					<InEnvironment>true</InEnvironment>
@@ -17345,470 +17164,8 @@ alternativa.contenedores =
 					</QuantityColumn>
 				</EmbeddedObject>
 				<EmbeddedObject>
-					<Id>1795000000011</Id>
-					<Name><![CDATA[depGrupoPaz]]></Name>
-					<X>1020</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["GRUPO_PAZ"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[6]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1795000000012</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1795000000021</Id>
-					<Name><![CDATA[depControlUnion]]></Name>
-					<X>1140</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["CONTROL_UNION"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[7]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1795000000022</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377572779</Id>
-					<Name><![CDATA[depNorry]]></Name>
-					<X>540</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["NORRY"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[2]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377572777</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377582465</Id>
-					<Name><![CDATA[depBoreas]]></Name>
-					<X>420</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["BOREAS"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[3]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377582463</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377590799</Id>
-					<Name><![CDATA[depRuta9]]></Name>
-					<X>900</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["RUTA9"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[4]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377590797</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784377637563</Id>
-					<Name><![CDATA[depDodero]]></Name>
-					<X>660</X><Y>-960</Y>
-					<Label><X>-45</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Deposito]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Deposito]]></ClassName>
-							<ItemName><![CDATA[1784232122625]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["DODERO"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idDeposito]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[5]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoJugoTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoCascaraTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoAceiteTnDia]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadCargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784377637561</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
 					<Id>1784395031680</Id>
-					<Name><![CDATA[terminalZarate]]></Name>
+					<Name><![CDATA[redTerminales]]></Name>
 					<X>420</X><Y>-880</Y>
 					<Label><X>-40</X><Y>-35</Y></Label>
 					<PublicFlag>false</PublicFlag>
@@ -17828,15 +17185,9 @@ alternativa.contenedores =
 					<Parameters>
 						<Parameter>
 							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["ZARATE"]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[idTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[1]]></Code>
-							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[capacidadDiariaTn]]></Name>
@@ -17851,9 +17202,9 @@ alternativa.contenedores =
 							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
 						</Parameter>
 					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
+					<ReplicationFlag>true</ReplicationFlag>
 					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
+						<Code><![CDATA[0]]></Code>
 					</Replication>
 					<CollectionType>ARRAY_LIST_BASED</CollectionType>
 					<InEnvironment>true</InEnvironment>
@@ -17870,77 +17221,6 @@ alternativa.contenedores =
 					<InitializationType>SPECIFIED_NUMBER</InitializationType>
 					<InitializationDatabaseTableQuery>
 						<Id>1784395031678</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
-					<Id>1784395041036</Id>
-					<Name><![CDATA[terminalT4]]></Name>
-					<X>560</X><Y>-880</Y>
-					<Label><X>-40</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Terminal]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Terminal]]></ClassName>
-							<ItemName><![CDATA[1784232148452]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[idUbicacion]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA["T4"]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idTerminal]]></Name>
-							<Value Class="CodeValue">
-								<Code><![CDATA[2]]></Code>
-							</Value>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[capacidadDiariaTn]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[habilitada]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadDescargaTnHora]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[velocidadConsolidacionTnHora]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>false</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[100]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784395041034</Id>
 						<TableReference>
 						</TableReference>
 					</InitializationDatabaseTableQuery>
@@ -18083,125 +17363,6 @@ alternativa.contenedores =
 					</QuantityColumn>
 				</EmbeddedObject>
 				<EmbeddedObject>
-					<Id>1784591796736</Id>
-					<Name><![CDATA[envios]]></Name>
-					<X>80</X><Y>-960</Y>
-					<Label><X>-25</X><Y>-35</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Envio]]></ClassName>
-					</ActiveObjectClass>
-					<GenericParameterSubstitute>
-						<GenericParameterSubstituteReference>
-							<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-							<ClassName><![CDATA[Envio]]></ClassName>
-							<ItemName><![CDATA[1784590351329]]></ItemName>
-						</GenericParameterSubstituteReference>
-					</GenericParameterSubstitute>
-					<Parameters>
-						<Parameter>
-							<Name><![CDATA[estado]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaCreacion]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaLlegadaTerminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaEntrega]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoCargaHoras]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoViajeIdaHoras]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoDescargaHoras]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[tiempoConsolidacionHoras]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoFleteReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoConsolidacionReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[costoTotalReal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[idEnvio]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[codigoEnvio]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[pedido]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[depositoOrigen]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[terminalDestino]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[producto]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[toneladas]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[contenedor]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaListoEnTerminal]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[bloqueActual]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaEntradaBloque]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[horasEsperadasBloque]]></Name>
-						</Parameter>
-						<Parameter>
-							<Name><![CDATA[diaCargosCierre]]></Name>
-						</Parameter>
-					</Parameters>
-					<ReplicationFlag>true</ReplicationFlag>
-					<Replication Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</Replication>
-					<CollectionType>ARRAY_LIST_BASED</CollectionType>
-					<InEnvironment>true</InEnvironment>
-					<InitialLocationType>XYZ</InitialLocationType>
-					<ColumnCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</ColumnCode>
-					<RowCode Class="CodeValue">
-						<Code><![CDATA[0]]></Code>
-					</RowCode>
-					<LocationNameCode Class="CodeValue">
-						<Code><![CDATA[""]]></Code>
-					</LocationNameCode>
-					<InitializationType>SPECIFIED_NUMBER</InitializationType>
-					<InitializationDatabaseTableQuery>
-						<Id>1784591796734</Id>
-						<TableReference>
-						</TableReference>
-					</InitializationDatabaseTableQuery>
-					<InitializationDatabaseType>ONE_AGENT_PER_DATABASE_RECORD</InitializationDatabaseType>
-					<QuantityColumn>
-					</QuantityColumn>
-				</EmbeddedObject>
-				<EmbeddedObject>
 					<Id>1784592621437</Id>
 					<Name><![CDATA[flotaPortacontenedores]]></Name>
 					<X>60</X><Y>1540</Y>
@@ -18265,22 +17426,16 @@ alternativa.contenedores =
 									<Id>1784592644729</Id>
 									<ActiveObjectClass>
 										<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-										<ClassName><![CDATA[Camion]]></ClassName>
+										<ClassName><![CDATA[Portacontenedor]]></ClassName>
 									</ActiveObjectClass>
 									<GenericParameterSubstitute>
 										<GenericParameterSubstituteReference>
 											<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-											<ClassName><![CDATA[Camion]]></ClassName>
+											<ClassName><![CDATA[Portacontenedor]]></ClassName>
 											<ItemName><![CDATA[1784232442362]]></ItemName>
 										</GenericParameterSubstituteReference>
 									</GenericParameterSubstitute>
 									<Parameters>
-										<Parameter>
-											<Name><![CDATA[idCamion]]></Name>
-										</Parameter>
-										<Parameter>
-											<Name><![CDATA[capacidadTn]]></Name>
-										</Parameter>
 									</Parameters>
 									<ReplicationFlag>true</ReplicationFlag>
 									<Replication Class="CodeValue">
@@ -18556,7 +17711,7 @@ alternativa.contenedores =
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarEtapaEnvio((Envio) agent, "colaCamiones", -1);]]></Code>
+								<Code><![CDATA[registrarEtapaEnvio((ContenedorExportacion) agent, "colaCamiones", -1);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -18835,7 +17990,7 @@ alternativa.contenedores =
 						<Parameter>
 							<Name><![CDATA[condition]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[usaPortacontenedor((Envio) agent)]]></Code>
+								<Code><![CDATA[usaPortacontenedor((ContenedorExportacion) agent)]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -18911,7 +18066,7 @@ alternativa.contenedores =
 						<Parameter>
 							<Name><![CDATA[delayTime]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[((Envio) agent).tiempoViajeVacioHoras]]></Code>
+								<Code><![CDATA[((ContenedorExportacion) agent).tiempoViajeVacioHoras]]></Code>
 								<Unit Class="TimeUnits"><![CDATA[HOUR]]></Unit>
 							</Value>
 						</Parameter>
@@ -18939,16 +18094,14 @@ alternativa.contenedores =
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
 // El portacontenedor no aparece en el origen: sale vacio de la terminal y hace el
 // tramo hasta planta o deposito antes de poder estibar (ADR-050).
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.EN_TRANSITO_VACIO;
-}
+envio.estado =
+    EstadoContenedor.EN_TRANSITO_VACIO;
 
-registrarEtapaEnvio((Envio) agent, "viajarVacioAlOrigen", ((Envio) agent).tiempoViajeVacioHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "viajarVacioAlOrigen", ((ContenedorExportacion) agent).tiempoViajeVacioHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19012,7 +18165,7 @@ registrarEtapaEnvio((Envio) agent, "viajarVacioAlOrigen", ((Envio) agent).tiempo
 						<Parameter>
 							<Name><![CDATA[delayTime]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[((Envio) agent).tiempoCargaHoras]]></Code>
+								<Code><![CDATA[((ContenedorExportacion) agent).tiempoCargaHoras]]></Code>
 								<Unit Class="TimeUnits"><![CDATA[HOUR]]></Unit>
 							</Value>
 						</Parameter>
@@ -19040,13 +18193,13 @@ registrarEtapaEnvio((Envio) agent, "viajarVacioAlOrigen", ((Envio) agent).tiempo
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
 // Circuito 4: el producto se carga a granel en el origen y el contenedor todavia
 // no existe fisicamente; se arma en la terminal.
-envio.estado = EstadoEnvio.CARGANDO;
+envio.estadoEnvio = EstadoEnvio.CARGANDO;
 
-registrarEtapaEnvio((Envio) agent, "cargarGranel", ((Envio) agent).tiempoCargaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "cargarGranel", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19110,7 +18263,7 @@ registrarEtapaEnvio((Envio) agent, "cargarGranel", ((Envio) agent).tiempoCargaHo
 						<Parameter>
 							<Name><![CDATA[delayTime]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[((Envio) agent).tiempoViajeIdaHoras]]></Code>
+								<Code><![CDATA[((ContenedorExportacion) agent).tiempoViajeIdaHoras]]></Code>
 								<Unit Class="TimeUnits"><![CDATA[HOUR]]></Unit>
 							</Value>
 						</Parameter>
@@ -19138,11 +18291,11 @@ registrarEtapaEnvio((Envio) agent, "cargarGranel", ((Envio) agent).tiempoCargaHo
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
-envio.estado = EstadoEnvio.EN_TRANSITO;
+envio.estadoEnvio = EstadoEnvio.EN_TRANSITO;
 
-registrarEtapaEnvio((Envio) agent, "viajarTerminalGranel", ((Envio) agent).tiempoViajeIdaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "viajarTerminalGranel", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19206,7 +18359,7 @@ registrarEtapaEnvio((Envio) agent, "viajarTerminalGranel", ((Envio) agent).tiemp
 						<Parameter>
 							<Name><![CDATA[delayTime]]></Name>
 							<Value Class="CodeUnitValue">
-								<Code><![CDATA[((Envio) agent).tiempoDescargaHoras]]></Code>
+								<Code><![CDATA[((ContenedorExportacion) agent).tiempoDescargaHoras]]></Code>
 								<Unit Class="TimeUnits"><![CDATA[HOUR]]></Unit>
 							</Value>
 						</Parameter>
@@ -19234,9 +18387,9 @@ registrarEtapaEnvio((Envio) agent, "viajarTerminalGranel", ((Envio) agent).tiemp
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarIngresoTerminal((Envio) agent);
+								<Code><![CDATA[registrarIngresoTerminal((ContenedorExportacion) agent);
 
-registrarEtapaEnvio((Envio) agent, "descargarTerminal", ((Envio) agent).tiempoDescargaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "descargarTerminal", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19328,16 +18481,14 @@ registrarEtapaEnvio((Envio) agent, "descargarTerminal", ((Envio) agent).tiempoDe
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
 // Circuitos 1 a 3: el contenedor se estiba en el origen, con el portacontenedor
 // esperando al pie (ADR-050).
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.CONSOLIDANDO;
-}
+envio.estado =
+    EstadoContenedor.CONSOLIDANDO;
 
-registrarEtapaEnvio((Envio) agent, "cargarCamion", ((Envio) agent).tiempoCargaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "cargarCamion", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19346,7 +18497,7 @@ registrarEtapaEnvio((Envio) agent, "cargarCamion", ((Envio) agent).tiempoCargaHo
 						<Parameter>
 							<Name><![CDATA[onExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarEstibaEnOrigen((Envio) agent);]]></Code>
+								<Code><![CDATA[registrarEstibaEnOrigen((ContenedorExportacion) agent);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19432,14 +18583,12 @@ registrarEtapaEnvio((Envio) agent, "cargarCamion", ((Envio) agent).tiempoCargaHo
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
-if (envio.contenedor != null) {
-    envio.contenedor.estado =
-        EstadoContenedor.EN_TRANSITO_CARGADO;
-}
+envio.estado =
+    EstadoContenedor.EN_TRANSITO_CARGADO;
 
-registrarEtapaEnvio((Envio) agent, "viajarPuerto", ((Envio) agent).tiempoViajeIdaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "viajarPuerto", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19531,9 +18680,9 @@ registrarEtapaEnvio((Envio) agent, "viajarPuerto", ((Envio) agent).tiempoViajeId
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarIngresoTerminal((Envio) agent);
+								<Code><![CDATA[registrarIngresoTerminal((ContenedorExportacion) agent);
 
-registrarEtapaEnvio((Envio) agent, "descargarPuerto", ((Envio) agent).tiempoDescargaHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "descargarPuerto", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19541,7 +18690,7 @@ registrarEtapaEnvio((Envio) agent, "descargarPuerto", ((Envio) agent).tiempoDesc
 							<Value Class="CodeValue">
 								<Code><![CDATA[// Circuitos 1 a 3: el contenedor quedo descargado dentro de la terminal, asi que aca
 // termina el servicio; lo que sigue es liberar el portacontenedor y cerrar (ADR-062).
-((Envio) agent).diaListoEnTerminal = time();]]></Code>
+((ContenedorExportacion) agent).diaListoEnTerminal = time();]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19630,18 +18779,18 @@ registrarEtapaEnvio((Envio) agent, "descargarPuerto", ((Envio) agent).tiempoDesc
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
-envio.estado =
+envio.estadoEnvio =
     EstadoEnvio.CONSOLIDANDO;
 
-registrarEtapaEnvio((Envio) agent, "consolidarCarga", ((Envio) agent).tiempoConsolidacionHoras);]]></Code>
+registrarEtapaEnvio((ContenedorExportacion) agent, "consolidarCarga", ((ContenedorExportacion) agent).tiempoConsolidacionHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[onAtExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarConsolidacionEnTerminal((Envio) agent);]]></Code>
+								<Code><![CDATA[registrarConsolidacionEnTerminal((ContenedorExportacion) agent);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19790,7 +18939,7 @@ registrarEtapaEnvio((Envio) agent, "consolidarCarga", ((Envio) agent).tiempoCons
 						<Parameter>
 							<Name><![CDATA[onExit]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[finalizarEnvio((Envio) agent);]]></Code>
+								<Code><![CDATA[finalizarEnvio((ContenedorExportacion) agent);]]></Code>
 							</Value>
 						</Parameter>
 					</Parameters>
@@ -19838,7 +18987,7 @@ registrarEtapaEnvio((Envio) agent, "consolidarCarga", ((Envio) agent).tiempoCons
 							<ItemName><![CDATA[1412336242933]]></ItemName>
 						</GenericParameterSubstituteReference>
 						<GenericParameterSubstituteValue Class="CodeValue">
-							<Code><![CDATA[Envio]]></Code>
+							<Code><![CDATA[ContenedorExportacion]]></Code>
 						</GenericParameterSubstituteValue>
 					</GenericParameterSubstitute>
 					<Parameters>
@@ -19905,7 +19054,7 @@ registrarEtapaEnvio((Envio) agent, "consolidarCarga", ((Envio) agent).tiempoCons
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[Envio envio = (Envio) agent;
+								<Code><![CDATA[ContenedorExportacion envio = (ContenedorExportacion) agent;
 
 boolean retirado =
     retirarReservaParaEnvio(envio);
@@ -19974,7 +19123,7 @@ if (!retirado) {
 							<Name><![CDATA[idContenedor]]></Name>
 						</Parameter>
 						<Parameter>
-							<Name><![CDATA[Pedido]]></Name>
+							<Name><![CDATA[pedido]]></Name>
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[lote]]></Name>
@@ -20008,6 +19157,66 @@ if (!retirado) {
 						</Parameter>
 						<Parameter>
 							<Name><![CDATA[material]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[estadoEnvio]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaCreacion]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaLlegadaTerminal]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaListoEnTerminal]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[bloqueActual]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaEntradaBloque]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[horasEsperadasBloque]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaCargosCierre]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[diaEntrega]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[tiempoCargaHoras]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[tiempoViajeIdaHoras]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[tiempoDescargaHoras]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[tiempoConsolidacionHoras]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[costoFleteReal]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[costoConsolidacionReal]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[costoTotalReal]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[idEnvio]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[codigoEnvio]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[depositoOrigen]]></Name>
+						</Parameter>
+						<Parameter>
+							<Name><![CDATA[toneladas]]></Name>
 						</Parameter>
 					</Parameters>
 					<ReplicationFlag>true</ReplicationFlag>
@@ -22272,57 +21481,57 @@ if (!retirado) {
 					<ShowLegend>true</ShowLegend>
 					<DataItem>
 					<Id>1784388762399</Id>
-					<Expression><![CDATA[depFrinoa.getStock(TipoProducto.JUGO)
-+ depFrinoa.getStock(TipoProducto.CASCARA)
-+ depFrinoa.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("FRINOA", TipoProducto.JUGO)
++ inventario.stock("FRINOA", TipoProducto.CASCARA)
++ inventario.stock("FRINOA", TipoProducto.ACEITE)]]></Expression>
 					<Color>-9807155</Color>
 						<Title><![CDATA[Frinoa]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388812835</Id>
-					<Expression><![CDATA[depNorry.getStock(TipoProducto.JUGO)
-+ depNorry.getStock(TipoProducto.CASCARA)
-+ depNorry.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("NORRY", TipoProducto.JUGO)
++ inventario.stock("NORRY", TipoProducto.CASCARA)
++ inventario.stock("NORRY", TipoProducto.ACEITE)]]></Expression>
 					<Color>-2987746</Color>
 						<Title><![CDATA[Norry]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388833092</Id>
-					<Expression><![CDATA[depBoreas.getStock(TipoProducto.JUGO)
-+ depBoreas.getStock(TipoProducto.CASCARA)
-+ depBoreas.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("BOREAS", TipoProducto.JUGO)
++ inventario.stock("BOREAS", TipoProducto.CASCARA)
++ inventario.stock("BOREAS", TipoProducto.ACEITE)]]></Expression>
 					<Color>-2448096</Color>
 						<Title><![CDATA[Boreas]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388849973</Id>
-					<Expression><![CDATA[depRuta9.getStock(TipoProducto.JUGO)
-+ depRuta9.getStock(TipoProducto.CASCARA)
-+ depRuta9.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("RUTA9", TipoProducto.JUGO)
++ inventario.stock("RUTA9", TipoProducto.CASCARA)
++ inventario.stock("RUTA9", TipoProducto.ACEITE)]]></Expression>
 					<Color>-9728477</Color>
 						<Title><![CDATA[Ruta9]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1784388872861</Id>
-					<Expression><![CDATA[depDodero.getStock(TipoProducto.JUGO)
-+ depDodero.getStock(TipoProducto.CASCARA)
-+ depDodero.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("DODERO", TipoProducto.JUGO)
++ inventario.stock("DODERO", TipoProducto.CASCARA)
++ inventario.stock("DODERO", TipoProducto.ACEITE)]]></Expression>
 					<Color>-16728065</Color>
 						<Title><![CDATA[Dodero]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1795000000031</Id>
-					<Expression><![CDATA[depGrupoPaz.getStock(TipoProducto.JUGO)
-+ depGrupoPaz.getStock(TipoProducto.CASCARA)
-+ depGrupoPaz.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("GRUPO_PAZ", TipoProducto.JUGO)
++ inventario.stock("GRUPO_PAZ", TipoProducto.CASCARA)
++ inventario.stock("GRUPO_PAZ", TipoProducto.ACEITE)]]></Expression>
 					<Color>-6579601</Color>
 						<Title><![CDATA[Grupo Paz]]></Title>
 					</DataItem>
 					<DataItem>
 					<Id>1795000000032</Id>
-					<Expression><![CDATA[depControlUnion.getStock(TipoProducto.JUGO)
-+ depControlUnion.getStock(TipoProducto.CASCARA)
-+ depControlUnion.getStock(TipoProducto.ACEITE)]]></Expression>
+					<Expression><![CDATA[inventario.stock("CONTROL_UNION", TipoProducto.JUGO)
++ inventario.stock("CONTROL_UNION", TipoProducto.CASCARA)
++ inventario.stock("CONTROL_UNION", TipoProducto.ACEITE)]]></Expression>
 					<Color>-16744320</Color>
 						<Title><![CDATA[Control Union]]></Title>
 					</DataItem>
@@ -25465,517 +24674,10 @@ return sitios.size();]]></Body>
 
 		</ActiveObjectClass>
 		<!--   =========   Active Object Class   ========  -->
-		<ActiveObjectClass>
-			<Id>1784232342994</Id>
-			<Name><![CDATA[LoteProducto]]></Name>
-			<Generic>false</Generic>
-			<GenericParameter>
-				<Id>1784232342999</Id>
-				<Name><![CDATA[1784232342999]]></Name>
-				<GenericParameterValue Class="CodeValue">
-					<Code><![CDATA[T extends Agent]]></Code>
-				</GenericParameterValue>
-				<GenericParameterLabel><![CDATA[Parámetro genérico:]]></GenericParameterLabel>
-			</GenericParameter>
-			<FlowChartsUsage>ENTITY</FlowChartsUsage>
-			<SamplesToKeep>100</SamplesToKeep>
-			<LimitNumberOfArrayElements>false</LimitNumberOfArrayElements>
-			<ElementsLimitValue>100</ElementsLimitValue>
-			<MakeDefaultViewArea>true</MakeDefaultViewArea>
-			<SceneGridColor/>
-			<SceneBackgroundColor>-4144960</SceneBackgroundColor>
-            <EnvironmentResourceRef></EnvironmentResourceRef>
-            <EnvironmentType>NONE</EnvironmentType>
-            <EnvironmentRotationX>0</EnvironmentRotationX>
-            <EnvironmentRotationY>0</EnvironmentRotationY>
-            <EnvironmentRotationZ>0</EnvironmentRotationZ>
-            <EnvironmentIntensity>1</EnvironmentIntensity>
-			<AgentProperties>
-				<EnvironmentDefinesInitialLocation>true</EnvironmentDefinesInitialLocation>
-				<RotateAnimationTowardsMovement>true</RotateAnimationTowardsMovement>
-				<RotateAnimationVertically>false</RotateAnimationVertically>
-				<VelocityCode Class="CodeUnitValue">
-					<Code><![CDATA[10]]></Code>
-					<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
-				</VelocityCode>
-				<PhysicalLength Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalLength>
-				<PhysicalWidth Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalWidth>
-				<PhysicalHeight Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalHeight>
-			</AgentProperties>
-			<EnvironmentProperties>
-					<EnableSteps>false</EnableSteps>
-					<StepDurationCode Class="CodeUnitValue">
-						<Code><![CDATA[1.0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[SECOND]]></Unit>
-					</StepDurationCode>
-					<SpaceType>CONTINUOUS</SpaceType>
-					<WidthCode><![CDATA[500]]></WidthCode>
-					<HeightCode><![CDATA[500]]></HeightCode>
-					<ZHeightCode><![CDATA[0]]></ZHeightCode>
-					<ColumnsCountCode><![CDATA[100]]></ColumnsCountCode>
-					<RowsCountCode><![CDATA[100]]></RowsCountCode>
-					<NeigborhoodType>MOORE</NeigborhoodType>
-					<LayoutType>USER_DEF</LayoutType>
-					<NetworkType>USER_DEF</NetworkType>
-					<ConnectionsPerAgentCode><![CDATA[2]]></ConnectionsPerAgentCode>
-					<ConnectionsRangeCode><![CDATA[50]]></ConnectionsRangeCode>
-					<NeighborLinkFractionCode><![CDATA[0.95]]></NeighborLinkFractionCode>
-					<MCode><![CDATA[10]]></MCode>
-			</EnvironmentProperties>
-			<DatasetsCreationProperties>
-				<AutoCreate>true</AutoCreate>
-					<Id>1784232342993</Id>
-					<OccurrenceAtTime>true</OccurrenceAtTime>
-					<OccurrenceDate>1784275200000</OccurrenceDate>
-					<OccurrenceTime Class="CodeUnitValue">
-						<Code><![CDATA[0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</OccurrenceTime>
-					<RecurrenceCode Class="CodeUnitValue">
-						<Code><![CDATA[1]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</RecurrenceCode>
-			</DatasetsCreationProperties>
-			<ScaleRuler>
-				<Id>1784232342997</Id>
-				<Name><![CDATA[scale]]></Name>
-				<X>0</X><Y>-150</Y>
-				<PublicFlag>false</PublicFlag>
-				<PresentationFlag>false</PresentationFlag>
-				<ShowLabel>false</ShowLabel>
-				<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-				<Length>100</Length>
-				<Rotation>0</Rotation>
-				<ScaleType>BASED_ON_LENGTH</ScaleType>
-				<ModelLength>10</ModelLength>
-				<LengthUnits>METER</LengthUnits>
-				<Scale>10</Scale>
-				<InheritedFromParentAgentType>true</InheritedFromParentAgentType>
-			</ScaleRuler>
-			<CurrentLevel>1784232343000</CurrentLevel>
-			<ConnectionsId>1784232342995</ConnectionsId>
-			<Variables>
-				<Variable Class="PlainVariable">
-					<Id>300110</Id>
-					<Name><![CDATA[esStockInicial]]></Name>
-					<X>-140</X><Y>600</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[boolean]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253021526</Id>
-					<Name><![CDATA[idLote]]></Name>
-					<X>130</X><Y>140</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[int]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253021524</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253069889</Id>
-					<Name><![CDATA[producto]]></Name>
-					<X>130</X><Y>200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[TipoProducto]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[TipoProducto.JUGO]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253069887</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253131359</Id>
-					<Name><![CDATA[toneladasIniciales]]></Name>
-					<X>130</X><Y>260</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253131357</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253189440</Id>
-					<Name><![CDATA[diaProduccion]]></Name>
-					<X>370</X><Y>140</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253189438</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253224042</Id>
-					<Name><![CDATA[estado]]></Name>
-					<X>370</X><Y>200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstadoLote]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstadoLote.EN_PLANTA]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253224040</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784253256653</Id>
-					<Name><![CDATA[ubicacionActual]]></Name>
-					<X>370</X><Y>240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Agent]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<UnitOfValue Class="AccelerationUnits"><![CDATA[MPS_SQ]]></UnitOfValue>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784253256651</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784396433354</Id>
-					<Name><![CDATA[diaReserva]]></Name>
-					<X>130</X><Y>470</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784396433352</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791210000010</Id>
-					<Name><![CDATA[cliente]]></Name>
-					<X>130</X><Y>530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791210000011</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791210000020</Id>
-					<Name><![CDATA[calidad]]></Name>
-					<X>370</X><Y>530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791210000021</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791600000003</Id>
-					<Name><![CDATA[material]]></Name>
-					<X>480</X><Y>530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791600000004</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791210000030</Id>
-					<Name><![CDATA[toneladasObjetivo]]></Name>
-					<X>590</X><Y>530</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791210000031</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791210000040</Id>
-					<Name><![CDATA[estadoComercial]]></Name>
-					<X>590</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstadoComercialLote]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstadoComercialLote.ABIERTO]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791210000041</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-			</Variables>
-			<Functions>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784396482048</Id>
-					<Name><![CDATA[getToneladasLibres]]></Name>
-					<X>130</X><Y>520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[return max(
-    0,
-    getToneladasDisponibles() - getToneladasReservadas()
-);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1791000000201</Id>
-					<Name><![CDATA[getToneladasDisponibles]]></Name>
-					<X>330</X><Y>520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// El saldo fisico del lote es la suma de sus capas (ADR-023): el lote es la
-// identidad productiva, la capa es la existencia fisica.
-Main modelo = (Main) getRootAgent();
-
-return modelo.inventario.stockLote(idLote);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1791000000202</Id>
-					<Name><![CDATA[getToneladasReservadas]]></Name>
-					<X>530</X><Y>520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[Main modelo = (Main) getRootAgent();
-
-return modelo.inventario.reservadoLote(idLote);]]></Body>
-				</Function>
-			</Functions>
-			<AgentLinks>
-				<AgentLink>
-					<Id>1784232342995</Id>
-					<Name><![CDATA[connections]]></Name>
-					<X>50</X><Y>-50</Y>
-					<Label><X>15</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<HandleReceiveInConnections>false</HandleReceiveInConnections>
-					<AgentLinkType>COLLECTION_OF_LINKS</AgentLinkType>
-					<AgentLinkBidirectional>true</AgentLinkBidirectional>
-					<MessageType><![CDATA[Object]]></MessageType>
-					<LineStyle>SOLID</LineStyle>
-					<LineWidth>1</LineWidth>
-					<LineColor>-16777216</LineColor>
-					<LineZOrder>UNDER_AGENTS</LineZOrder>
-					<LineArrow>NONE</LineArrow>
-					<LineArrowPosition>END</LineArrowPosition>
-				</AgentLink>
-			</AgentLinks>
-
-			<ContainerLinks>
-				<ContainerLink>
-					<Id>1784253408658</Id>
-					<Name><![CDATA[main]]></Name>
-					<X>50</X><Y>-100</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Main]]></ClassName>
-					</ActiveObjectClass>
-				</ContainerLink>
-			</ContainerLinks>
-
-			<Presentation>
-				<Level>
-					<Id>1784232343000</Id>
-					<Name><![CDATA[level]]></Name>
-					<X>0</X><Y>0</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>true</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>false</ShowLabel>
-					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-					<Z>0</Z>
-					<LevelVisibility>DIM_NON_CURRENT</LevelVisibility>
-
-
-				</Level>
-			</Presentation>
-
-		</ActiveObjectClass>
 		<!--   =========   Active Object Class   ========  -->
 		<ActiveObjectClass>
 			<Id>1784232442357</Id>
-			<Name><![CDATA[Camion]]></Name>
+			<Name><![CDATA[Portacontenedor]]></Name>
 			<Generic>false</Generic>
 			<GenericParameter>
 				<Id>1784232442362</Id>
@@ -26071,56 +24773,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 			</ScaleRuler>
 			<CurrentLevel>1784232442363</CurrentLevel>
 			<ConnectionsId>1784232442358</ConnectionsId>
-			<Variables>
-				<Variable Class="Parameter">
-					<Id>1784592378855</Id>
-					<Name><![CDATA[idCamion]]></Name>
-					<X>90</X><Y>50</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[int]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592378853</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784592381308</Id>
-					<Name><![CDATA[capacidadTn]]></Name>
-					<X>90</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[25]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784592381306</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-			</Variables>
 			<AgentLinks>
 				<AgentLink>
 					<Id>1784232442358</Id>
@@ -26163,13 +24815,21 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 
 		</ActiveObjectClass>
 		<!--   =========   Active Object Class   ========  -->
+		<!--   =========   Active Object Class   ========  -->
 		<ActiveObjectClass>
-			<Id>1784590351324</Id>
-			<Name><![CDATA[Envio]]></Name>
+			<Id>1784748415668</Id>
+			<Name><![CDATA[ContenedorExportacion]]></Name>
+			<StartupCode><![CDATA[// Red de seguridad para un contenedor creado sin capacidad. El material es parte
+// de la identidad del producto (ADR-067) y en el startup todavia es el default,
+// asi que solo se puede cotizar cuando ya vino con material (ADR-069): quien crea
+// el contenedor le pasa la capacidad del pedido inmediatamente despues.
+if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()) {
+    capacidadTon = main.obtenerCapacidadContenedorTon(producto, material);
+}]]></StartupCode>
 			<Generic>false</Generic>
 			<GenericParameter>
-				<Id>1784590351329</Id>
-				<Name><![CDATA[1784590351329]]></Name>
+				<Id>1784748415673</Id>
+				<Name><![CDATA[1784748415673]]></Name>
 				<GenericParameterValue Class="CodeValue">
 					<Code><![CDATA[T extends Agent]]></Code>
 				</GenericParameterValue>
@@ -26231,9 +24891,9 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 			</EnvironmentProperties>
 			<DatasetsCreationProperties>
 				<AutoCreate>true</AutoCreate>
-					<Id>1784590351323</Id>
+					<Id>1784748415667</Id>
 					<OccurrenceAtTime>true</OccurrenceAtTime>
-					<OccurrenceDate>1784620800000</OccurrenceDate>
+					<OccurrenceDate>1784793600000</OccurrenceDate>
 					<OccurrenceTime Class="CodeUnitValue">
 						<Code><![CDATA[0]]></Code>
 						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
@@ -26244,7 +24904,7 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 					</RecurrenceCode>
 			</DatasetsCreationProperties>
 			<ScaleRuler>
-				<Id>1784590351327</Id>
+				<Id>1784748415671</Id>
 				<Name><![CDATA[scale]]></Name>
 				<X>0</X><Y>-150</Y>
 				<PublicFlag>false</PublicFlag>
@@ -26259,13 +24919,28 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 				<Scale>10</Scale>
 				<InheritedFromParentAgentType>true</InheritedFromParentAgentType>
 			</ScaleRuler>
-			<CurrentLevel>1784590351330</CurrentLevel>
-			<ConnectionsId>1784590351325</ConnectionsId>
+			<CurrentLevel>1784748415674</CurrentLevel>
+			<ConnectionsId>1784748415669</ConnectionsId>
 			<Variables>
 				<Variable Class="PlainVariable">
-					<Id>1792000010</Id>
-					<Name><![CDATA[idSitioOrigen]]></Name>
-					<X>-140</X><Y>520</Y>
+					<Id>1785000120</Id>
+					<Name><![CDATA[diasEsperaPosicion]]></Name>
+					<X>-140</X><Y>700</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[int]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[0]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792400000501</Id>
+					<Name><![CDATA[idAsignacionPedido]]></Name>
+					<X>-140</X><Y>560</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -26278,9 +24953,39 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1792000011</Id>
+					<Id>1792400000503</Id>
+					<Name><![CDATA[claveReserva]]></Name>
+					<X>-140</X><Y>600</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[String]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792400000505</Id>
+					<Name><![CDATA[idSitioOrigen]]></Name>
+					<X>-140</X><Y>640</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[String]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792400000507</Id>
 					<Name><![CDATA[circuito]]></Name>
-					<X>-140</X><Y>560</Y>
+					<X>-140</X><Y>680</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
 					<PresentationFlag>true</PresentationFlag>
@@ -26291,6 +24996,364 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 							<Code><![CDATA[EstrategiaLogistica.SIN_DEFINIR]]></Code>
 						</InitialValue>
 					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792600000011</Id>
+					<Name><![CDATA[claveReservaCapacidad]]></Name>
+					<X>-140</X><Y>640</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[String]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792600000015</Id>
+					<Name><![CDATA[idUbicacionOperacion]]></Name>
+					<X>-140</X><Y>720</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[String]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="PlainVariable">
+					<Id>1792600000017</Id>
+					<Name><![CDATA[tipoRecursoOperacion]]></Name>
+					<X>-140</X><Y>760</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[String]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748449688</Id>
+					<Name><![CDATA[idContenedor]]></Name>
+					<X>30</X><Y>70</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[String]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748449686</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748452324</Id>
+					<Name><![CDATA[pedido]]></Name>
+					<X>30</X><Y>120</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[Pedido]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[null]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748452322</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748455162</Id>
+					<Name><![CDATA[lote]]></Name>
+					<X>30</X><Y>160</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[LoteProducto]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<UnitOfValue Class="LengthUnits"><![CDATA[METER]]></UnitOfValue>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[null]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748455160</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748458316</Id>
+					<Name><![CDATA[producto]]></Name>
+					<X>30</X><Y>210</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[TipoProducto]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[TipoProducto.ACEITE]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748458314</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1791600000005</Id>
+					<Name><![CDATA[material]]></Name>
+					<X>30</X><Y>230</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[String]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[""]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1791600000006</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748460916</Id>
+					<Name><![CDATA[tipoContenedor]]></Name>
+					<X>30</X><Y>250</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[TipoContenedor]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[TipoContenedor.REEFER_40]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748460914</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748463657</Id>
+					<Name><![CDATA[cantidadAsignadaTon]]></Name>
+					<X>30</X><Y>290</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[double]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[0]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748463655</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748466971</Id>
+					<Name><![CDATA[capacidadTon]]></Name>
+					<X>30</X><Y>340</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[double]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[0]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748466969</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748471493</Id>
+					<Name><![CDATA[terminalDestino]]></Name>
+					<X>30</X><Y>380</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[Terminal]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[null]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748471491</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748840453</Id>
+					<Name><![CDATA[estado]]></Name>
+					<X>260</X><Y>70</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[EstadoContenedor]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[EstadoContenedor.CREADO]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748840451</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748865927</Id>
+					<Name><![CDATA[costoEstimado]]></Name>
+					<X>260</X><Y>470</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[double]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[0]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748865925</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748889136</Id>
+					<Name><![CDATA[esCrossDock]]></Name>
+					<X>260</X><Y>620</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[boolean]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[false]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748889134</Id>
+							<EditorContolType>CHECK_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
+				</Variable>
+				<Variable Class="Parameter">
+					<Id>1784748891872</Id>
+					<Name><![CDATA[costoReal]]></Name>
+					<X>260</X><Y>520</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
+						<Type><![CDATA[double]]></Type>
+						<UnitType><![CDATA[NONE]]></UnitType>
+						<SdArray>false</SdArray>
+						<DefaultValue Class="CodeValue">
+							<Code><![CDATA[0]]></Code>
+						</DefaultValue>
+						<ParameterEditor>
+							<Id>1784748891870</Id>
+							<EditorContolType>TEXT_BOX</EditorContolType>
+							<MinSliderValue><![CDATA[0]]></MinSliderValue>
+							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
+							<DelimeterType>NO_DELIMETER</DelimeterType>
+						</ParameterEditor>
+					</Properties>                 
 				</Variable>
 				<Variable Class="PlainVariable">
 					<Id>1792000012</Id>
@@ -26337,54 +25400,9 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 						</InitialValue>
 					</Properties>
 				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000401</Id>
-					<Name><![CDATA[idAsignacionPedido]]></Name>
-					<X>-140</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000403</Id>
-					<Name><![CDATA[claveReserva]]></Name>
-					<X>-140</X><Y>600</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000405</Id>
-					<Name><![CDATA[esCrossDock]]></Name>
-					<X>-140</X><Y>640</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[boolean]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
 				<Variable Class="Parameter">
 					<Id>1784590396486</Id>
-					<Name><![CDATA[estado]]></Name>
+					<Name><![CDATA[estadoEnvio]]></Name>
 					<X>60</X><Y>40</Y>
 					<Label><X>10</X><Y>0</Y></Label>
 					<PublicFlag>false</PublicFlag>
@@ -26812,30 +25830,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784591076264</Id>
-					<Name><![CDATA[pedido]]></Name>
-					<X>-150</X><Y>150</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Pedido]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784591076262</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1784591079389</Id>
 					<Name><![CDATA[depositoOrigen]]></Name>
 					<X>-150</X><Y>190</Y>
@@ -26860,55 +25854,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 					</Properties>                 
 				</Variable>
 				<Variable Class="Parameter">
-					<Id>1784591082605</Id>
-					<Name><![CDATA[terminalDestino]]></Name>
-					<X>-150</X><Y>240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Terminal]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<UnitOfValue Class="FlowRateUnits"><![CDATA[CUBIC_METER_PER_SECOND]]></UnitOfValue>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784591082603</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784591373713</Id>
-					<Name><![CDATA[producto]]></Name>
-					<X>-140</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[TipoProducto]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[TipoProducto.JUGO]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784591373711</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
 					<Id>1784591377646</Id>
 					<Name><![CDATA[toneladas]]></Name>
 					<X>-140</X><Y>360</Y>
@@ -26925,627 +25870,6 @@ return modelo.inventario.reservadoLote(idLote);]]></Body>
 						</DefaultValue>
 						<ParameterEditor>
 							<Id>1784591377644</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784999001</Id>
-					<Name><![CDATA[contenedor]]></Name>
-					<X>-140</X><Y>410</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[ContenedorExportacion]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784999002</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-			</Variables>
-			<AgentLinks>
-				<AgentLink>
-					<Id>1784590351325</Id>
-					<Name><![CDATA[connections]]></Name>
-					<X>50</X><Y>-50</Y>
-					<Label><X>15</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<HandleReceiveInConnections>false</HandleReceiveInConnections>
-					<AgentLinkType>COLLECTION_OF_LINKS</AgentLinkType>
-					<AgentLinkBidirectional>true</AgentLinkBidirectional>
-					<MessageType><![CDATA[Object]]></MessageType>
-					<LineStyle>SOLID</LineStyle>
-					<LineWidth>1</LineWidth>
-					<LineColor>-16777216</LineColor>
-					<LineZOrder>UNDER_AGENTS</LineZOrder>
-					<LineArrow>NONE</LineArrow>
-					<LineArrowPosition>END</LineArrowPosition>
-				</AgentLink>
-			</AgentLinks>
-
-			<ContainerLinks>
-				<ContainerLink>
-					<Id>1784591801385</Id>
-					<Name><![CDATA[main]]></Name>
-					<X>50</X><Y>-100</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Main]]></ClassName>
-					</ActiveObjectClass>
-				</ContainerLink>
-			</ContainerLinks>
-
-			<Presentation>
-				<Level>
-					<Id>1784590351330</Id>
-					<Name><![CDATA[level]]></Name>
-					<X>0</X><Y>0</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>true</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>false</ShowLabel>
-					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-					<Z>0</Z>
-					<LevelVisibility>DIM_NON_CURRENT</LevelVisibility>
-
-
-				</Level>
-			</Presentation>
-
-		</ActiveObjectClass>
-		<!--   =========   Active Object Class   ========  -->
-		<ActiveObjectClass>
-			<Id>1784748415668</Id>
-			<Name><![CDATA[ContenedorExportacion]]></Name>
-			<StartupCode><![CDATA[// Red de seguridad para un contenedor creado sin capacidad. El material es parte
-// de la identidad del producto (ADR-067) y en el startup todavia es el default,
-// asi que solo se puede cotizar cuando ya vino con material (ADR-069): quien crea
-// el contenedor le pasa la capacidad del pedido inmediatamente despues.
-if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()) {
-    capacidadTon = main.obtenerCapacidadContenedorTon(producto, material);
-}]]></StartupCode>
-			<Generic>false</Generic>
-			<GenericParameter>
-				<Id>1784748415673</Id>
-				<Name><![CDATA[1784748415673]]></Name>
-				<GenericParameterValue Class="CodeValue">
-					<Code><![CDATA[T extends Agent]]></Code>
-				</GenericParameterValue>
-				<GenericParameterLabel><![CDATA[Parámetro genérico:]]></GenericParameterLabel>
-			</GenericParameter>
-			<FlowChartsUsage>ENTITY</FlowChartsUsage>
-			<SamplesToKeep>100</SamplesToKeep>
-			<LimitNumberOfArrayElements>false</LimitNumberOfArrayElements>
-			<ElementsLimitValue>100</ElementsLimitValue>
-			<MakeDefaultViewArea>true</MakeDefaultViewArea>
-			<SceneGridColor/>
-			<SceneBackgroundColor>-4144960</SceneBackgroundColor>
-            <EnvironmentResourceRef></EnvironmentResourceRef>
-            <EnvironmentType>NONE</EnvironmentType>
-            <EnvironmentRotationX>0</EnvironmentRotationX>
-            <EnvironmentRotationY>0</EnvironmentRotationY>
-            <EnvironmentRotationZ>0</EnvironmentRotationZ>
-            <EnvironmentIntensity>1</EnvironmentIntensity>
-			<AgentProperties>
-				<EnvironmentDefinesInitialLocation>true</EnvironmentDefinesInitialLocation>
-				<RotateAnimationTowardsMovement>true</RotateAnimationTowardsMovement>
-				<RotateAnimationVertically>false</RotateAnimationVertically>
-				<VelocityCode Class="CodeUnitValue">
-					<Code><![CDATA[10]]></Code>
-					<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
-				</VelocityCode>
-				<PhysicalLength Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalLength>
-				<PhysicalWidth Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalWidth>
-				<PhysicalHeight Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalHeight>
-			</AgentProperties>
-			<EnvironmentProperties>
-					<EnableSteps>false</EnableSteps>
-					<StepDurationCode Class="CodeUnitValue">
-						<Code><![CDATA[1.0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[SECOND]]></Unit>
-					</StepDurationCode>
-					<SpaceType>CONTINUOUS</SpaceType>
-					<WidthCode><![CDATA[500]]></WidthCode>
-					<HeightCode><![CDATA[500]]></HeightCode>
-					<ZHeightCode><![CDATA[0]]></ZHeightCode>
-					<ColumnsCountCode><![CDATA[100]]></ColumnsCountCode>
-					<RowsCountCode><![CDATA[100]]></RowsCountCode>
-					<NeigborhoodType>MOORE</NeigborhoodType>
-					<LayoutType>USER_DEF</LayoutType>
-					<NetworkType>USER_DEF</NetworkType>
-					<ConnectionsPerAgentCode><![CDATA[2]]></ConnectionsPerAgentCode>
-					<ConnectionsRangeCode><![CDATA[50]]></ConnectionsRangeCode>
-					<NeighborLinkFractionCode><![CDATA[0.95]]></NeighborLinkFractionCode>
-					<MCode><![CDATA[10]]></MCode>
-			</EnvironmentProperties>
-			<DatasetsCreationProperties>
-				<AutoCreate>true</AutoCreate>
-					<Id>1784748415667</Id>
-					<OccurrenceAtTime>true</OccurrenceAtTime>
-					<OccurrenceDate>1784793600000</OccurrenceDate>
-					<OccurrenceTime Class="CodeUnitValue">
-						<Code><![CDATA[0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</OccurrenceTime>
-					<RecurrenceCode Class="CodeUnitValue">
-						<Code><![CDATA[1]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</RecurrenceCode>
-			</DatasetsCreationProperties>
-			<ScaleRuler>
-				<Id>1784748415671</Id>
-				<Name><![CDATA[scale]]></Name>
-				<X>0</X><Y>-150</Y>
-				<PublicFlag>false</PublicFlag>
-				<PresentationFlag>false</PresentationFlag>
-				<ShowLabel>false</ShowLabel>
-				<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-				<Length>100</Length>
-				<Rotation>0</Rotation>
-				<ScaleType>BASED_ON_LENGTH</ScaleType>
-				<ModelLength>10</ModelLength>
-				<LengthUnits>METER</LengthUnits>
-				<Scale>10</Scale>
-				<InheritedFromParentAgentType>true</InheritedFromParentAgentType>
-			</ScaleRuler>
-			<CurrentLevel>1784748415674</CurrentLevel>
-			<ConnectionsId>1784748415669</ConnectionsId>
-			<Variables>
-				<Variable Class="PlainVariable">
-					<Id>1785000120</Id>
-					<Name><![CDATA[diasEsperaPosicion]]></Name>
-					<X>-140</X><Y>700</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000501</Id>
-					<Name><![CDATA[idAsignacionPedido]]></Name>
-					<X>-140</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000503</Id>
-					<Name><![CDATA[claveReserva]]></Name>
-					<X>-140</X><Y>600</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000505</Id>
-					<Name><![CDATA[idSitioOrigen]]></Name>
-					<X>-140</X><Y>640</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792400000507</Id>
-					<Name><![CDATA[circuito]]></Name>
-					<X>-140</X><Y>680</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[EstrategiaLogistica]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[EstrategiaLogistica.SIN_DEFINIR]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792600000011</Id>
-					<Name><![CDATA[claveReservaCapacidad]]></Name>
-					<X>-140</X><Y>640</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792600000015</Id>
-					<Name><![CDATA[idUbicacionOperacion]]></Name>
-					<X>-140</X><Y>720</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1792600000017</Id>
-					<Name><![CDATA[tipoRecursoOperacion]]></Name>
-					<X>-140</X><Y>760</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748449688</Id>
-					<Name><![CDATA[idContenedor]]></Name>
-					<X>30</X><Y>70</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748449686</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748452324</Id>
-					<Name><![CDATA[Pedido]]></Name>
-					<X>30</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Pedido]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748452322</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748455162</Id>
-					<Name><![CDATA[lote]]></Name>
-					<X>30</X><Y>160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[LoteProducto]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<UnitOfValue Class="LengthUnits"><![CDATA[METER]]></UnitOfValue>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748455160</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748458316</Id>
-					<Name><![CDATA[producto]]></Name>
-					<X>30</X><Y>210</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[TipoProducto]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[TipoProducto.ACEITE]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748458314</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1791600000005</Id>
-					<Name><![CDATA[material]]></Name>
-					<X>30</X><Y>230</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1791600000006</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748460916</Id>
-					<Name><![CDATA[tipoContenedor]]></Name>
-					<X>30</X><Y>250</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[TipoContenedor]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[TipoContenedor.REEFER_40]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748460914</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748463657</Id>
-					<Name><![CDATA[cantidadAsignadaTon]]></Name>
-					<X>30</X><Y>290</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748463655</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748466971</Id>
-					<Name><![CDATA[capacidadTon]]></Name>
-					<X>30</X><Y>340</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748466969</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748471493</Id>
-					<Name><![CDATA[terminalDestino]]></Name>
-					<X>30</X><Y>380</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Terminal]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748471491</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748840453</Id>
-					<Name><![CDATA[estado]]></Name>
-					<X>260</X><Y>70</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstadoContenedor]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstadoContenedor.CREADO]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748840451</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748865927</Id>
-					<Name><![CDATA[costoEstimado]]></Name>
-					<X>260</X><Y>470</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748865925</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748889136</Id>
-					<Name><![CDATA[esCrossDock]]></Name>
-					<X>260</X><Y>620</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[boolean]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748889134</Id>
-							<EditorContolType>CHECK_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784748891872</Id>
-					<Name><![CDATA[costoReal]]></Name>
-					<X>260</X><Y>520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784748891870</Id>
 							<EditorContolType>TEXT_BOX</EditorContolType>
 							<MinSliderValue><![CDATA[0]]></MinSliderValue>
 							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
@@ -27611,826 +25935,6 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 
 		</ActiveObjectClass>
 		<!--   =========   Active Object Class   ========  -->
-		<ActiveObjectClass>
-			<Id>1784762888957</Id>
-			<Name><![CDATA[PlanLogistico]]></Name>
-			<Generic>false</Generic>
-			<GenericParameter>
-				<Id>1784762888962</Id>
-				<Name><![CDATA[1784762888962]]></Name>
-				<GenericParameterValue Class="CodeValue">
-					<Code><![CDATA[T extends Agent]]></Code>
-				</GenericParameterValue>
-				<GenericParameterLabel><![CDATA[Parámetro genérico:]]></GenericParameterLabel>
-			</GenericParameter>
-			<FlowChartsUsage>ENTITY</FlowChartsUsage>
-			<SamplesToKeep>100</SamplesToKeep>
-			<LimitNumberOfArrayElements>false</LimitNumberOfArrayElements>
-			<ElementsLimitValue>100</ElementsLimitValue>
-			<MakeDefaultViewArea>true</MakeDefaultViewArea>
-			<SceneGridColor/>
-			<SceneBackgroundColor>-4144960</SceneBackgroundColor>
-            <EnvironmentResourceRef></EnvironmentResourceRef>
-            <EnvironmentType>NONE</EnvironmentType>
-            <EnvironmentRotationX>0</EnvironmentRotationX>
-            <EnvironmentRotationY>0</EnvironmentRotationY>
-            <EnvironmentRotationZ>0</EnvironmentRotationZ>
-            <EnvironmentIntensity>1</EnvironmentIntensity>
-			<AgentProperties>
-				<EnvironmentDefinesInitialLocation>true</EnvironmentDefinesInitialLocation>
-				<RotateAnimationTowardsMovement>true</RotateAnimationTowardsMovement>
-				<RotateAnimationVertically>false</RotateAnimationVertically>
-				<VelocityCode Class="CodeUnitValue">
-					<Code><![CDATA[10]]></Code>
-					<Unit Class="SpeedUnits"><![CDATA[MPS]]></Unit>
-				</VelocityCode>
-				<PhysicalLength Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalLength>
-				<PhysicalWidth Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalWidth>
-				<PhysicalHeight Class="CodeUnitValue">
-					<Code><![CDATA[1]]></Code>
-					<Unit Class="LengthUnits"><![CDATA[METER]]></Unit>
-				</PhysicalHeight>
-			</AgentProperties>
-			<EnvironmentProperties>
-					<EnableSteps>false</EnableSteps>
-					<StepDurationCode Class="CodeUnitValue">
-						<Code><![CDATA[1.0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[SECOND]]></Unit>
-					</StepDurationCode>
-					<SpaceType>CONTINUOUS</SpaceType>
-					<WidthCode><![CDATA[500]]></WidthCode>
-					<HeightCode><![CDATA[500]]></HeightCode>
-					<ZHeightCode><![CDATA[0]]></ZHeightCode>
-					<ColumnsCountCode><![CDATA[100]]></ColumnsCountCode>
-					<RowsCountCode><![CDATA[100]]></RowsCountCode>
-					<NeigborhoodType>MOORE</NeigborhoodType>
-					<LayoutType>USER_DEF</LayoutType>
-					<NetworkType>USER_DEF</NetworkType>
-					<ConnectionsPerAgentCode><![CDATA[2]]></ConnectionsPerAgentCode>
-					<ConnectionsRangeCode><![CDATA[50]]></ConnectionsRangeCode>
-					<NeighborLinkFractionCode><![CDATA[0.95]]></NeighborLinkFractionCode>
-					<MCode><![CDATA[10]]></MCode>
-			</EnvironmentProperties>
-			<DatasetsCreationProperties>
-				<AutoCreate>true</AutoCreate>
-					<Id>1784762888956</Id>
-					<OccurrenceAtTime>true</OccurrenceAtTime>
-					<OccurrenceDate>1784793600000</OccurrenceDate>
-					<OccurrenceTime Class="CodeUnitValue">
-						<Code><![CDATA[0]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</OccurrenceTime>
-					<RecurrenceCode Class="CodeUnitValue">
-						<Code><![CDATA[1]]></Code>
-						<Unit Class="TimeUnits"><![CDATA[DAY]]></Unit>
-					</RecurrenceCode>
-			</DatasetsCreationProperties>
-			<ScaleRuler>
-				<Id>1784762888960</Id>
-				<Name><![CDATA[scale]]></Name>
-				<X>0</X><Y>-150</Y>
-				<PublicFlag>false</PublicFlag>
-				<PresentationFlag>false</PresentationFlag>
-				<ShowLabel>false</ShowLabel>
-				<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-				<Length>100</Length>
-				<Rotation>0</Rotation>
-				<ScaleType>BASED_ON_LENGTH</ScaleType>
-				<ModelLength>10</ModelLength>
-				<LengthUnits>METER</LengthUnits>
-				<Scale>10</Scale>
-				<InheritedFromParentAgentType>true</InheritedFromParentAgentType>
-			</ScaleRuler>
-			<CurrentLevel>1784762888963</CurrentLevel>
-			<ConnectionsId>1784762888958</ConnectionsId>
-			<Variables>
-				<Variable Class="PlainVariable">
-					<Id>1791200000311</Id>
-					<Name><![CDATA[idOrigen]]></Name>
-					<X>-140</X><Y>500</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000315</Id>
-					<Name><![CDATA[toneladas]]></Name>
-					<X>-140</X><Y>560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000317</Id>
-					<Name><![CDATA[diaDecision]]></Name>
-					<X>-140</X><Y>590</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000319</Id>
-					<Name><![CDATA[diaEntregaEstimado]]></Name>
-					<X>-140</X><Y>620</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[-1]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000321</Id>
-					<Name><![CDATA[llegaATiempo]]></Name>
-					<X>-140</X><Y>650</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[boolean]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000323</Id>
-					<Name><![CDATA[politica]]></Name>
-					<X>-140</X><Y>680</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[String]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1791200000331</Id>
-					<Name><![CDATA[alternativas]]></Name>
-					<X>-140</X><Y>800</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[java.util.List<AlternativaCircuito>]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[new java.util.ArrayList<AlternativaCircuito>()]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762911280</Id>
-					<Name><![CDATA[idPlan]]></Name>
-					<X>50</X><Y>60</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762911278</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762914217</Id>
-					<Name><![CDATA[pedido]]></Name>
-					<X>50</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Pedido]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762914215</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762917448</Id>
-					<Name><![CDATA[estrategia]]></Name>
-					<X>50</X><Y>170</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstrategiaLogistica]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstrategiaLogistica.SIN_DEFINIR]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762917446</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784762925161</Id>
-					<Name><![CDATA[terminal]]></Name>
-					<X>50</X><Y>320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[Terminal]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<UnitOfValue Class="TimeUnits"><![CDATA[SECOND]]></UnitOfValue>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[null]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784762925159</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763086963</Id>
-					<Name><![CDATA[estado]]></Name>
-					<X>250</X><Y>60</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[EstadoPlanLogistico]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[EstadoPlanLogistico.BORRADOR]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763086961</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763090426</Id>
-					<Name><![CDATA[factible]]></Name>
-					<X>250</X><Y>120</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[boolean]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[false]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763090424</Id>
-							<EditorContolType>CHECK_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763092834</Id>
-					<Name><![CDATA[motivoNoFactible]]></Name>
-					<X>250</X><Y>170</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[String]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[""]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763092832</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763095847</Id>
-					<Name><![CDATA[cantidadContenedores]]></Name>
-					<X>250</X><Y>220</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763095845</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763371249</Id>
-					<Name><![CDATA[costoFleteGuarda]]></Name>
-					<X>460</X><Y>60</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763371247</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763375400</Id>
-					<Name><![CDATA[costoAlmacenajeIn]]></Name>
-					<X>460</X><Y>110</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763375398</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763378136</Id>
-					<Name><![CDATA[costoAlmacenajeDiario]]></Name>
-					<X>460</X><Y>160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763378134</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763381462</Id>
-					<Name><![CDATA[costoAlmacenajeOut]]></Name>
-					<X>460</X><Y>200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763381460</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763385947</Id>
-					<Name><![CDATA[costoFleteCrossDock]]></Name>
-					<X>460</X><Y>240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763385945</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763388971</Id>
-					<Name><![CDATA[costoCicloContenedor]]></Name>
-					<X>460</X><Y>280</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763388969</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763392627</Id>
-					<Name><![CDATA[costoConsolidacion]]></Name>
-					<X>460</X><Y>320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763392625</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763395438</Id>
-					<Name><![CDATA[costoCrossDock]]></Name>
-					<X>460</X><Y>360</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763395436</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763403199</Id>
-					<Name><![CDATA[costoTerminal]]></Name>
-					<X>460</X><Y>400</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763403197</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763407920</Id>
-					<Name><![CDATA[costoTHC]]></Name>
-					<X>460</X><Y>440</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763407918</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763411290</Id>
-					<Name><![CDATA[costoDespachante]]></Name>
-					<X>460</X><Y>480</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763411288</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763587715</Id>
-					<Name><![CDATA[costoHistorico]]></Name>
-					<X>710</X><Y>60</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763587713</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763590705</Id>
-					<Name><![CDATA[costoIncremental]]></Name>
-					<X>710</X><Y>110</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763590703</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-				<Variable Class="Parameter">
-					<Id>1784763593139</Id>
-					<Name><![CDATA[costoTotalEndToEnd]]></Name>
-					<X>710</X><Y>160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" ModificatorType="STATIC">
-						<Type><![CDATA[double]]></Type>
-						<UnitType><![CDATA[NONE]]></UnitType>
-						<SdArray>false</SdArray>
-						<DefaultValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</DefaultValue>
-						<ParameterEditor>
-							<Id>1784763593137</Id>
-							<EditorContolType>TEXT_BOX</EditorContolType>
-							<MinSliderValue><![CDATA[0]]></MinSliderValue>
-							<MaxSliderValue><![CDATA[100]]></MaxSliderValue>
-							<DelimeterType>NO_DELIMETER</DelimeterType>
-						</ParameterEditor>
-					</Properties>                 
-				</Variable>
-			</Variables>
-			<Functions>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1784763660700</Id>
-					<Name><![CDATA[recalcularCostos]]></Name>
-					<X>720</X><Y>230</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[costoHistorico =
-      costoFleteGuarda
-    + costoAlmacenajeIn
-    + costoAlmacenajeDiario;
-
-costoIncremental =
-      costoAlmacenajeOut
-    + costoFleteCrossDock
-    + costoCicloContenedor
-    + costoConsolidacion
-    + costoCrossDock
-    + costoTerminal
-    + costoTHC
-    + costoDespachante;
-
-costoTotalEndToEnd =
-    costoHistorico + costoIncremental;]]></Body>
-				</Function>
-			</Functions>
-			<AgentLinks>
-				<AgentLink>
-					<Id>1784762888958</Id>
-					<Name><![CDATA[connections]]></Name>
-					<X>50</X><Y>-50</Y>
-					<Label><X>15</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<HandleReceiveInConnections>false</HandleReceiveInConnections>
-					<AgentLinkType>COLLECTION_OF_LINKS</AgentLinkType>
-					<AgentLinkBidirectional>true</AgentLinkBidirectional>
-					<MessageType><![CDATA[Object]]></MessageType>
-					<LineStyle>SOLID</LineStyle>
-					<LineWidth>1</LineWidth>
-					<LineColor>-16777216</LineColor>
-					<LineZOrder>UNDER_AGENTS</LineZOrder>
-					<LineArrow>NONE</LineArrow>
-					<LineArrowPosition>END</LineArrowPosition>
-				</AgentLink>
-			</AgentLinks>
-
-			<ContainerLinks>
-				<ContainerLink>
-					<Id>1785358948664</Id>
-					<Name><![CDATA[main]]></Name>
-					<X>50</X><Y>-100</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<ActiveObjectClass>
-						<PackageName><![CDATA[redlogisticaexportacionredlogisticaexportacion]]></PackageName>
-						<ClassName><![CDATA[Main]]></ClassName>
-					</ActiveObjectClass>
-				</ContainerLink>
-			</ContainerLinks>
-
-			<Presentation>
-				<Level>
-					<Id>1784762888963</Id>
-					<Name><![CDATA[level]]></Name>
-					<X>0</X><Y>0</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>true</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>false</ShowLabel>
-					<DrawMode>SHAPE_DRAW_2D3D</DrawMode>
-					<Z>0</Z>
-					<LevelVisibility>DIM_NON_CURRENT</LevelVisibility>
-
-
-				</Level>
-			</Presentation>
-
-		</ActiveObjectClass>
 	</ActiveObjectClasses>
 	<DifferentialEquationsMethod>EULER</DifferentialEquationsMethod>
 	<MixedEquationsMethod>RK45_NEWTON</MixedEquationsMethod>
@@ -29614,6 +27118,125 @@ for (int k = 0; k < KPIS.length; k++) {
 		</ParamVariationExperiment>	
 	</Experiments>
 	<JavaClasses>
+		<!--   =========   Java Class   ========  -->
+		<JavaClass>
+			<Id>1797000000003</Id>
+			<Name><![CDATA[LoteProducto]]></Name>
+			<Text><![CDATA[/**
+ * Identidad comercial y productiva de un lote (ADR-023): el saldo fisico vive en sus capas
+ * del inventario. No tiene conducta propia, por eso es una clase Java y no un tipo de
+ * agente: libera un lugar de los 10 que admite PLE (ADR-077).
+ */
+public class LoteProducto implements java.io.Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	private final Main modelo;
+
+	public int idLote = 0;
+	public TipoProducto producto = TipoProducto.JUGO;
+	public double toneladasIniciales = 0;
+	public double diaProduccion = 0;
+	public EstadoLote estado = EstadoLote.EN_PLANTA;
+	public com.anylogic.engine.Agent ubicacionActual = null;
+	public double diaReserva = -1;
+	public String cliente = "";
+	public String calidad = "";
+	public String material = "";
+	public double toneladasObjetivo = 0;
+	public EstadoComercialLote estadoComercial = EstadoComercialLote.ABIERTO;
+	public boolean esStockInicial = false;
+
+	public LoteProducto(Main modelo) {
+		this.modelo = modelo;
+	}
+
+	public double getToneladasLibres() {
+		return Math.max(0, getToneladasDisponibles() - getToneladasReservadas());
+	}
+
+	public double getToneladasDisponibles() {
+		return modelo.inventario.stockLote(idLote);
+	}
+
+	public double getToneladasReservadas() {
+		return modelo.inventario.reservadoLote(idLote);
+	}
+
+	@Override
+	public String toString() {
+		return "Lote " + idLote + " " + producto + " " + material;
+	}
+}]]></Text>
+		</JavaClass>
+		<!--   =========   Java Class   ========  -->
+		<JavaClass>
+			<Id>1797000000004</Id>
+			<Name><![CDATA[PlanLogistico]]></Name>
+			<Text><![CDATA[/**
+ * Constancia de la decision del evaluador (ADR-054): que se eligio, contra que se lo
+ * comparo y con que numeros. Es un registro, no un agente (ADR-077).
+ */
+public class PlanLogistico implements java.io.Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	public String idPlan = "";
+	public Pedido pedido = null;
+	public EstrategiaLogistica estrategia = EstrategiaLogistica.SIN_DEFINIR;
+	public Terminal terminal = null;
+	public EstadoPlanLogistico estado = EstadoPlanLogistico.BORRADOR;
+	public boolean factible = false;
+	public String motivoNoFactible = "";
+	public double cantidadContenedores = 0;
+	public double costoFleteGuarda = 0;
+	public double costoAlmacenajeIn = 0;
+	public double costoAlmacenajeDiario = 0;
+	public double costoAlmacenajeOut = 0;
+	public double costoFleteCrossDock = 0;
+	public double costoCicloContenedor = 0;
+	public double costoConsolidacion = 0;
+	public double costoCrossDock = 0;
+	public double costoTerminal = 0;
+	public double costoTHC = 0;
+	public double costoDespachante = 0;
+	public double costoHistorico = 0;
+	public double costoIncremental = 0;
+	public double costoTotalEndToEnd = 0;
+
+	public String idOrigen = "";
+	public double toneladas = 0;
+	public double diaDecision = -1;
+	public double diaEntregaEstimado = -1;
+	public boolean llegaATiempo = false;
+	public String politica = "";
+	public java.util.List<AlternativaCircuito> alternativas = new java.util.ArrayList<AlternativaCircuito>();
+
+	public void recalcularCostos() {
+		costoHistorico =
+			  costoFleteGuarda
+			+ costoAlmacenajeIn
+			+ costoAlmacenajeDiario;
+
+		costoIncremental =
+			  costoAlmacenajeOut
+			+ costoFleteCrossDock
+			+ costoCicloContenedor
+			+ costoConsolidacion
+			+ costoCrossDock
+			+ costoTerminal
+			+ costoTHC
+			+ costoDespachante;
+
+		costoTotalEndToEnd = costoHistorico + costoIncremental;
+	}
+
+	@Override
+	public String toString() {
+		return idPlan;
+	}
+}]]></Text>
+		</JavaClass>
 		<!--   =========   Java Class   ========  -->
 		<JavaClass>
 			<Id>1791000000001</Id>
@@ -31077,7 +28700,13 @@ public class DatosEntrada implements java.io.Serializable {
 			}
 		}
 
+		// Cada fila de Ubicacion crea un agente de la red (ADR-077): un id repetido duplicaria el sitio.
+		java.util.Set<String> idsUbicacion = new java.util.HashSet<String>();
+
 		for (Ubicacion u : ubicaciones) {
+			if (!idsUbicacion.add(u.idUbicacion)) {
+				errores.add("id_ubicacion duplicado en Ubicacion: " + u.idUbicacion + ".");
+			}
 			if (u.tipo.equals("TERMINAL") && u.velocidadDescargaTnHora <= 0) {
 				errores.add("velocidad_descarga_tn_hora debe ser > 0 en " + u.idUbicacion + ".");
 			}

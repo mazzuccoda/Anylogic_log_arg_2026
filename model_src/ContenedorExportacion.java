@@ -6,7 +6,7 @@ class ContenedorExportacion extends Agent {
 
     // ----- Parámetros -----
     String idContenedor = "";
-    Pedido Pedido = null;
+    Pedido pedido = null;
     LoteProducto lote = null;
     TipoProducto producto = TipoProducto.ACEITE;
     String material = "";
@@ -18,6 +18,26 @@ class ContenedorExportacion extends Agent {
     double costoEstimado = 0;
     boolean esCrossDock = false;
     double costoReal = 0;
+    EstadoEnvio estadoEnvio = EstadoEnvio.CREADO;
+    double diaCreacion = 0;
+    double diaLlegadaTerminal = -1;
+    double diaListoEnTerminal = -1;
+    String bloqueActual = "";
+    double diaEntradaBloque = -1;
+    double horasEsperadasBloque = -1;
+    double diaCargosCierre = -1;
+    double diaEntrega = -1;
+    double tiempoCargaHoras = 0;
+    double tiempoViajeIdaHoras = 0;
+    double tiempoDescargaHoras = 0;
+    double tiempoConsolidacionHoras = 0;
+    double costoFleteReal = 0;
+    double costoConsolidacionReal = 0;
+    double costoTotalReal;
+    int idEnvio = 0;
+    String codigoEnvio = "";
+    Deposito depositoOrigen = null;
+    double toneladas = 0;
 
     // ----- Variables -----
     int diasEsperaPosicion = 0;
@@ -28,6 +48,9 @@ class ContenedorExportacion extends Agent {
     String claveReservaCapacidad = "";
     String idUbicacionOperacion = "";
     String tipoRecursoOperacion = "";
+    double tiempoViajeVacioHoras = 0;
+    double costoCargosReal = 0;
+    double diaCargosTerminal = -1;
 
     // ----- Codigo de arranque (StartupCode) -----
     void onStartup() {

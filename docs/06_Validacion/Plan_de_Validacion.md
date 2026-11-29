@@ -1111,3 +1111,11 @@ Corridas de referencia en AnyLogic PLE 8.9.9, todas desde libros derivados de `d
 | V-CAP-11 | Fila de capacidad faltante aborta la carga | **Verificado**: `Falta la capacidad de ACEITE en BOREAS (tabla CapacidadUbicacion). Cero se carga explicitamente.` |
 
 El **barrido no se corrió**, por pedido explícito.
+
+## V-AGT. Siete tipos de agente (ADR-077)
+
+| Caso | Qué se verifica | Resultado |
+|---|---|---|
+| V-AGT-01 | Compila en PLE 8.9.9 con 7 tipos de agente | **Verificado** |
+| V-AGT-02 | Depósitos y terminales se crean desde `Ubicacion` en el orden de sus filas | **Verificado**: con `GRUPO_PAZ` antes que `CONTROL_UNION` las tablas coinciden; al revés cambia la numeración de alternativas |
+| V-AGT-03 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; 29 439 tn, 72 %, 8 453 166 USD |
