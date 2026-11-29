@@ -439,7 +439,7 @@ public class VistaRed implements java.io.Serializable {
 		                  ? "\nRuta vs tabla Distancia: " + tramosDistintosRedVisual + " tramos difieren mas de 20 %; mayor " + Math.round(diferenciaRutaMaximaRedVisual * 100) + " % (" + tramoDiferenciaMaximaRedVisual + ")"
 		                  : "")
 		            : "\nSin latitud y longitud en Ubicacion (no se dibujan ni tienen ruta):\n   " + listaSitiosSinCoordenadasRedVisual()
-		              + "\n   Agregue las columnas latitud y longitud a la hoja Ubicacion del maestro."),
+		              + "\n   Complete latitud y longitud de esas filas en la hoja Ubicacion (si las columnas no existen, agreguelas una sola vez)."),
 		        new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		leyenda.setX(2700);

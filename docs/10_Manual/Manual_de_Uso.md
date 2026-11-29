@@ -150,7 +150,7 @@ En la vista de red, cada círculo que avanza sobre un arco es **un movimiento en
 
 El mapa necesita internet para los mosaicos; sin conexión se ve gris y la corrida es la misma. En *Red completa* los sitios de origen (a menos de 150 km de la planta) se dibujan como un solo símbolo con el total; *Tucumán* y *Puertos* muestran la ficha de cada sitio. Con la rueda del mouse se acerca y se aleja. Un sitio nuevo en la hoja `Ubicacion`, con `latitud` y `longitud`, aparece solo en el mapa.
 
-Si la leyenda dice *Sin latitud y longitud en Ubicacion* y nombra sitios, al libro le faltan esas columnas o esas celdas: agregá `latitud` y `longitud` (grados decimales, negativos) al final de la hoja `Ubicacion`, en cada fila de cada escenario. Sin ellas el sitio no se dibuja y sus tramos no piden ruta.
+Si la leyenda dice *Sin latitud y longitud en Ubicacion* y nombra sitios, al libro le faltan esas columnas o esas celdas: completá `latitud` y `longitud` (grados decimales, negativos) en esas filas de la hoja `Ubicacion`. Si las columnas no existen, agregalas una sola vez al final de la hoja; no repitas una columna que ya existe: con dos columnas del mismo nombre el modelo lee sólo la de más a la derecha. Sin ellas el sitio no se dibuja y sus tramos no piden ruta.
 
 Los arcos siguen la ruta por calle que da el servicio de rutas de AnyLogic, sólo como dibujo: el tiempo y el costo de cada viaje salen de la hoja `Distancia`. Sin internet, o si el servicio no encuentra la ruta, el arco queda recto. La leyenda dice cuántos tramos salieron por calle y cuántos difieren más de 20 % del km de `Distancia`, una señal para revisar esa hoja.
 
