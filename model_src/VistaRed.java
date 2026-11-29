@@ -27,6 +27,7 @@ public class VistaRed implements java.io.Serializable {
 	public int figurasRedVisualPico = 0;
 	public boolean redVisualDibujada = false;
 	public boolean redVisualGeografica = false;
+	public java.util.ArrayList<String> sitiosSinCoordenadasRedVisual = new java.util.ArrayList<String>();
 
 	public VistaRed(Main modelo) {
 		this.modelo = modelo;
@@ -111,12 +112,24 @@ public class VistaRed implements java.io.Serializable {
 		    : new java.awt.Color(100, 116, 139);
 	}
 
+	public String listaSitiosSinCoordenadasRedVisual() {
+		StringBuilder lista = new StringBuilder();
+
+		for (int i = 0; i < sitiosSinCoordenadasRedVisual.size(); i++) {
+		    lista.append(i == 0 ? "" : i % 5 == 0 ? ",\n   " : ", ");
+		    lista.append(sitiosSinCoordenadasRedVisual.get(i));
+		}
+
+		return lista.toString();
+	}
+
 	public void calcularPosicionesRedVisual() {
 		// Posicion de cada sitio en el mapa GIS (ADR-079): latitud y longitud de la tabla Ubicacion.
 		// Un sitio sin coordenadas no se dibuja. Las coordenadas no entran en ninguna decision: el
 		// tiempo y el costo del tramo siguen saliendo de la tabla Distancia.
 		posicionRedVisual.clear();
 		sitiosOrigenRedVisual.clear();
+		sitiosSinCoordenadasRedVisual.clear();
 		redVisualGeografica = true;
 
 		DatosEntrada.Ubicacion planta = null;
@@ -124,6 +137,7 @@ public class VistaRed implements java.io.Serializable {
 		for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
 		    if (!u.tieneCoordenadas()) {
 		        redVisualGeografica = false;
+		        sitiosSinCoordenadasRedVisual.add(u.idUbicacion);
 		        continue;
 		    }
 
@@ -424,7 +438,8 @@ public class VistaRed implements java.io.Serializable {
 		              + (tramosPorCalleRedVisual > 0
 		                  ? "\nRuta vs tabla Distancia: " + tramosDistintosRedVisual + " tramos difieren mas de 20 %; mayor " + Math.round(diferenciaRutaMaximaRedVisual * 100) + " % (" + tramoDiferenciaMaximaRedVisual + ")"
 		                  : "")
-		            : "\nHay sitios sin latitud y longitud en Ubicacion: no se dibujan en el mapa."),
+		            : "\nSin latitud y longitud en Ubicacion (no se dibujan ni tienen ruta):\n   " + listaSitiosSinCoordenadasRedVisual()
+		              + "\n   Complete latitud y longitud de esas filas en la hoja Ubicacion (si las columnas no existen, agreguelas una sola vez)."),
 		        new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		leyenda.setX(2700);

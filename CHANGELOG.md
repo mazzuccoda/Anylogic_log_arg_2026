@@ -6,6 +6,8 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ### Cambiado
 
+- Modelo y datos, **sitios sin coordenadas a la vista**: la leyenda del mapa nombra los sitios de `Ubicacion` sin `latitud` y `longitud` y dice cómo agregarlas; `entrada_ejemplo.xlsx` suma esas dos columnas, como ya las tenía `Maestro_Simulacion.xlsx`. La lógica no cambia.
+
 - Documentación, **`Agentes.md` e `Inventario_del_Modelo.md` regenerados** contra el modelo actual: 7 tipos de agente, 20 clases Java, `VistaRed` y `RegistroAuditoria`; H-01, H-08, H-12, H-13 y H-14 pasan a resueltos y se agrega H-15 (Option Lists y valores sin uso).
 
 - Modelo, **vista de red y registro de auditoría fuera de `Main`** (ADR-078): las funciones de la vista de red pasan a la clase `VistaRed` (`Main.redVisual`) y las de auditoría y exportación a `RegistroAuditoria` (`Main.registroAuditoria`), con las mismas firmas. `Main` baja de 9 739 a 7 728 líneas. La campaña del maestro sale idéntica byte a byte a la línea base.

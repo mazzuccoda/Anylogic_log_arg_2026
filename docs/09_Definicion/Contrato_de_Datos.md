@@ -463,7 +463,7 @@ La fecha no entra en ninguna decisión: no cambia la vigencia de las tarifas, ni
 
 ## 14. Coordenadas de los sitios (ADR-072)
 
-Las columnas `latitud` y `longitud` de la hoja `Ubicacion` son **opcionales** y sirven sólo para dibujar: un libro que no las trae corre igual y la vista de red cae al esquema por tipo de nodo.
+Las columnas `latitud` y `longitud` de la hoja `Ubicacion` son **opcionales** y sirven sólo para dibujar: un libro que no las trae corre igual, pero en el mapa de la vista de red (ADR-079) un sitio sin coordenadas no se dibuja ni tiene ruta por calle; la leyenda nombra esos sitios. `Maestro_Simulacion.xlsx` y `entrada_ejemplo.xlsx` las traen en las columnas siguientes a `posiciones_cross_dock`.
 
 | Regla | Detalle |
 |---|---|
