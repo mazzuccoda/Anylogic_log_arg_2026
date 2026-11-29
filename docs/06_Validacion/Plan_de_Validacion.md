@@ -1136,3 +1136,5 @@ El **barrido no se corrió**, por pedido explícito.
 | V-GIS-02 | El mapa carga los mosaicos y cada sitio de `Ubicacion` se dibuja en su coordenada | **Verificado** a simple vista en la corrida del maestro |
 | V-GIS-03 | *Red completa* agrupa los 6 sitios de origen; *Tucumán* y *Puertos* muestran las fichas de cada sitio | **Verificado** a simple vista |
 | V-GIS-04 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; el manifiesto sólo difiere en la fecha `generado` |
+| V-GIS-05 | Los arcos siguen la ruta por calle (ADR-080); sin ruta quedan rectos | **Verificado** a simple vista: 25 de 25 tramos del maestro por calle |
+| V-GIS-06 | Con rutas por calle, la campaña del maestro sigue idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv`, `snapshot_inventario.csv` y esquema idénticos byte a byte; el manifiesto sólo difiere en `generado` |
