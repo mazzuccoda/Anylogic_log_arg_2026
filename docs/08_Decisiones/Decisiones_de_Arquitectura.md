@@ -1046,6 +1046,23 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** quedan 7 tipos de agente (`Main`, `Planta`, `Deposito`, `Terminal`, `Pedido`, `ContenedorExportacion`, `Portacontenedor`) y 3 lugares libres. Agregar un depósito o una terminal es una fila de `Ubicacion`, pero cambiar el orden de las filas puede cambiar desempates. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
 **Reemplaza:** —
 
+## ADR-078 — La vista de red y el registro de auditoría salen de `Main`
+
+**Estado:** aceptada  
+**Fecha:** 2026-11-29  
+**Contexto:** `Main` tenía 9 739 líneas. Unas 2 000 eran la vista de red en vivo (ADR-072, ADR-073) y el armado y la exportación de la auditoría de red (ADR-070), que no deciden nada pero se mezclaban con la lógica de la campaña.
+
+**Decisión:**
+
+1. La vista de red pasa a la clase Java `VistaRed` (18 funciones y sus 12 variables). `Main` la tiene en `redVisual`; el arranque llama `redVisual.dibujarRedVisual()` y el paso de animación `redVisual.moverFigurasRedVisual()`. Las figuras se siguen agregando a la presentación de `Main`.
+2. El registro de auditoría pasa a la clase Java `RegistroAuditoria` (27 funciones: apertura y cierre, filas de decisiones, arcos, costos e inventario, manifiesto, esquema, acumulados y reconciliación) con las 9 variables que sólo ella usa. `Main` la tiene en `registroAuditoria`; los experimentos cierran con `root.registroAuditoria.cerrarAuditoriaRed()`.
+3. Ambas clases reciben `Main` en el constructor y leen el estado por esa referencia. Las funciones conservan nombre, firma y cuerpo. `AuditoriaRed` sigue siendo el escritor de archivos y el parámetro `nivelAuditoriaRed` sigue en `Main`.
+
+**Alternativas:** fusionar el registro dentro de `AuditoriaRed` (descartada por ahora: mezcla el escritor de archivos con la lectura del modelo); renombrar las funciones al moverlas (se deja para no mezclar cambios).
+
+**Consecuencias:** `Main` baja a 7 728 líneas. No se agrega ningún tipo de agente. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
+**Reemplaza:** —
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

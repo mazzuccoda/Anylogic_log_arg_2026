@@ -9,7 +9,7 @@ class Simulation extends SimulationExperiment {
     void afterSimulationRunCode() {
         // Cierre de la auditoria de red (ADR-064): la corrida sigue moviendo envios despues del
         // ultimo paso diario, asi que las tablas se cierran cuando la corrida termina.
-        root.cerrarAuditoriaRed();
+        root.registroAuditoria.cerrarAuditoriaRed();
     }
 }
 
@@ -361,7 +361,7 @@ class Escenarios extends ParamVariationExperiment {
     void afterSimulationRunCode() {
         // Cierra las tablas de auditoria de esta corrida (ADR-064). En el barrido el nivel es
         // DESACTIVADA y no hace nada; si se activa, cada corrida anexa sus filas con su run_id.
-        root.cerrarAuditoriaRed();
+        root.registroAuditoria.cerrarAuditoriaRed();
 
         // Antes de leer un KPI de costo, el registro tiene que cerrar contra los
         // acumuladores del modelo (ADR-052).
