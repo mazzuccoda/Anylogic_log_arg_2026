@@ -1063,6 +1063,26 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** `Main` baja a 7 728 líneas. No se agrega ningún tipo de agente. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
 **Reemplaza:** —
 
+## ADR-079 — La vista de red se dibuja sobre un mapa GIS y cada sitio se dibuja a sí mismo
+
+**Estado:** aceptada  
+**Fecha:** 2026-11-29  
+**Contexto:** la vista de red (ADR-072, ADR-073) proyectaba `latitud`/`longitud` a mano sobre un lienzo y separaba de forma artificial los sitios cercanos; los nodos eran figuras sueltas (`ShapeOval`) y los agentes `Planta`, `Deposito` y `Terminal` no tenían presentación. Desde ADR-077 depósitos y terminales son poblaciones creadas desde `Ubicacion`. El usuario eligió un mapa GIS real desde la primera etapa de la propuesta `docs/09_Definicion/MOD_Visualizacion_2D.md`.
+
+**Decisión:**
+
+1. `Main` pasa a espacio GIS con un mapa `mapaRed` (mosaicos de OpenStreetMap) en `vistaRed`. `VistaRed.ubicarSitiosRedVisual()` ubica `planta`, `redDepositos` y `redTerminales` con `setLatLon` desde `Ubicacion`; un sitio nuevo en la hoja aparece en su lugar sin tocar la presentación.
+2. `Planta`, `Deposito` y `Terminal` tienen presentación propia: punto con color de ocupación, nombre, tres barras de stock sobre capacidad declarada (jugo, cáscara, aceite), porcentaje y contenedores consolidados y de cross dock acumulados. La presentación sólo llama funciones de lectura de `VistaRed`.
+3. Tres botones de encuadre (`encuadrar("RED" | "ORIGEN" | "PUERTOS")`). La zona de origen son los sitios a menos de 150 km de la planta; los demás son puertos. En *Red completa* la zona de origen se dibuja como un solo símbolo con el total y los demás sitios muestran sólo punto y nombre.
+4. Los arcos son `GISRoute` rectos de un solo segmento. No hay ruteo por calles ni `MoveTo`: el tiempo y el costo siguen saliendo de `Distancia`.
+5. Las figuras en movimiento pasan de un pool de `ShapeOval` a un pool del tipo de agente nuevo `FiguraMapa` (población `figurasMapa`, sin conducta), ubicado con `setLatLon` y la misma interpolación de ADR-073. Se oculta con radio 0 y se reusa.
+6. Se borran `columnaRedVisual`, `separarNodosRedVisual`, `recortarNodosRedVisual` y los mapas `nodoRedVisual` y `etiquetaRedVisual`.
+
+**Alternativas:** mantener el lienzo y agregar el mapa como imagen fija (descartada: no se puede acercar y no sigue a `Ubicacion`); mover los contenedores reales con `MoveTo` sobre rutas GIS (descartada: cambia los tiempos del flujo y depende de un servicio web); agrupar por escala del mapa (descartada: `getMapScale()` está deprecada y su valor al arrancar no es confiable).
+
+**Consecuencias:** el modelo usa 8 de los 10 tipos de agente de PLE. Sin internet el mapa se ve gris y la corrida no cambia. DODERO y T4 están a 7 km y sus fichas se superponen en *Puertos*. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
+**Reemplaza:** la proyección equirectangular y la separación de nodos de ADR-072.
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

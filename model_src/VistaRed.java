@@ -13,13 +13,11 @@ public class VistaRed implements java.io.Serializable {
 	private final Main modelo;
 
 	public java.util.LinkedHashMap<String, double[]> posicionRedVisual = new java.util.LinkedHashMap<String, double[]>();
-	public java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeOval> nodoRedVisual = new java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeOval>();
-	public java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeText> etiquetaRedVisual = new java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeText>();
-	public java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeLine> arcoRedVisual = new java.util.LinkedHashMap<String, com.anylogic.engine.presentation.ShapeLine>();
+	public java.util.LinkedHashMap<String, com.anylogic.engine.markup.GISRoute> arcoRedVisual = new java.util.LinkedHashMap<String, com.anylogic.engine.markup.GISRoute>();
 	public java.util.LinkedHashMap<String, double[]> flujoRedVisual = new java.util.LinkedHashMap<String, double[]>();
 	public com.anylogic.engine.presentation.ShapeText rotuloRedVisual = null;
 	public com.anylogic.engine.presentation.ShapeText resumenRedVisual = null;
-	public java.util.ArrayList<com.anylogic.engine.presentation.ShapeOval> figurasRedVisual = new java.util.ArrayList<com.anylogic.engine.presentation.ShapeOval>();
+	public java.util.ArrayList<FiguraMapa> figurasRedVisual = new java.util.ArrayList<FiguraMapa>();
 	public com.anylogic.engine.presentation.ShapeText estadoRedVisual = null;
 	public int figurasRedVisualPico = 0;
 	public boolean redVisualDibujada = false;
@@ -29,6 +27,8 @@ public class VistaRed implements java.io.Serializable {
 		this.modelo = modelo;
 	}
 
+	public java.util.LinkedHashSet<String> sitiosOrigenRedVisual = new java.util.LinkedHashSet<String>();
+	public boolean origenAgrupadoRedVisual = true;
 	public String claveTramoVisual(String origen, String destino) {
 		// El tramo dibujado es la infraestructura, no el sentido del viaje: la tabla Distancia
 		// declara un solo sentido (ADR-061) y los dos usan la misma linea.
@@ -106,155 +106,205 @@ public class VistaRed implements java.io.Serializable {
 		    : new java.awt.Color(100, 116, 139);
 	}
 
-	public int columnaRedVisual(String tipo) {
-		if ("PLANTA".equals(tipo)) {
-		    return 0;
-		}
-
-		return "TERMINAL".equals(tipo) ? 2 : 1;
-	}
-
 	public void calcularPosicionesRedVisual() {
-		// Posicion de cada nodo en el lienzo. Con coordenadas en la tabla Ubicacion el mapa es
-		// geografico (ADR-072); sin ellas se dibuja el esquema por tipo de nodo, que no necesita
-		// ningun dato nuevo. Las coordenadas no entran en ninguna decision: el tiempo y el costo del
-		// tramo siguen saliendo de la tabla Distancia.
+		// Posicion de cada sitio en el mapa GIS (ADR-079): latitud y longitud de la tabla Ubicacion.
+		// Un sitio sin coordenadas no se dibuja. Las coordenadas no entran en ninguna decision: el
+		// tiempo y el costo del tramo siguen saliendo de la tabla Distancia.
 		posicionRedVisual.clear();
+		sitiosOrigenRedVisual.clear();
+		redVisualGeografica = true;
 
-		double izquierda = 1960;
-		double arriba = -840;
-		double ancho = 660;
-		double alto = 620;
-
-		redVisualGeografica = !modelo.datos.ubicaciones.isEmpty();
+		DatosEntrada.Ubicacion planta = null;
 
 		for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
 		    if (!u.tieneCoordenadas()) {
 		        redVisualGeografica = false;
+		        continue;
+		    }
+
+		    posicionRedVisual.put(u.idUbicacion, new double[] {u.latitud, u.longitud});
+
+		    if ("PLANTA".equals(u.tipo)) {
+		        planta = u;
 		    }
 		}
 
-		if (redVisualGeografica) {
-
-		    double latMin = Double.MAX_VALUE;
-		    double latMax = -Double.MAX_VALUE;
-		    double lonMin = Double.MAX_VALUE;
-		    double lonMax = -Double.MAX_VALUE;
-
+		// Zona de origen: los sitios a menos de 150 km de la planta. Es el grupo que en la vista
+		// completa se dibuja como un solo simbolo, porque sus sitios quedan uno encima del otro.
+		if (planta != null) {
 		    for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-		        latMin = Math.min(latMin, u.latitud);
-		        latMax = Math.max(latMax, u.latitud);
-		        lonMin = Math.min(lonMin, u.longitud);
-		        lonMax = Math.max(lonMax, u.longitud);
-		    }
-
-		    // Proyeccion equirectangular con el meridiano corregido por la latitud media: a -30 grados
-		    // un grado de longitud mide poco mas de la mitad que uno de latitud, y sin el factor el
-		    // pais sale estirado.
-		    double latMedia = (latMin + latMax) / 2;
-		    double lonMedia = (lonMin + lonMax) / 2;
-		    double factorLon = Math.cos(Math.toRadians(latMedia));
-
-		    double anchoGrados = Math.max(0.001, (lonMax - lonMin) * factorLon);
-		    double altoGrados = Math.max(0.001, latMax - latMin);
-		    double escala = Math.min(ancho / anchoGrados, alto / altoGrados);
-
-		    for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-		        double x = izquierda + ancho / 2 + (u.longitud - lonMedia) * factorLon * escala;
-		        double y = arriba + alto / 2 - (u.latitud - latMedia) * escala;
-		        posicionRedVisual.put(u.idUbicacion, new double[] {x, y});
-		    }
-
-		    separarNodosRedVisual(izquierda, arriba, ancho, alto);
-
-		} else {
-
-		    int[] porTipo = new int[3];
-		    int[] dibujados = new int[3];
-
-		    for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-		        porTipo[columnaRedVisual(u.tipo)]++;
-		    }
-
-		    for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-		        int columna = columnaRedVisual(u.tipo);
-		        int cantidad = Math.max(1, porTipo[columna]);
-
-		        double x = izquierda + columna * ancho / 2;
-		        double y = arriba + alto * (dibujados[columna] + 1.0) / (cantidad + 1.0);
-
-		        dibujados[columna]++;
-		        posicionRedVisual.put(u.idUbicacion, new double[] {x, y});
-		    }
-		}
-	}
-
-	public void recortarNodosRedVisual(double izquierda, double arriba, double ancho, double alto) {
-		// Deja los nodos dentro del area de la vista, con margen para el titulo de arriba y para la
-		// etiqueta de dos lineas que cuelga del nodo de abajo.
-		for (double[] p : posicionRedVisual.values()) {
-		    p[0] = Math.max(izquierda + 40, Math.min(izquierda + ancho - 40, p[0]));
-		    p[1] = Math.max(arriba + 50, Math.min(arriba + alto - 40, p[1]));
-		}
-	}
-
-	public void separarNodosRedVisual(double izquierda, double arriba, double ancho, double alto) {
-		// Seis de los diez sitios estan en un radio de 25 km: en el mapa geografico quedarian
-		// superpuestos y el nodo no se podria leer. Se separan lo minimo para distinguirlos, asi que
-		// la posicion dibujada es aproximada y la geografia se conserva solo en grande. La distancia
-		// que se costea es siempre la de la tabla, nunca la del dibujo.
-		// La separacion minima se mide en pixeles de pantalla y tiene que dar lugar a la etiqueta de dos
-		// lineas que va debajo del nodo, no solo al circulo.
-		double minima = 112;
-		java.util.ArrayList<String> nodos = new java.util.ArrayList<String>(posicionRedVisual.keySet());
-
-		for (int iteracion = 0; iteracion < 600; iteracion++) {
-
-		    boolean movido = false;
-
-		    for (int i = 0; i < nodos.size(); i++) {
-		        for (int j = i + 1; j < nodos.size(); j++) {
-
-		            double[] a = posicionRedVisual.get(nodos.get(i));
-		            double[] b = posicionRedVisual.get(nodos.get(j));
-
-		            double dx = b[0] - a[0];
-		            double dy = b[1] - a[1];
-		            double distancia = Math.sqrt(dx * dx + dy * dy);
-
-		            if (distancia >= minima) {
-		                continue;
-		            }
-
-		            // Dos nodos exactamente encima: se los separa en una direccion fija para que el
-		            // resultado sea el mismo en cada corrida (la vista no puede depender del azar).
-		            if (distancia < 0.0001) {
-		                dx = 1;
-		                dy = 0;
-		                distancia = 1;
-		            }
-
-		            double empuje = (minima - distancia) / 2;
-
-		            a[0] -= dx / distancia * empuje;
-		            a[1] -= dy / distancia * empuje;
-		            b[0] += dx / distancia * empuje;
-		            b[1] += dy / distancia * empuje;
-
-		            movido = true;
+		        if (u.tieneCoordenadas() && distanciaKmRedVisual(planta.latitud, planta.longitud, u.latitud, u.longitud) < 150) {
+		            sitiosOrigenRedVisual.add(u.idUbicacion);
 		        }
 		    }
+		}
+	}
 
-		    // El recorte al area se hace dentro del ciclo: si se hiciera solo al final, los nodos empujados
-		    // contra el borde volverian a superponerse justo donde el cumulo es mas denso.
-		    recortarNodosRedVisual(izquierda, arriba, ancho, alto);
+	public double distanciaKmRedVisual(double lat1, double lon1, double lat2, double lon2) {
+		double dLat = Math.toRadians(lat2 - lat1);
+		double dLon = Math.toRadians(lon2 - lon1);
+		double a =
+		    Math.sin(dLat / 2) * Math.sin(dLat / 2)
+		    + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+		return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+	}
 
-		    if (!movido) {
-		        break;
+	public void ubicarSitiosRedVisual() {
+		// Cada sitio es un agente en el espacio GIS de Main y se dibuja a si mismo en su lugar real:
+		// una fila nueva en Ubicacion aparece en el mapa sin tocar la presentacion.
+		double[] p = posicionRedVisual.get("PLANTA");
+
+		if (p != null) {
+		    modelo.planta.setLatLon(p[0], p[1]);
+		}
+
+		for (Deposito d : modelo.depositos) {
+		    p = posicionRedVisual.get(d.idUbicacion);
+		    if (p != null) {
+		        d.setLatLon(p[0], p[1]);
 		    }
 		}
 
-		recortarNodosRedVisual(izquierda, arriba, ancho, alto);
+		for (Terminal t : modelo.terminales) {
+		    p = posicionRedVisual.get(t.idUbicacion);
+		    if (p != null) {
+		        t.setLatLon(p[0], p[1]);
+		    }
+		}
+	}
+
+	public void encuadrar(String zona) {
+		// Botones de encuadre: red completa, zona de origen o puertos (el resto de los sitios).
+		double latMin = Double.MAX_VALUE;
+		double latMax = -Double.MAX_VALUE;
+		double lonMin = Double.MAX_VALUE;
+		double lonMax = -Double.MAX_VALUE;
+
+		for (String id : posicionRedVisual.keySet()) {
+		    boolean origen = sitiosOrigenRedVisual.contains(id);
+
+		    if (("ORIGEN".equals(zona) && !origen) || ("PUERTOS".equals(zona) && origen)) {
+		        continue;
+		    }
+
+		    double[] p = posicionRedVisual.get(id);
+		    latMin = Math.min(latMin, p[0]);
+		    latMax = Math.max(latMax, p[0]);
+		    lonMin = Math.min(lonMin, p[1]);
+		    lonMax = Math.max(lonMax, p[1]);
+		}
+
+		if (latMin > latMax) {
+		    return;
+		}
+
+		double margenLat = Math.max(0.05, (latMax - latMin) * 0.5);
+		double margenLon = Math.max(0.05, (lonMax - lonMin) * 0.5);
+
+		// A la derecha queda lugar para la ficha de cada sitio, que se dibuja a la derecha del punto.
+		origenAgrupadoRedVisual = "RED".equals(zona);
+		modelo.mapaRed.fitBounds(latMin - margenLat, lonMin - margenLon, latMax + margenLat, lonMax + margenLon + (lonMax - lonMin) * 0.3);
+	}
+
+	public boolean origenAgrupado() {
+		// En el encuadre Red completa los sitios de origen quedan uno encima del otro: se dibujan
+		// como un solo simbolo y los demas sitios muestran solo icono y nombre.
+		return modelo.animacionRed && origenAgrupadoRedVisual;
+	}
+
+	public boolean sitioCompleto(String idUbicacion) {
+		return !origenAgrupado();
+	}
+
+	public boolean sitioOculto(String idUbicacion) {
+		return origenAgrupado() && sitiosOrigenRedVisual.contains(idUbicacion);
+	}
+
+	public double capacidadProductoRedVisual(String idUbicacion, TipoProducto producto) {
+		return "PLANTA".equals(idUbicacion)
+		    ? modelo.planta.getCapacidad(producto)
+		    : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto);
+	}
+
+	public double anchoBarra(String idUbicacion, TipoProducto producto, double ancho) {
+		// Barra de ocupacion por producto: stock sobre capacidad declarada. La terminal no almacena.
+		double capacidad = capacidadProductoRedVisual(idUbicacion, producto);
+
+		if (capacidad <= 0) {
+		    return 0;
+		}
+
+		return ancho * Math.max(0, Math.min(1, modelo.inventario.stock(idUbicacion, producto) / capacidad));
+	}
+
+	public java.awt.Color colorSitio(String idUbicacion) {
+		double capacidad = capacidadNodoRedVisual(idUbicacion);
+
+		if (capacidad <= 0) {
+		    DatosEntrada.Ubicacion u = modelo.datos.ubicacion(idUbicacion);
+		    return colorTipoNodoRedVisual(u == null ? "" : u.tipo);
+		}
+
+		return colorOcupacionRedVisual(100.0 * stockNodoRedVisual(idUbicacion) / capacidad);
+	}
+
+	public String textoOcupacionSitio(String idUbicacion) {
+		double capacidad = capacidadNodoRedVisual(idUbicacion);
+		return capacidad <= 0 ? "" : Math.round(100.0 * stockNodoRedVisual(idUbicacion) / capacidad) + " %";
+	}
+
+	public String textoDetalleSitio(String idUbicacion) {
+		double capacidad = capacidadNodoRedVisual(idUbicacion);
+		double stock = stockNodoRedVisual(idUbicacion);
+		String texto = capacidad > 0 ? Math.round(stock) + " / " + Math.round(capacidad) + " tn" : Math.round(stock) + " tn";
+		return texto + "\n" + textoConsolidacionSitio(idUbicacion);
+	}
+
+	public String textoConsolidacionSitio(String idUbicacion) {
+		// Contenedores armados en el sitio, acumulados en la campania (los mismos de acumulados_sitio).
+		if ("PLANTA".equals(idUbicacion)) {
+		    return "consolidados " + modelo.planta.contenedoresConsolidados + " cont.";
+		}
+
+		for (Deposito d : modelo.depositos) {
+		    if (idUbicacion.equals(d.idUbicacion)) {
+		        return "consolidados " + d.contenedoresConsolidados + " · cross dock " + d.contenedoresCrossDock + " cont.";
+		    }
+		}
+
+		for (Terminal t : modelo.terminales) {
+		    if (idUbicacion.equals(t.idUbicacion)) {
+		        return "consolidados " + Math.round(t.toneladasConsolidadas) + " tn";
+		    }
+		}
+
+		return "";
+	}
+
+	public java.awt.Color colorGrupoOrigen() {
+		double capacidad = 0;
+		double stock = 0;
+
+		for (String id : sitiosOrigenRedVisual) {
+		    capacidad += capacidadNodoRedVisual(id);
+		    stock += stockNodoRedVisual(id);
+		}
+
+		return colorOcupacionRedVisual(capacidad <= 0 ? -1 : 100.0 * stock / capacidad);
+	}
+
+	public String textoGrupoOrigen() {
+		double capacidad = 0;
+		double stock = 0;
+
+		for (String id : sitiosOrigenRedVisual) {
+		    capacidad += capacidadNodoRedVisual(id);
+		    stock += stockNodoRedVisual(id);
+		}
+
+		return "Origen · " + sitiosOrigenRedVisual.size() + " sitios"
+		    + "\n" + Math.round(stock) + " / " + Math.round(capacidad) + " tn"
+		    + "\nuse el boton Tucuman";
 	}
 
 	public void dibujarRedVisual() {
@@ -268,7 +318,10 @@ public class VistaRed implements java.io.Serializable {
 
 		calcularPosicionesRedVisual();
 
-		// Los arcos se agregan primero para que queden por debajo de los nodos.
+		ubicarSitiosRedVisual();
+
+		// Arcos rectos en el mapa: sin ruteo por calles, que pediria un servicio web y no coincide
+		// con los tiempos del maestro.
 		for (DatosEntrada.Distancia d : modelo.datos.distancias) {
 
 		    String clave = claveTramoVisual(d.origen, d.destino);
@@ -284,70 +337,17 @@ public class VistaRed implements java.io.Serializable {
 		        continue;
 		    }
 
-		    com.anylogic.engine.presentation.ShapeLine arco =
-		        new com.anylogic.engine.presentation.ShapeLine(
-		            true, desde[0], desde[1], new java.awt.Color(203, 213, 225),
-		            hasta[0] - desde[0], hasta[1] - desde[1], 0, com.anylogic.engine.presentation.LineStyle.LINE_STYLE_SOLID);
+		    com.anylogic.engine.markup.GISRoute arco =
+		        new com.anylogic.engine.markup.GISRoute(
+		            modelo.mapaRed, false,
+		            new com.anylogic.engine.markup.GISMarkupSegmentLine(desde[0], desde[1], hasta[0], hasta[1]));
 
-		    arco.setX(desde[0]);
-		    arco.setY(desde[1]);
-		    arco.setDx(hasta[0] - desde[0]);
-		    arco.setDy(hasta[1] - desde[1]);
+		    arco.setLineColor(new java.awt.Color(148, 163, 184));
 		    arco.setLineWidth(1);
-
-		    modelo.presentation.add(arco);
 		    arcoRedVisual.put(clave, arco);
 		}
 
-		double capacidadMaxima = 0;
-
-		for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-		    capacidadMaxima = Math.max(capacidadMaxima, capacidadNodoRedVisual(u.idUbicacion));
-		}
-
-		for (DatosEntrada.Ubicacion u : modelo.datos.ubicaciones) {
-
-		    double[] p = posicionRedVisual.get(u.idUbicacion);
-
-		    if (p == null) {
-		        continue;
-		    }
-
-		    // El radio dice capacidad declarada; por area, no por radio, para no exagerar el nodo
-		    // grande. La terminal no almacena y va con el radio minimo.
-		    double capacidad = capacidadNodoRedVisual(u.idUbicacion);
-		    double radio =
-		        capacidadMaxima <= 0
-		        ? 13
-		        : 11 + 13 * Math.sqrt(Math.max(0, capacidad) / capacidadMaxima);
-
-		    com.anylogic.engine.presentation.ShapeOval nodo =
-		        new com.anylogic.engine.presentation.ShapeOval(
-		            true, p[0], p[1], 0, new java.awt.Color(148, 163, 184),
-		            colorTipoNodoRedVisual(u.tipo), radio, radio, 0, com.anylogic.engine.presentation.LineStyle.LINE_STYLE_SOLID);
-
-		    nodo.setX(p[0]);
-		    nodo.setY(p[1]);
-		    nodo.setRadiusX(radio);
-		    nodo.setRadiusY(radio);
-		    nodo.setLineColor(colorTipoNodoRedVisual(u.tipo));
-		    nodo.setLineWidth("PLANTA".equals(u.tipo) ? 3 : 2);
-
-		    modelo.presentation.add(nodo);
-		    nodoRedVisual.put(u.idUbicacion, nodo);
-
-		    com.anylogic.engine.presentation.ShapeText etiqueta =
-		        new com.anylogic.engine.presentation.ShapeText(
-		            true, p[0], p[1] + radio + 4, 0, new java.awt.Color(30, 41, 59),
-		            u.idUbicacion, new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 10),
-		            com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_CENTER);
-
-		    etiqueta.setX(p[0]);
-		    etiqueta.setY(p[1] + radio + 4);
-
-		    modelo.presentation.add(etiqueta);
-		    etiquetaRedVisual.put(u.idUbicacion, etiqueta);
-		}
+		encuadrar("RED");
 
 		dibujarLeyendaRedVisual();
 		actualizarRedVisual();
@@ -378,17 +378,18 @@ public class VistaRed implements java.io.Serializable {
 		com.anylogic.engine.presentation.ShapeText leyenda =
 		    new com.anylogic.engine.presentation.ShapeText(
 		        true, 2700, -800, 0, new java.awt.Color(71, 85, 105),
-		        "Nodo: tamano = capacidad declarada, color = ocupacion"
+		        "Sitio: punto con color de ocupacion (stock sobre capacidad declarada)"
 		        + "\n   verde < 70%   ambar 70-90%   rojo > 90%   gris sin capacidad declarada"
 		        + "\nBorde: azul planta, gris deposito, violeta terminal"
+		        + "\nBarras: jugo (naranja), cascara (verde), aceite (amarillo) sobre su capacidad"
 		        + "\nArco: grosor = toneladas movidas en la campania"
 		        + "\nFigura sobre el arco: un movimiento en curso, avanzando con el reloj del modelo"
 		        + "\n   azul contenedor hacia la terminal   gris portacontenedor vacio al origen"
 		        + "\n   naranja camion de producto cargado   naranja claro camion de regreso"
 		        + "\n"
 		        + (redVisualGeografica
-		            ? "\nMapa geografico. Los sitios a menos de 25 km se separan para poder leerlos:\nla posicion dibujada es aproximada y la distancia que se costea es la de la tabla."
-		            : "\nEsquema por tipo de nodo: la tabla Ubicacion no trae latitud y longitud."),
+		            ? "\nMapa GIS: cada sitio en su lugar real. La distancia que se costea es la de la tabla.\nRed completa agrupa los sitios de origen; use Tucuman o Puertos para ver cada sitio."
+		            : "\nHay sitios sin latitud y longitud en Ubicacion: no se dibujan en el mapa."),
 		        new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		leyenda.setX(2700);
@@ -423,27 +424,6 @@ public class VistaRed implements java.io.Serializable {
 		    return;
 		}
 
-		for (String idUbicacion : nodoRedVisual.keySet()) {
-
-		    com.anylogic.engine.presentation.ShapeOval nodo = nodoRedVisual.get(idUbicacion);
-
-		    double capacidad = capacidadNodoRedVisual(idUbicacion);
-		    double stock = stockNodoRedVisual(idUbicacion);
-		    double ocupacion = capacidad <= 0 ? -1 : 100.0 * stock / capacidad;
-
-		    nodo.setFillColor(colorOcupacionRedVisual(ocupacion));
-
-		    com.anylogic.engine.presentation.ShapeText etiqueta = etiquetaRedVisual.get(idUbicacion);
-
-		    // Nombre y ocupacion en dos lineas: en el cumulo de Tucuman una sola linea se solapa con la
-		    // etiqueta del sitio vecino y no se puede leer ninguna de las dos.
-		    etiqueta.setText(
-		        idUbicacion
-		        + (capacidad > 0
-		            ? "\n" + Math.round(stock) + " / " + Math.round(capacidad) + " tn"
-		            : "\n" + Math.round(stock) + " tn"));
-		}
-
 		double toneladasMaximas = 0;
 
 		for (double[] flujo : flujoRedVisual.values()) {
@@ -452,18 +432,18 @@ public class VistaRed implements java.io.Serializable {
 
 		for (String clave : arcoRedVisual.keySet()) {
 
-		    com.anylogic.engine.presentation.ShapeLine arco = arcoRedVisual.get(clave);
+		    com.anylogic.engine.markup.GISRoute arco = arcoRedVisual.get(clave);
 		    double[] flujo = flujoRedVisual.get(clave);
 		    double toneladas = flujo == null ? 0 : flujo[0];
 
 		    if (toneladas <= 0 || toneladasMaximas <= 0) {
 		        arco.setLineWidth(1);
-		        arco.setColor(new java.awt.Color(214, 221, 231));
+		        arco.setLineColor(new java.awt.Color(148, 163, 184));
 		        continue;
 		    }
 
 		    arco.setLineWidth(1 + 7 * Math.sqrt(toneladas / toneladasMaximas));
-		    arco.setColor(new java.awt.Color(37, 99, 235));
+		    arco.setLineColor(new java.awt.Color(37, 99, 235));
 		}
 
 		// Al terminar la campania el reloj marca el instante de cierre, un dia despues del ultimo dia con
@@ -485,24 +465,12 @@ public class VistaRed implements java.io.Serializable {
 		moverFigurasRedVisual();
 	}
 
-	public com.anylogic.engine.presentation.ShapeOval figuraRedVisual(int indice) {
-		// Pool de figuras: se crean una vez y se reusan viaje tras viaje. Crear una figura por
-		// movimiento y descartarla al llegar haria crecer el arbol de presentacion durante toda la
-		// campania, que es lo que degrada la corrida larga.
+	public FiguraMapa figuraRedVisual(int indice) {
+		// Pool de figuras: agentes FiguraMapa que se crean una vez y se reusan viaje tras viaje.
+		// Son presentacion pura: no tienen comportamiento ni entran en ninguna decision.
 		while (figurasRedVisual.size() <= indice) {
-
-		    com.anylogic.engine.presentation.ShapeOval figura =
-		        new com.anylogic.engine.presentation.ShapeOval(
-		            true, 0, 0, 0, new java.awt.Color(255, 255, 255),
-		            new java.awt.Color(37, 99, 235), 5, 5, 0,
-		            com.anylogic.engine.presentation.LineStyle.LINE_STYLE_SOLID);
-
-		    figura.setRadiusX(5);
-		    figura.setRadiusY(5);
-		    figura.setLineWidth(1);
-		    figura.setVisible(false);
-
-		    modelo.presentation.add(figura);
+		    FiguraMapa figura = modelo.add_figurasMapa();
+		    figura.radioFigura = 0;
 		    figurasRedVisual.add(figura);
 		}
 
@@ -532,14 +500,12 @@ public class VistaRed implements java.io.Serializable {
 		double desvioX = largo <= 0 ? 0 : -dy / largo * 7;
 		double desvioY = largo <= 0 ? 0 : dx / largo * 7;
 
-		com.anylogic.engine.presentation.ShapeOval figura = figuraRedVisual(indice);
+		FiguraMapa figura = figuraRedVisual(indice);
 
-		figura.setX(desde[0] + dx * avance + desvioX);
-		figura.setY(desde[1] + dy * avance + desvioY);
-		figura.setRadiusX(radio);
-		figura.setRadiusY(radio);
-		figura.setFillColor(color);
-		figura.setVisible(true);
+		// En el mapa la posicion es latitud y longitud: el corrimiento es una fraccion del tramo.
+		figura.setLatLon(desde[0] + dx * avance + desvioX * largo * 0.002, desde[1] + dy * avance + desvioY * largo * 0.002);
+		figura.radioFigura = radio;
+		figura.colorFigura = color;
 
 		return true;
 	}
@@ -661,7 +627,7 @@ public class VistaRed implements java.io.Serializable {
 		}
 
 		for (int i = usadas; i < figurasRedVisual.size(); i++) {
-		    figurasRedVisual.get(i).setVisible(false);
+		    figurasRedVisual.get(i).radioFigura = 0;
 		}
 
 		figurasRedVisualPico = Math.max(figurasRedVisualPico, usadas);

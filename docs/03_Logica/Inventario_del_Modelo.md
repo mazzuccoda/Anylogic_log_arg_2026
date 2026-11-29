@@ -37,7 +37,7 @@ Valores oficiales de la [comparación de ediciones](https://www.anylogic.help/an
 
 Experimentos disponibles en PLE: Simulation, **Parameter Variation**, **Monte Carlo**, Compare Runs, Sensitivity Analysis, Calibration, Optimization con motor genético. No disponibles: Custom Experiment y aplicación autónoma. OptQuest limitado a 500 iteraciones y 7 variables de decisión.
 
-Consecuencia práctica: **el barrido de escenarios con réplicas es viable en PLE.** Desde ADR-077 quedan 3 tipos de agente libres.
+Consecuencia práctica: **el barrido de escenarios con réplicas es viable en PLE.** Desde ADR-079 (`FiguraMapa`) quedan 2 tipos de agente libres.
 
 ## 3. Contenido por agente
 

@@ -165,6 +165,7 @@ class Main extends Agent {
     //  planta
     //  redDepositos
     //  redTerminales
+    //  figurasMapa
     //  pedidos
     //  flotaPortacontenedores
     //  colaCamiones
