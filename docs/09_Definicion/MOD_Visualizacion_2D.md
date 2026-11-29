@@ -22,7 +22,7 @@ Decidido: el mapa GIS es la base de la vista desde V1 (antes era V5 opcional).
 
 **Cómo se arma:**
 - Un mapa GIS en `Main` como espacio de los agentes. `Planta`, `redDepositos` y `redTerminales` se ubican con su `latitud` y `longitud` al crearse; un sitio nuevo en `Ubicacion` aparece en su lugar real.
-- Arcos rectos entre sitios. Sin ruteo por calles: la ruta por calle pide un servicio web, no coincide con los tiempos del maestro y haría la corrida dependiente de internet.
+- Arcos por la ruta por calle, sólo para dibujar (ADR-080); si el servicio de rutas no responde, el arco queda recto. Tiempos y costos siguen saliendo de `Distancia`.
 - Las figuras de movimiento de hoy pasan al mapa con la misma interpolación, y se recalculan en cada paso para seguir el zoom y el desplazamiento.
 - `VistaRed` deja de calcular columnas y separaciones; la posición la da el mapa.
 
@@ -44,6 +44,7 @@ Decidido: el mapa GIS es la base de la vista desde V1 (antes era V5 opcional).
 | Etapa | Qué | Resultado visible |
 |---|---|---|
 | V1 (**hecha**, ADR-079) | **Mapa GIS y sitios con presentación propia.** Mapa GIS en `Main`, botones de encuadre y arcos rectos. `Planta`, `Deposito` y `Terminal` se ubican por `latitud` y `longitud` y dibujan ícono por tipo, nombre, barra de ocupación por producto (jugo, cáscara, aceite) y posiciones de consolidación y cross dock usadas hoy. Los nodos de `ShapeOval` se retiran. | cada sitio en su lugar real, con cuánto tiene y de qué producto; con una fila nueva en `Ubicacion` el sitio aparece solo |
+| V1b (**hecha**, ADR-080) | **Arcos por calle.** Cada tramo se dibuja con la ruta por calle del servicio de AnyLogic y las figuras avanzan sobre ella con el mismo avance de ADR-073. La leyenda compara el largo de la ruta con `Distancia`. | se ve por dónde va la carga; los tramos de `Distancia` muy distintos de la ruta quedan señalados |
 | V2 | **Ficha al hacer clic.** Al hacer clic en un sitio se abre un panel con stock, reservado y libre por producto, cola de espera, cargos acumulados y una mini serie de stock de los últimos 30 días. | se responde "qué pasa en NORRY" sin ir a los CSV |
 | V3 | **Contenedores como agentes en el mapa.** `ContenedorExportacion` recibe una presentación (color por producto y borde por estado) y `VistaRed` lo ubica en cada paso de animación con la misma interpolación que usa hoy para las figuras. Los camiones de producto (`ViajeProducto`, clase Java) siguen como figuras. | se ve cada contenedor viajando y dónde se acumulan |
 | V4 | **Capas y filtros.** Botones para filtrar por producto, alternar entre el flujo del día y el acumulado, mostrar sólo los sitios en rojo, y una leyenda con el día y los KPIs de cabecera. | una sola vista sirve para varias preguntas |
@@ -55,7 +56,7 @@ Cada etapa va en su propia PR, con Build en PLE, la campaña del maestro y la co
 - La reproducción de la campaña desde los CSV de auditoría (`ejecucion_arcos`, `snapshot_inventario`). Le corresponde al tablero web, que no depende de AnyLogic.
 - La 3D.
 
-- El ruteo por calles.
+- El ruteo por calles para tiempos o costos: la ruta por calle sólo se dibuja (ADR-080).
 
 ## 6. Decisiones
 

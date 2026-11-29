@@ -1083,6 +1083,23 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** el modelo usa 8 de los 10 tipos de agente de PLE. Sin internet el mapa se ve gris y la corrida no cambia. DODERO y T4 están a 7 km y sus fichas se superponen en *Puertos*. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
 **Reemplaza:** la proyección equirectangular y la separación de nodos de ADR-072.
 
+## ADR-080 — Los arcos del mapa siguen la ruta por calle, sólo para dibujar
+
+**Estado:** aceptada  
+**Fecha:** 2026-11-29  
+**Contexto:** con ADR-079 los arcos eran rectos y no se veía por dónde va la carga. El usuario pidió que sigan la ruta GIS, sin que eso cambie tiempos ni costos.
+
+**Decisión:**
+
+1. Al armar la vista (sólo con `animacionRed = true`), `VistaRed.rutaTramoRedVisual()` pide una vez por tramo de `Distancia` la ruta por calle con `mapaRed.getRoute(...)` (servicio web de AnyLogic, ruta más rápida). Si falla o no hay internet, el tramo queda recto como en ADR-079.
+2. Las figuras en movimiento avanzan sobre esa ruta con `GISRoute.getPositionAtOffset(avance × largo)`. El avance es el mismo de ADR-073 (reloj del motor y duración que fijó el modelo); el largo de la ruta no cambia la velocidad. `rutaDesdeRedVisual` guarda el sentido de la ruta para las figuras que van al revés.
+3. La leyenda informa cuántos tramos salieron por calle y cuántos difieren más de 20 % del km de `Distancia`, con el mayor. Es sólo un aviso; no corrige la tabla.
+
+**Alternativas:** mover los agentes con `MoveTo` sobre la ruta (descartada: los tiempos pasarían a salir del mapa); guardar las rutas en el repo para no depender del servicio (pendiente si el servicio resulta inestable).
+
+**Consecuencias:** el arranque de la vista tarda unos segundos más (25 tramos en el maestro). El dibujo depende del servicio de AnyLogic; la corrida no. En el maestro, `Distancia` usa 50 y 1.200 km como valores redondos: 9 de los 25 tramos difieren más de 20 % de la ruta, y el mayor es DODERO-T4, que figura con 1.200 km y está a unos 7 km. La campaña del maestro sale idéntica byte a byte a la línea base.  
+**Reemplaza:** el punto 4 de ADR-079 (arcos rectos).
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

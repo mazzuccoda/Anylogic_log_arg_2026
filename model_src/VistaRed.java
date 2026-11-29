@@ -14,6 +14,11 @@ public class VistaRed implements java.io.Serializable {
 
 	public java.util.LinkedHashMap<String, double[]> posicionRedVisual = new java.util.LinkedHashMap<String, double[]>();
 	public java.util.LinkedHashMap<String, com.anylogic.engine.markup.GISRoute> arcoRedVisual = new java.util.LinkedHashMap<String, com.anylogic.engine.markup.GISRoute>();
+	public java.util.HashMap<String, String> rutaDesdeRedVisual = new java.util.HashMap<String, String>();
+	public int tramosPorCalleRedVisual = 0;
+	public double diferenciaRutaMaximaRedVisual = 0;
+	public String tramoDiferenciaMaximaRedVisual = "";
+	public int tramosDistintosRedVisual = 0;
 	public java.util.LinkedHashMap<String, double[]> flujoRedVisual = new java.util.LinkedHashMap<String, double[]>();
 	public com.anylogic.engine.presentation.ShapeText rotuloRedVisual = null;
 	public com.anylogic.engine.presentation.ShapeText resumenRedVisual = null;
@@ -320,8 +325,8 @@ public class VistaRed implements java.io.Serializable {
 
 		ubicarSitiosRedVisual();
 
-		// Arcos rectos en el mapa: sin ruteo por calles, que pediria un servicio web y no coincide
-		// con los tiempos del maestro.
+		// Arcos por calle (ADR-080): la ruta del servicio de AnyLogic solo se dibuja. Tiempos y
+		// costos siguen saliendo de la tabla Distancia; si no hay ruta, el arco queda recto.
 		for (DatosEntrada.Distancia d : modelo.datos.distancias) {
 
 		    String clave = claveTramoVisual(d.origen, d.destino);
@@ -337,10 +342,19 @@ public class VistaRed implements java.io.Serializable {
 		        continue;
 		    }
 
-		    com.anylogic.engine.markup.GISRoute arco =
-		        new com.anylogic.engine.markup.GISRoute(
-		            modelo.mapaRed, false,
-		            new com.anylogic.engine.markup.GISMarkupSegmentLine(desde[0], desde[1], hasta[0], hasta[1]));
+		    com.anylogic.engine.markup.GISRoute arco = rutaTramoRedVisual(desde, hasta);
+		    rutaDesdeRedVisual.put(clave, d.origen);
+
+		    if (arco.getSegmentCount() > 1 && d.distanciaKm > 0) {
+		        double diferencia = Math.abs(arco.length(com.anylogic.engine.LengthUnits.KILOMETER) - d.distanciaKm) / d.distanciaKm;
+		        if (diferencia > 0.2) {
+		            tramosDistintosRedVisual++;
+		        }
+		        if (diferencia > diferenciaRutaMaximaRedVisual) {
+		            diferenciaRutaMaximaRedVisual = diferencia;
+		            tramoDiferenciaMaximaRedVisual = d.origen + "-" + d.destino;
+		        }
+		    }
 
 		    arco.setLineColor(new java.awt.Color(148, 163, 184));
 		    arco.setLineWidth(1);
@@ -351,6 +365,23 @@ public class VistaRed implements java.io.Serializable {
 
 		dibujarLeyendaRedVisual();
 		actualizarRedVisual();
+	}
+
+	public com.anylogic.engine.markup.GISRoute rutaTramoRedVisual(double[] desde, double[] hasta) {
+		// Ruta por calle solo para dibujar (ADR-080). Se pide una vez por tramo al armar la vista;
+		// sin internet o sin ruta queda la linea recta y la corrida no cambia.
+		try {
+		    com.anylogic.engine.markup.GISRoute ruta = modelo.mapaRed.getRoute(desde[0], desde[1], hasta[0], hasta[1]);
+		    if (ruta != null && ruta.getSegmentCount() > 1) {
+		        tramosPorCalleRedVisual++;
+		        return ruta;
+		    }
+		} catch (Exception e) {
+		    // Servicio de rutas no disponible: se dibuja recto.
+		}
+		return new com.anylogic.engine.markup.GISRoute(
+		    modelo.mapaRed, false,
+		    new com.anylogic.engine.markup.GISMarkupSegmentLine(desde[0], desde[1], hasta[0], hasta[1]));
 	}
 
 	public void dibujarLeyendaRedVisual() {
@@ -382,13 +413,17 @@ public class VistaRed implements java.io.Serializable {
 		        + "\n   verde < 70%   ambar 70-90%   rojo > 90%   gris sin capacidad declarada"
 		        + "\nBorde: azul planta, gris deposito, violeta terminal"
 		        + "\nBarras: jugo (naranja), cascara (verde), aceite (amarillo) sobre su capacidad"
-		        + "\nArco: grosor = toneladas movidas en la campania"
+		        + "\nArco: grosor = toneladas movidas en la campania; ruta por calle solo para dibujar"
 		        + "\nFigura sobre el arco: un movimiento en curso, avanzando con el reloj del modelo"
 		        + "\n   azul contenedor hacia la terminal   gris portacontenedor vacio al origen"
 		        + "\n   naranja camion de producto cargado   naranja claro camion de regreso"
 		        + "\n"
 		        + (redVisualGeografica
 		            ? "\nMapa GIS: cada sitio en su lugar real. La distancia que se costea es la de la tabla.\nRed completa agrupa los sitios de origen; use Tucuman o Puertos para ver cada sitio."
+		              + "\nTramos por calle: " + tramosPorCalleRedVisual + " de " + arcoRedVisual.size() + " (el resto, recto)"
+		              + (tramosPorCalleRedVisual > 0
+		                  ? "\nRuta vs tabla Distancia: " + tramosDistintosRedVisual + " tramos difieren mas de 20 %; mayor " + Math.round(diferenciaRutaMaximaRedVisual * 100) + " % (" + tramoDiferenciaMaximaRedVisual + ")"
+		                  : "")
 		            : "\nHay sitios sin latitud y longitud en Ubicacion: no se dibujan en el mapa."),
 		        new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
@@ -398,22 +433,22 @@ public class VistaRed implements java.io.Serializable {
 
 		resumenRedVisual =
 		    new com.anylogic.engine.presentation.ShapeText(
-		        true, 2700, -640, 0, new java.awt.Color(30, 41, 59),
+		        true, 2700, -610, 0, new java.awt.Color(30, 41, 59),
 		        "", new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		resumenRedVisual.setX(2700);
-		resumenRedVisual.setY(-640);
+		resumenRedVisual.setY(-610);
 		modelo.presentation.add(resumenRedVisual);
 
 		// Panel "ahora mismo" (ADR-073). Estado instantaneo del flujo, que es lo que ningun CSV puede
 		// dar: el bug de los envios congelados de ADR-063 se lee aca sin abrir una tabla.
 		estadoRedVisual =
 		    new com.anylogic.engine.presentation.ShapeText(
-		        true, 2700, -540, 0, new java.awt.Color(30, 41, 59),
+		        true, 2700, -510, 0, new java.awt.Color(30, 41, 59),
 		        "", new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		estadoRedVisual.setX(2700);
-		estadoRedVisual.setY(-540);
+		estadoRedVisual.setY(-510);
 		modelo.presentation.add(estadoRedVisual);
 	}
 
@@ -478,9 +513,9 @@ public class VistaRed implements java.io.Serializable {
 	}
 
 	public boolean ubicarFiguraRedVisual(int indice, String origen, String destino, double progreso, java.awt.Color color, double radio) {
-		// Interpolacion lineal sobre el arco dibujado. El avance sale del reloj del motor y de la
-		// duracion que el modelo ya fijo para ese bloque: la figura no tiene una velocidad propia
-		// ni usa la distancia geometrica de la pantalla.
+		// Avance sobre el arco dibujado (por calle o recto). El avance sale del reloj del motor y de
+		// la duracion que el modelo ya fijo para ese bloque: la figura no tiene una velocidad propia
+		// ni usa el largo de la ruta.
 		double[] desde = posicionRedVisual.get(origen);
 		double[] hasta = posicionRedVisual.get(destino);
 
@@ -503,7 +538,20 @@ public class VistaRed implements java.io.Serializable {
 		FiguraMapa figura = figuraRedVisual(indice);
 
 		// En el mapa la posicion es latitud y longitud: el corrimiento es una fraccion del tramo.
-		figura.setLatLon(desde[0] + dx * avance + desvioX * largo * 0.002, desde[1] + dy * avance + desvioY * largo * 0.002);
+		double lat = desde[0] + dx * avance;
+		double lon = desde[1] + dy * avance;
+
+		String clave = claveTramoVisual(origen, destino);
+		com.anylogic.engine.markup.GISRoute arco = arcoRedVisual.get(clave);
+		if (arco != null && arco.getSegmentCount() > 1) {
+		    double largoRuta = arco.length();
+		    double fraccion = origen.equals(rutaDesdeRedVisual.get(clave)) ? avance : 1 - avance;
+		    com.anylogic.engine.Position punto = arco.getPositionAtOffset(fraccion * largoRuta, new com.anylogic.engine.Position());
+		    lat = punto.getLatitude();
+		    lon = punto.getLongitude();
+		}
+
+		figura.setLatLon(lat + desvioX * largo * 0.002, lon + desvioY * largo * 0.002);
 		figura.radioFigura = radio;
 		figura.colorFigura = color;
 
