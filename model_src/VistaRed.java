@@ -570,7 +570,7 @@ public class VistaRed implements java.io.Serializable {
 		        continue;
 		    }
 
-		    String tipo = modelo.tipoArcoDeBloque(envio.bloqueActual);
+		    String tipo = modelo.registroAuditoria.tipoArcoDeBloque(envio.bloqueActual);
 
 		    boolean cargado = RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo);
 		    boolean vacio = RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO.equals(tipo);

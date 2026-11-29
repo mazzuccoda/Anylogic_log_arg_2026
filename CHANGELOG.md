@@ -4,6 +4,10 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Modelo, **vista de red y registro de auditoría fuera de `Main`** (ADR-078): las funciones de la vista de red pasan a la clase `VistaRed` (`Main.redVisual`) y las de auditoría y exportación a `RegistroAuditoria` (`Main.registroAuditoria`), con las mismas firmas. `Main` baja de 9 739 a 7 728 líneas. La campaña del maestro sale idéntica byte a byte a la línea base.
+
 ### Retirado
 
 - Modelo, **siete tipos de agente** (ADR-077): `LoteProducto` y `PlanLogistico` pasan a clases Java; `Camion` queda como `Portacontenedor` sin parámetros; depósitos y terminales se crean desde la hoja `Ubicacion` en el orden de sus filas; `Envio` se fusiona en `ContenedorExportacion`, que pasa a recorrer el flujo (`estadoEnvio`, `pedido`, `crearEnvio(contenedor, …)`). En el maestro, `GRUPO_PAZ` queda antes que `CONTROL_UNION` en `Ubicacion` para conservar el desempate histórico. La campaña del maestro sale idéntica byte a byte a la línea base.

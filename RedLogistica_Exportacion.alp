@@ -387,7 +387,7 @@
 			<StartupCode><![CDATA[cargarDatosEntrada();
 inicializarFlotaProducto();
 cargarStockInicial();
-abrirAuditoriaRed();
+registroAuditoria.abrirAuditoriaRed();
 redVisual.dibujarRedVisual();          // vista de red (ADR-072): presentacion, no decide nada]]></StartupCode>
 			<Generic>false</Generic>
 			<GenericParameter>
@@ -485,6 +485,21 @@ redVisual.dibujarRedVisual();          // vista de red (ADR-072): presentacion, 
 			<CurrentLevel>1784231466974</CurrentLevel>
 			<ConnectionsId>1784231466969</ConnectionsId>
 			<Variables>
+				<Variable Class="PlainVariable">
+					<Id>1797000000030</Id>
+					<Name><![CDATA[registroAuditoria]]></Name>
+					<X>280</X><Y>-800</Y>
+					<Label><X>10</X><Y>0</Y></Label>
+					<PublicFlag>false</PublicFlag>
+					<PresentationFlag>true</PresentationFlag>
+					<ShowLabel>true</ShowLabel>
+					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
+						<Type><![CDATA[RegistroAuditoria]]></Type>        
+						<InitialValue Class="CodeValue">
+							<Code><![CDATA[new RegistroAuditoria(this)]]></Code>
+						</InitialValue>
+					</Properties>
+				</Variable>
 				<Variable Class="PlainVariable">
 					<Id>1797000000020</Id>
 					<Name><![CDATA[redVisual]]></Name>
@@ -771,21 +786,6 @@ redVisual.dibujarRedVisual();          // vista de red (ADR-072): presentacion, 
 					</Properties>
 				</Variable>
 				<Variable Class="PlainVariable">
-					<Id>1786410000002</Id>
-					<Name><![CDATA[secuenciaArcoAuditoria]]></Name>
-					<X>1030</X><Y>-1560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[long]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
 					<Id>1786410000003</Id>
 					<Name><![CDATA[idDecisionActual]]></Name>
 					<X>1030</X><Y>-1520</Y>
@@ -812,126 +812,6 @@ redVisual.dibujarRedVisual();          // vista de red (ADR-072): presentacion, 
 						<Type><![CDATA[String]]></Type>        
 						<InitialValue Class="CodeValue">
 							<Code><![CDATA[""]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000005</Id>
-					<Name><![CDATA[stockInicialDelDia]]></Name>
-					<X>1030</X><Y>-1440</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[java.util.LinkedHashMap<String, Double>]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[new java.util.LinkedHashMap<String, Double>()]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000006</Id>
-					<Name><![CDATA[motivosAuditoria]]></Name>
-					<X>1030</X><Y>-1400</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[java.util.LinkedHashMap<String, Long>]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[new java.util.LinkedHashMap<String, Long>()]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000007</Id>
-					<Name><![CDATA[arcosAuditoria]]></Name>
-					<X>1030</X><Y>-1360</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[java.util.LinkedHashMap<String, double[]>]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[new java.util.LinkedHashMap<String, double[]>()]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000008</Id>
-					<Name><![CDATA[costoRealPorAsignacion]]></Name>
-					<X>1030</X><Y>-1320</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[java.util.LinkedHashMap<String, Double>]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[new java.util.LinkedHashMap<String, Double>()]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000009</Id>
-					<Name><![CDATA[descuadresInventarioAuditoria]]></Name>
-					<X>1030</X><Y>-1280</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[int]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000010</Id>
-					<Name><![CDATA[decisionesAuditadas]]></Name>
-					<X>1030</X><Y>-1240</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[long]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000011</Id>
-					<Name><![CDATA[alternativasElegidasAuditadas]]></Name>
-					<X>1030</X><Y>-1200</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[long]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
-						</InitialValue>
-					</Properties>
-				</Variable>
-				<Variable Class="PlainVariable">
-					<Id>1786410000012</Id>
-					<Name><![CDATA[sobrecostoVsMasBarataAuditoria]]></Name>
-					<X>1030</X><Y>-1160</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>false</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Properties SaveInSnapshot="true" Constant="false" AccessType="public" StaticVariable="false">
-						<Type><![CDATA[double]]></Type>        
-						<InitialValue Class="CodeValue">
-							<Code><![CDATA[0]]></Code>
 						</InitialValue>
 					</Properties>
 				</Variable>
@@ -3482,7 +3362,7 @@ redVisual.dibujarRedVisual();          // vista de red (ADR-072): presentacion, 
 					</Properties>
 					<Action><![CDATA[// Secuencia diaria del modelo (ADR-034). El orden es parte de la
 // definicion: cambiarlo cambia el costo y el servicio del dia.
-fotografiarStockInicialDelDia();         // 0a. foto del inventario antes del dia (ADR-064)
+registroAuditoria.fotografiarStockInicialDelDia();         // 0a. foto del inventario antes del dia (ADR-064)
 refrescarTarifasDelDia();                // 0. tarifa vigente de hoy (ADR-051)
 abrirFlotaDelDia();                      // 0b. abrir la capacidad de flota del dia
 
@@ -3519,7 +3399,7 @@ reconciliarCapacidad();           // C-03: la capacidad reservada reconcilia (AD
 reconciliarFlotaProducto();       // C-04: la agenda de camiones es posible (ADR-061)
 reconciliarEnviosEnCurso();       // C-05: ningun bloque del flujo retiene envios (ADR-063)
 reconciliarCostos();              // los totales explican cargo por cargo (ADR-052)
-tomarSnapshotInventarioDelDia();  // C-12: el balance de cada nodo cierra (ADR-064)
+registroAuditoria.tomarSnapshotInventarioDelDia();  // C-12: el balance de cada nodo cierra (ADR-064)
 exportarCapacidadSiCorresponde(); // diagnostico de capacidad al cierre (ADR-060)
 redVisual.actualizarRedVisual();            // vista de red (ADR-072): refresco de presentacion]]></Action>
 				</Event>
@@ -5857,7 +5737,7 @@ for (
 
     // La espera por una posicion es un arco de espera: sin ella la suma de las etapas no
     // reconstruye el tiempo del envio (ADR-064).
-    registrarArcoEsperaPosicion(contenedor, contenedor.diasEsperaPosicion);
+    registroAuditoria.registrarArcoEsperaPosicion(contenedor, contenedor.diasEsperaPosicion);
 
     if (granel) {
         ocuparFlotaParaGranel(pedido, contenedor);
@@ -7221,1630 +7101,6 @@ envio.costoCargosReal +=
 envio.diaListoEnTerminal = time();]]></Body>
 				</Function>
 				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000001</Id>
-					<Name><![CDATA[abrirAuditoriaRed]]></Name>
-					<X>-300</X><Y>3400</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// ADR-064: abre las tablas de auditoria de la corrida. El nivel es del escenario: en el
-// barrido son mil corridas y la auditoria completa escribe decenas de miles de filas por
-// corrida, asi que el default es DESACTIVADA y el modelo decide igual con auditoria o sin
-// ella (V-AUD-10).
-auditoria.nivel = nivelAuditoriaRed;
-
-if (!auditoria.activa()) {
-    return;
-}
-
-// run_id es la clave que hace que dos corridas puedan convivir en la misma tabla. Es
-// deterministico a proposito: dos corridas iguales tienen que dar tablas iguales.
-auditoria.runId = idEscenario + "-R" + replica;
-
-auditoria.directorio = "resultados";
-
-new java.io.File(auditoria.directorio).mkdirs();
-
-auditoria.abrir(AuditoriaRed.DECISIONES, RegistroDecisionAlternativa.encabezadoCsv());
-auditoria.abrir(AuditoriaRed.ASIGNACIONES, AsignacionPedido.encabezadoCsv());
-auditoria.abrir(AuditoriaRed.ARCOS, RegistroEjecucionArco.encabezadoCsv());
-auditoria.abrir(AuditoriaRed.COSTOS, encabezadoCostosEventos());
-auditoria.abrir(AuditoriaRed.INVENTARIO, SnapshotInventario.encabezadoCsv());]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1786420000003</Id>
-					<Name><![CDATA[encabezadoCostosEventos]]></Name>
-					<X>-300</X><Y>3420</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Encabezado de costos_eventos. La tabla es una vista de RegistroCostos y no una segunda
-// lista de cargos: si fueran dos fuentes, reconciliarlas solo probaria que dos
-// exportaciones coinciden, no que el modelo cobro una sola vez (ADR-064).
-return "run_id,escenario,replica,id_costo,dia,dia_campania,tipo_contable,categoria,"
-    + "codigo_pedido,id_asignacion,id_decision,id_contenedor,id_lote,producto,material,circuito,"
-    + "origen,destino,sitio,proveedor,unidad,cantidad,tarifa,importe_usd,id_operacion,"
-    + "alcance,es_incremental,motivo,fecha";]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000005</Id>
-					<Name><![CDATA[exportarCostosEventos]]></Name>
-					<X>-300</X><Y>3440</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// costos_eventos sale del mismo registro que paga la campania (ADR-052). La asignacion y la
-// decision no se guardan en el cargo: se resuelven aca por el contenedor, que ya lleva
-// idAsignacionPedido. Un cargo del lote (almacenaje, IN, flete de guarda) no pertenece a
-// ninguna asignacion y su alcance queda declarado como LOTE en vez de repartirse.
-if (!auditoria.activa()) {
-    return;
-}
-
-costoRealPorAsignacion.clear();
-
-if (!registro.guardarDetalle) {
-    traceln(
-        "Auditoria de red: el registro de costos corre sin detalle, costos_eventos"
-        + " queda vacio y asignaciones_elegidas informa costo real cero.");
-    return;
-}
-
-java.util.LinkedHashMap<String, String> asignacionDeContenedor =
-    new java.util.LinkedHashMap<String, String>();
-
-java.util.LinkedHashMap<String, String> materialDeContenedor =
-    new java.util.LinkedHashMap<String, String>();
-
-java.util.LinkedHashMap<String, String> decisionDeAsignacion =
-    new java.util.LinkedHashMap<String, String>();
-
-java.util.LinkedHashMap<String, Double> diaDecisionDePedido =
-    new java.util.LinkedHashMap<String, Double>();
-
-// Material por lote (ADR-067/071): el cargo solo lleva idLote, asi que el material se
-// resuelve aca contra el agente, igual que la asignacion se resuelve contra el contenedor.
-java.util.LinkedHashMap<String, String> materialDeLote =
-    new java.util.LinkedHashMap<String, String>();
-
-for (LoteProducto lote : lotes) {
-    materialDeLote.put("" + lote.idLote, lote.material);
-}
-
-for (Pedido pedido : pedidos) {
-
-    for (AsignacionPedido asignacion : pedido.asignaciones) {
-
-        decisionDeAsignacion.put(asignacion.idAsignacion, asignacion.idDecision);
-
-        Double primera = diaDecisionDePedido.get(pedido.codigoPedido);
-
-        if (primera == null || asignacion.diaAsignacion < primera) {
-            diaDecisionDePedido.put(pedido.codigoPedido, asignacion.diaAsignacion);
-        }
-    }
-
-    for (ContenedorExportacion contenedor : pedido.contenedores) {
-        asignacionDeContenedor.put(
-            contenedor.idContenedor, contenedor.idAsignacionPedido);
-        materialDeContenedor.put(
-            contenedor.idContenedor, contenedor.material);
-    }
-}
-
-for (RegistroCostos.Cargo cargo : registro.detalle()) {
-
-    String idAsignacion =
-        cargo.codigoContenedor == null || cargo.codigoContenedor.isEmpty()
-        ? ""
-        : asignacionDeContenedor.get(cargo.codigoContenedor);
-
-    if (idAsignacion == null) {
-        idAsignacion = "";
-    }
-
-    // Material del cargo (ADR-067/071): por contenedor si es un cargo de contenedor, si no
-    // por lote (almacenaje, IN, flete de guarda). Un cargo de alcance RED (oportunidad del
-    // frio propio, penalidad de sobrecarga) no tiene material: es de toda la red.
-    String material =
-        cargo.codigoContenedor != null && !cargo.codigoContenedor.isEmpty()
-        ? materialDeContenedor.get(cargo.codigoContenedor)
-        : (cargo.idLote != null && !cargo.idLote.isEmpty()
-            ? materialDeLote.get(cargo.idLote)
-            : null);
-
-    if (material == null) {
-        material = "";
-    }
-
-    String idDecision =
-        idAsignacion.isEmpty() ? "" : decisionDeAsignacion.get(idAsignacion);
-
-    if (idDecision == null) {
-        idDecision = "";
-    }
-
-    String alcance =
-        !idAsignacion.isEmpty()
-        ? "CONTENEDOR"
-        : (cargo.codigoPedido != null && !cargo.codigoPedido.isEmpty()
-            ? "PEDIDO"
-            : (cargo.idLote != null && !cargo.idLote.isEmpty() ? "LOTE" : "RED"));
-
-    // Incremental es el cargo devengado desde que el pedido comprometio producto: antes de
-    // esa fecha el costo existia igual y el evaluador lo trata como hundido (ADR-054).
-    Double diaDecision =
-        cargo.codigoPedido == null ? null : diaDecisionDePedido.get(cargo.codigoPedido);
-
-    boolean incremental =
-        diaDecision != null && cargo.dia >= diaDecision.doubleValue() - 0.0001;
-
-    if (!idAsignacion.isEmpty()) {
-
-        Double acumulado = costoRealPorAsignacion.get(idAsignacion);
-
-        costoRealPorAsignacion.put(
-            idAsignacion,
-            (acumulado == null ? 0 : acumulado.doubleValue()) + cargo.importe);
-    }
-
-    auditoria.escribir(
-        AuditoriaRed.COSTOS,
-        AuditoriaRed.txt(auditoria.runId) + "," + AuditoriaRed.txt(idEscenario) + ","
-        + AuditoriaRed.ent(replica) + "," + AuditoriaRed.ent(cargo.id) + ","
-        + AuditoriaRed.num(cargo.dia) + "," + AuditoriaRed.ent((long) Math.floor(cargo.dia))
-        + "," + AuditoriaRed.txt("" + cargo.tipo) + ","
-        + AuditoriaRed.txt("" + cargo.categoria) + ","
-        + AuditoriaRed.txt(cargo.codigoPedido) + "," + AuditoriaRed.txt(idAsignacion) + ","
-        + AuditoriaRed.txt(idDecision) + "," + AuditoriaRed.txt(cargo.codigoContenedor) + ","
-        + AuditoriaRed.txt(cargo.idLote) + "," + AuditoriaRed.txt("" + cargo.producto) + ","
-        + AuditoriaRed.txt(material) + ","
-        + AuditoriaRed.txt("" + cargo.estrategia) + "," + AuditoriaRed.txt(cargo.origen) + ","
-        + AuditoriaRed.txt(cargo.destino) + "," + AuditoriaRed.txt(cargo.sitio) + ","
-        + AuditoriaRed.txt(cargo.proveedor) + "," + AuditoriaRed.txt("" + cargo.unidad) + ","
-        + AuditoriaRed.num(cargo.cantidad) + "," + AuditoriaRed.num(cargo.tarifa) + ","
-        + AuditoriaRed.num(cargo.importe) + "," + AuditoriaRed.txt(cargo.idOperacion) + ","
-        + AuditoriaRed.txt(alcance) + "," + AuditoriaRed.si(incremental) + ","
-        + AuditoriaRed.txt(cargo.motivo) + ","
-        + AuditoriaRed.txt(AuditoriaRed.fecha(Math.floor(cargo.dia))));
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000007</Id>
-					<Name><![CDATA[exportarAsignacionesElegidas]]></Name>
-					<X>-300</X><Y>3460</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// asignaciones_elegidas sale de AsignacionPedido, que ya es la unidad de compromiso del
-// pedido (ADR-055): no hay una lista paralela de asignaciones auditadas que pueda quedar
-// desincronizada. Se escribe al cierre porque el ciclo real y el costo recien existen ahi.
-if (!auditoria.activa()) {
-    return;
-}
-
-for (Pedido pedido : pedidos) {
-
-    for (AsignacionPedido asignacion : pedido.asignaciones) {
-
-        int creados = 0;
-        int entregados = 0;
-
-        for (ContenedorExportacion contenedor : pedido.contenedores) {
-
-            if (!asignacion.idAsignacion.equals(contenedor.idAsignacionPedido)) {
-                continue;
-            }
-
-            creados++;
-
-            if (contenedor.estado == EstadoContenedor.EXPORTADO) {
-                entregados++;
-            }
-        }
-
-        Double costoReal = costoRealPorAsignacion.get(asignacion.idAsignacion);
-
-        auditoria.escribir(
-            AuditoriaRed.ASIGNACIONES,
-            asignacion.toCsv(
-                auditoria.runId, idEscenario, replica,
-                costoReal == null ? 0 : costoReal.doubleValue(),
-                creados, entregados));
-    }
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000009</Id>
-					<Name><![CDATA[cerrarAuditoriaRed]]></Name>
-					<X>-300</X><Y>3480</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Cierre de la auditoria: las tablas que solo existen al final (asignaciones y costos), las
-// reconciliaciones y el manifiesto que el tablero web va a leer para saber que hay. Corre al
-// terminar la corrida y no el ultimo dia de campania: el flujo sigue moviendo envios despues
-// del ultimo paso diario y esos arcos tambien son hechos de la corrida.
-if (!auditoria.activa() || auditoria.cerrada) {
-    return;
-}
-
-exportarCostosEventos();
-exportarAsignacionesElegidas();
-exportarAcumuladosSitio();
-reconciliarAuditoriaRed();
-escribirManifiestoAuditoria();
-escribirEsquemaAuditoria();
-
-auditoria.cerrar();
-
-traceln(resumenAuditoriaRed());
-traceln(auditoria.resumen());]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1795904539001</Id>
-					<Name><![CDATA[encabezadoAcumuladosSitio]]></Name>
-					<X>-300</X><Y>3400</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Acumulados de campania por sitio (MOD_Revision_Agentes_Logica_Codigo, D2). Formato largo:
-// un indicador nuevo es una fila mas, no una columna, y el esquema del tablero no cambia.
-return "run_id,escenario,replica,tipo_ubicacion,ubicacion,indicador,valor";]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1795904539002</Id>
-					<Name><![CDATA[exportarAcumuladosSitio]]></Name>
-					<X>-300</X><Y>3420</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Consolidacion y cross dock por planta, deposito y terminal, y rebalanceo de la red: son
-// contadores de cierre que no viven en las siete tablas de auditoria. Se escriben al final de
-// la corrida, en una tabla aparte, para no tocar las siete tablas de la linea base.
-if (!auditoria.activa()) {
-    return;
-}
-
-auditoria.abrir(AuditoriaRed.ACUMULADOS, encabezadoAcumuladosSitio());
-
-escribirAcumulado("PLANTA", "PLANTA", "toneladas_consolidadas", planta.toneladasConsolidadas);
-escribirAcumulado("PLANTA", "PLANTA", "contenedores_consolidados", planta.contenedoresConsolidados);
-escribirAcumulado("PLANTA", "PLANTA", "costo_consolidacion_usd", planta.costoConsolidacionAcumulado);
-
-for (Deposito deposito : depositos) {
-    String id = deposito.idUbicacion;
-
-    escribirAcumulado("DEPOSITO", id, "toneladas_consolidadas", deposito.toneladasConsolidadas);
-    escribirAcumulado("DEPOSITO", id, "contenedores_consolidados", deposito.contenedoresConsolidados);
-    escribirAcumulado("DEPOSITO", id, "costo_consolidacion_usd", deposito.costoConsolidacionAcumulado);
-    escribirAcumulado("DEPOSITO", id, "contenedores_cross_dock", deposito.contenedoresCrossDock);
-    escribirAcumulado("DEPOSITO", id, "costo_cross_dock_usd", deposito.costoCrossDockAcumulado);
-}
-
-for (Terminal terminal : terminales) {
-    String id = terminal.idUbicacion;
-
-    escribirAcumulado("TERMINAL", id, "toneladas_consolidadas", terminal.toneladasConsolidadas);
-    escribirAcumulado("TERMINAL", id, "costo_consolidacion_usd", terminal.costoConsolidacionAcumulado);
-}
-
-escribirAcumulado("RED", "RED", "toneladas_rebalanceadas_entre_depositos",
-    toneladasRebalanceadasEntreDepositos);
-escribirAcumulado("RED", "RED", "rebalanceos_sin_destino", rebalanceosSinDestino);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1795904539003</Id>
-					<Name><![CDATA[escribirAcumulado]]></Name>
-					<X>-300</X><Y>3440</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[tipoUbicacion]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[ubicacion]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[indicador]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[valor]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[auditoria.escribir(
-    AuditoriaRed.ACUMULADOS,
-    auditoria.runId + "," + idEscenario + "," + replica + "," + tipoUbicacion + ","
-        + ubicacion + "," + indicador + "," + AuditoriaRed.num(valor));]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1795904539004</Id>
-					<Name><![CDATA[sumaDepositos]]></Name>
-					<X>-300</X><Y>3460</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[valor]]></Name>
-						<Type><![CDATA[java.util.function.ToDoubleFunction<Deposito>]]></Type>
-					</Parameter>
-					<Body><![CDATA[double total = 0;
-
-for (Deposito deposito : depositos) {
-    total += valor.applyAsDouble(deposito);
-}
-
-return total;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1795904539005</Id>
-					<Name><![CDATA[sumaTerminales]]></Name>
-					<X>-300</X><Y>3480</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[valor]]></Name>
-						<Type><![CDATA[java.util.function.ToDoubleFunction<Terminal>]]></Type>
-					</Parameter>
-					<Body><![CDATA[double total = 0;
-
-for (Terminal terminal : terminales) {
-    total += valor.applyAsDouble(terminal);
-}
-
-return total;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000011</Id>
-					<Name><![CDATA[escribirManifiestoAuditoria]]></Name>
-					<X>-300</X><Y>3500</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Manifiesto de la corrida: que tablas hay, cuantas filas y con que claves se unen. Lo
-// escribe el modelo y no un documento aparte para que el esquema no pueda quedar viejo: el
-// tablero web lee esto, no una convencion.
-java.io.PrintWriter salida = null;
-
-try {
-    salida =
-        new java.io.PrintWriter(
-            auditoria.directorio + "/manifiesto_auditoria_" + auditoria.runId + ".json",
-            "UTF-8");
-
-    salida.println("{");
-    salida.println("  \"run_id\": \"" + auditoria.runId + "\",");
-    salida.println("  \"version_esquema\": \"" + AuditoriaRed.VERSION_ESQUEMA + "\",");
-    salida.println("  \"escenario\": \"" + idEscenario + "\",");
-    salida.println("  \"replica\": " + replica + ",");
-    salida.println("  \"nivel_auditoria\": \"" + auditoria.nivel + "\",");
-    salida.println("  \"duracion_campania_dias\": " + duracionCampaniaDias + ",");
-    salida.println(
-        "  \"fecha_inicio_campania\": \"" + fechaInicioCampaniaEfectiva + "\",");
-    salida.println("  \"generado\": \"" + new java.util.Date() + "\",");
-    salida.println("  \"tablas\": {");
-
-    String[] tablas = {
-        AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-        AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.ACUMULADOS
-    };
-
-    for (int i = 0; i < tablas.length; i++) {
-        salida.println(
-            "    \"" + tablas[i] + "\": {\"archivo\": \"" + tablas[i] + ".csv\","
-            + " \"filas\": " + auditoria.filasDe(tablas[i]) + "},");
-    }
-
-    salida.println(
-        "    \"" + AuditoriaRed.CAPACIDAD + "\": {\"archivo\":"
-        + " \"capacidad_por_dia.csv\", \"filas\": -1}");
-
-    salida.println("  },");
-    salida.println("  \"claves\": {");
-    salida.println("    \"decisiones_alternativas\": [\"run_id\", \"id_alternativa\"],");
-    salida.println("    \"asignaciones_elegidas\": [\"run_id\", \"id_asignacion\"],");
-    salida.println("    \"ejecucion_arcos\": [\"run_id\", \"id_evento_arco\"],");
-    salida.println("    \"costos_eventos\": [\"run_id\", \"id_costo\"],");
-    salida.println(
-        "    \"acumulados_sitio\": [\"run_id\", \"tipo_ubicacion\", \"ubicacion\","
-        + " \"indicador\"],");
-    salida.println(
-        "    \"snapshot_inventario\": [\"run_id\", \"dia\", \"ubicacion\","
-        + " \"producto\"],");
-    salida.println(
-        "    \"snapshot_capacidad_recursos\": [\"run_id\", \"dia\","
-        + " \"tipo_recurso\", \"ubicacion\"]");
-    salida.println("  }");
-    salida.println("}");
-
-} catch (java.io.IOException e) {
-    traceln("No se pudo escribir el manifiesto de auditoria: " + e.getMessage());
-
-} finally {
-
-    if (salida != null) {
-        salida.close();
-    }
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000013</Id>
-					<Name><![CDATA[fotografiarStockInicialDelDia]]></Name>
-					<X>-300</X><Y>3520</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Stock de cada nodo antes de que el dia haga nada. Sin esta foto el balance diario se
-// derivaria del propio stock final y C-12 no podria fallar nunca (ADR-064).
-if (!auditoria.activa()) {
-    return;
-}
-
-stockInicialDelDia.clear();
-
-inventario.reiniciarFlujoDia();
-
-for (TipoProducto producto : TipoProducto.values()) {
-
-    stockInicialDelDia.put(
-        "PLANTA|" + producto, inventario.stock("PLANTA", producto));
-
-    for (Deposito deposito : depositos) {
-        stockInicialDelDia.put(
-            deposito.idUbicacion + "|" + producto,
-            inventario.stock(deposito.idUbicacion, producto));
-    }
-
-    for (Terminal terminal : terminales) {
-        stockInicialDelDia.put(
-            terminal.idUbicacion + "|" + producto,
-            inventario.stock(terminal.idUbicacion, producto));
-    }
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000015</Id>
-					<Name><![CDATA[tomarSnapshotInventarioDelDia]]></Name>
-					<X>-300</X><Y>3540</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Foto diaria del inventario por nodo y producto, con el balance del dia (C-12):
-//
-//     stock inicial + ingresos - egresos = stock final
-//
-// validarInventario() ya verificaba el total de la red; esto lo verifica por nodo, que es
-// donde se ve un deposito lleno o un nodo que pierde producto.
-if (!auditoria.activa()) {
-    return;
-}
-
-int dia = diaCampania();
-
-for (TipoProducto producto : TipoProducto.values()) {
-
-    for (int i = 0; i <= depositos.size() + terminales.size(); i++) {
-
-        String idUbicacion;
-        String tipoUbicacion;
-        double capacidad;
-        double costoTnDia;
-
-        if (i == 0) {
-            idUbicacion = "PLANTA";
-            tipoUbicacion = "PLANTA";
-            capacidad = planta.getCapacidad(producto);
-            costoTnDia = 0;
-
-        } else if (i <= depositos.size()) {
-            Deposito deposito = depositos.get(i - 1);
-            idUbicacion = deposito.idUbicacion;
-            tipoUbicacion = "DEPOSITO";
-            capacidad = deposito.getCapacidad(producto);
-            costoTnDia = deposito.getTarifaAlmacenamiento(producto);
-
-        } else {
-            Terminal terminal = terminales.get(i - 1 - depositos.size());
-            idUbicacion = terminal.idUbicacion;
-            tipoUbicacion = "TERMINAL";
-            capacidad = 0;
-            costoTnDia = 0;
-        }
-
-        double stock = inventario.stock(idUbicacion, producto);
-        double ingresos = inventario.ingresosDia(idUbicacion, producto);
-        double egresos = inventario.egresosDia(idUbicacion, producto);
-
-        Double inicial = stockInicialDelDia.get(idUbicacion + "|" + producto);
-
-        if (stock <= 0.0001 && ingresos <= 0.0001 && egresos <= 0.0001) {
-            continue;
-        }
-
-        SnapshotInventario fila = new SnapshotInventario();
-
-        fila.runId = auditoria.runId;
-        fila.escenario = idEscenario;
-        fila.replica = replica;
-        fila.dia = dia;
-        fila.ubicacion = idUbicacion;
-        fila.tipoUbicacion = tipoUbicacion;
-        fila.producto = "" + producto;
-        fila.capacidadTn = capacidad;
-        fila.stockInicialDiaTn = inicial == null ? 0 : inicial.doubleValue();
-        fila.stockFisicoTn = stock;
-        fila.stockLibreTn = inventario.libre(idUbicacion, producto);
-        fila.stockReservadoPedidosTn = inventario.reservado(idUbicacion, producto);
-        fila.stockEnTransitoEntradaTn = toneladasEnTransitoHacia(idUbicacion, producto);
-        fila.ingresosDiaTn = ingresos;
-        fila.egresosDiaTn = egresos;
-        fila.produccionDiaTn =
-            "PLANTA".equals(idUbicacion) ? datos.produccionDelDia(dia, producto) : 0;
-        fila.ocupacionPct = capacidad <= 0 ? 0 : 100.0 * stock / capacidad;
-        fila.costoAlmacenajeDiaUsd = stock * costoTnDia;
-        fila.lotesAbiertos = inventario.cantidadLotes(idUbicacion, producto);
-
-        double masAntiguo = 0;
-        double sumaDias = 0;
-        double sumaTn = 0;
-
-        for (Capa capa : inventario.fifo(idUbicacion, producto)) {
-            double antiguedad = Math.max(0, time() - capa.diaIngreso);
-            masAntiguo = Math.max(masAntiguo, antiguedad);
-            sumaDias += antiguedad * capa.toneladas;
-            sumaTn += capa.toneladas;
-        }
-
-        fila.loteMasAntiguoDias = masAntiguo;
-        fila.diasStockPromedio = sumaTn <= 0.0001 ? 0 : sumaDias / sumaTn;
-
-        // El viaje reserva su carga en el origen con clave VIAJE| (ADR-061): lo que ya esta
-        // comprometido para salir no es stock libre del nodo.
-        fila.stockReservadoViajesTn = 0;
-        fila.stockEnTransitoSalidaTn = 0;
-
-        for (ViajeProducto viaje : viajesProducto) {
-
-            if (viaje.producto != producto) {
-                continue;
-            }
-
-            if (viaje.origen.equals(idUbicacion) && !viaje.stockRetiradoOrigen && viaje.vivo()) {
-                fila.stockReservadoViajesTn += viaje.toneladas;
-            }
-
-            if (viaje.origen.equals(idUbicacion) && viaje.enTransito()) {
-                fila.stockEnTransitoSalidaTn += viaje.toneladas;
-            }
-        }
-
-        if (Math.abs(fila.descuadre()) > 0.001) {
-            descuadresInventarioAuditoria++;
-            error(
-                "C-12: el balance de " + idUbicacion + " " + producto + " el dia " + dia
-                + " no cierra: inicial " + fila.stockInicialDiaTn
-                + " + ingresos " + fila.ingresosDiaTn
-                + " - egresos " + fila.egresosDiaTn
-                + " != final " + fila.stockFisicoTn);
-        }
-
-        auditoria.escribir(AuditoriaRed.INVENTARIO, fila.toCsv());
-    }
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000017</Id>
-					<Name><![CDATA[etiquetarAlternativas]]></Name>
-					<X>-300</X><Y>3560</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[idDecision]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[alternativas]]></Name>
-						<Type><![CDATA[java.util.List<AlternativaCircuito>]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Identidad de cada alternativa de la ronda (ADR-064). Se etiqueta despues de generarlas y
-// antes de ejecutar, asi la asignacion puede apuntar a la alternativa exacta que la creo.
-for (int i = 0; i < alternativas.size(); i++) {
-    alternativas.get(i).idAlternativa = idDecision + "-A" + (i + 1);
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[double[]]]></ReturnType>
-					<Id>1786420000019</Id>
-					<Name><![CDATA[componentesCicloFisico]]></Name>
-					<X>-300</X><Y>3580</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[idOrigen]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[circuito]]></Name>
-						<Type><![CDATA[EstrategiaLogistica]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[esCrossDock]]></Name>
-						<Type><![CDATA[boolean]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[toneladas]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Las mismas componentes que suma horasCicloFisico(), separadas para poder auditar el
-// tiempo por etapa. No se refactoriza horasCicloFisico() para que las use: cambiar el orden
-// de una suma de doubles cambia el ultimo decimal, y el evaluador decide con ese numero.
-// La suma se verifica contra el original antes de escribirla (C-13).
-boolean granel = circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL;
-
-String terminal = pedido.puertoSalida.idUbicacion;
-
-double velocidad = datos.escenario.velocidadCamionKmh;
-
-DatosEntrada.Ubicacion origen = datos.ubicacion(idOrigen);
-
-DatosEntrada.Ubicacion puerto = datos.ubicacion(terminal);
-
-double distancia = datos.distanciaKm(idOrigen, terminal);
-
-double[] componentes = new double[6];
-
-componentes[0] = esCrossDock ? datos.distanciaKm("PLANTA", idOrigen) / velocidad : 0;
-
-componentes[1] =
-    granel
-    ? toneladas / origen.velocidadCargaTnHora
-    : toneladas / origen.velocidadConsolidacionTnHora;
-
-componentes[2] = granel ? 0 : distancia / velocidad;
-
-componentes[3] = distancia / velocidad;
-
-componentes[4] = toneladas / puerto.velocidadDescargaTnHora;
-
-componentes[5] = granel ? toneladas / puerto.velocidadConsolidacionTnHora : 0;
-
-return componentes;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[RegistroDecisionAlternativa]]></ReturnType>
-					<Id>1786420000021</Id>
-					<Name><![CDATA[filaDecision]]></Name>
-					<X>-300</X><Y>3600</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[alternativa]]></Name>
-						<Type><![CDATA[AlternativaCircuito]]></Type>
-					</Parameter>
-					<Body><![CDATA[// La parte de la fila que describe al pedido, la alternativa y lo que el modelo veia
-// cuando la evaluo. Nada de esto se calcula: se lee de donde ya estaba.
-RegistroDecisionAlternativa fila = new RegistroDecisionAlternativa();
-
-fila.runId = auditoria.runId;
-fila.escenario = idEscenario;
-fila.replica = replica;
-fila.diaSimulacion = time();
-fila.diaCampania = diaCampania();
-fila.politicaSeleccion = "" + politicaSeleccion;
-fila.criterioOrden =
-    (datos.escenario.servicioMinimoProyectado > 0 ? "servicio_y_" : "")
-    + (decideEndToEnd() ? "menor_costo_unitario_end_to_end" : "menor_costo_unitario_incremental");
-
-fila.codigoPedido = pedido.codigoPedido;
-fila.producto = "" + pedido.producto;
-fila.tipoContenedor = "" + pedido.tipoContenedor;
-fila.terminal = pedido.puertoSalida.idUbicacion;
-fila.estadoPedidoAntes = "" + pedido.estado;
-fila.toneladasSolicitadas = pedido.toneladasSolicitadas;
-fila.toneladasEntregadasPrevias = pedido.toneladasEntregadas;
-fila.toneladasEnProcesoPrevias = pedido.toneladasDespachadas - pedido.toneladasEntregadas;
-fila.toneladasReservadasPrevias = pedido.toneladasReservadas;
-fila.toneladasPendientesAsignar = pedido.toneladasPendientesAsignar();
-fila.contenedoresPendientesEstimados =
-    contenedoresNecesarios(pedido.producto, pedido.material, pedido.toneladasPendientesAsignar());
-fila.diaConocimiento = pedido.diaConocimiento;
-fila.diaAperturaRetiro = pedido.diaAperturaRetiroVacio;
-fila.diaCutoff = pedido.fechaLimiteTerminal;
-fila.diasHastaCutoff = pedido.fechaLimiteTerminal - time();
-fila.cantidadOrigenesPrevios = pedido.asignaciones.size();
-
-fila.circuito = "" + alternativa.circuito;
-fila.esCrossDock = alternativa.esCrossDock;
-fila.origenStock = alternativa.idOrigen;
-fila.sitioEstiba = alternativa.sitioEstiba;
-fila.destinoFinal = pedido.puertoSalida.idUbicacion;
-fila.requiereFlotaProducto = alternativa.requiereFlotaProducto;
-fila.requierePortacontenedor =
-    alternativa.circuito != EstrategiaLogistica.CONSOLIDACION_TERMINAL;
-fila.requierePosicion = !alternativa.esCrossDock;
-fila.tipoRecursoCapacidad = alternativa.tipoRecursoCapacidad;
-fila.ubicacionRecursoCapacidad = alternativa.idUbicacionCapacidad;
-
-fila.stockFisicoOrigenTn = inventario.stock(alternativa.idOrigen, pedido.producto, pedido.material);
-fila.stockLibreOrigenTn = inventario.libre(alternativa.idOrigen, pedido.producto, pedido.material);
-fila.stockReservadoOrigenTn = inventario.reservado(alternativa.idOrigen, pedido.producto, pedido.material);
-fila.stockEnTransitoHaciaOrigenTn =
-    toneladasEnTransitoHacia(alternativa.idOrigen, pedido.producto);
-
-Deposito sitio = buscarDeposito(alternativa.sitioEstiba);
-
-if (sitio != null) {
-    fila.espacioFisicoSitioTn = sitio.getEspacioDisponible(pedido.producto);
-    fila.espacioEfectivoSitioTn = espacioDisponibleEfectivo(sitio, pedido.producto);
-    fila.ocupacionSitioPct =
-        sitio.getCapacidad(pedido.producto) <= 0
-        ? 0
-        : 100.0 * inventario.stock(sitio.idUbicacion, pedido.producto)
-            / sitio.getCapacidad(pedido.producto);
-}
-
-fila.cupoCrossdockLibreCont =
-    alternativa.esCrossDock
-    ? (int) Math.round(capacidadCrossDockLibre(alternativa.idOrigen))
-    : 0;
-fila.posicionesDisponiblesAntesCutoff = alternativa.contenedoresConCapacidad;
-fila.flotaProductoDisponible = flotaProductoLibreHoy();
-fila.primeraSalidaFlota = alternativa.primeraSalidaProducto;
-fila.ultimaLlegadaFlota = alternativa.ultimaLlegadaProducto;
-fila.esperaFlotaDias = alternativa.esperaFlotaDias;
-fila.portacontenedoresLibres = (int) Math.round(flotaPortacontenedores.idle());
-fila.portacontenedoresOcupados = (int) Math.round(flotaPortacontenedores.busy());
-
-fila.toneladasSinRestriccionCapacidad = alternativa.toneladasSinRestriccionCapacidad;
-fila.toneladasFactibles = alternativa.toneladas;
-fila.contenedoresFactibles = alternativa.contenedores;
-fila.contenedoresConCapacidad = alternativa.contenedoresConCapacidad;
-fila.viajesProductoRequeridos = viajesNecesariosCamion(alternativa.toneladas);
-fila.viajesProductoFactibles = alternativa.viajesFactiblesPorFlota;
-fila.esAsignacionParcial =
-    alternativa.toneladas + 0.0001 < pedido.toneladasPendientesAsignar();
-fila.porcentajePedidoCubierto =
-    pedido.toneladasSolicitadas <= 0.0001
-    ? 0
-    : 100.0 * alternativa.toneladas / pedido.toneladasSolicitadas;
-
-// generarAlternativas() agrega una alternativa de transferencia deposito-deposito cuyo
-// origen no es un nodo de la red: existe solo para dejar escrito que el modelo no la
-// mueve. Esa no tiene ciclo fisico que descomponer.
-if (datos.existeUbicacion(alternativa.idOrigen)) {
-
-    double[] etapas =
-        componentesCicloFisico(
-            pedido, alternativa.idOrigen, alternativa.circuito, alternativa.esCrossDock,
-            alternativa.toneladas);
-
-    double suma = 0;
-
-    for (int i = 0; i < etapas.length; i++) {
-        suma += etapas[i];
-    }
-
-    double total = horasCicloAlternativa(pedido, alternativa);
-
-    // C-13: el tiempo por etapa tiene que sumar el ciclo con el que se decidio.
-    if (Math.abs(suma - total) > 0.0001) {
-        error(
-            "C-13: las etapas de " + alternativa.clave() + " suman " + suma
-            + " y el ciclo del evaluador es " + total);
-    }
-
-    fila.horasFleteProducto = etapas[0];
-    fila.horasCargaEstiba = etapas[1];
-    fila.horasViajeVacio = etapas[2];
-    fila.horasViajeCargado = etapas[3];
-    fila.horasDescargaTerminal = etapas[4];
-    fila.horasConsolidacionTerminal = etapas[5];
-    fila.horasCicloFisicoTotal = total;
-}
-
-fila.diaEntregaEstimado = alternativa.diaEntregaEstimado;
-fila.holguraEstimadaDias = pedido.fechaLimiteTerminal - alternativa.diaEntregaEstimado;
-fila.llegaATiempoEstimado = alternativa.llegaATiempo;
-
-fila.costoFleteProducto = alternativa.costoFleteProducto;
-fila.costoRoundTrip = alternativa.costoRoundTrip;
-fila.costoEstiba = alternativa.costoEstiba;
-fila.costoOut = alternativa.costoOut;
-fila.costoThc = alternativa.costoTHC;
-fila.costoTerminal = alternativa.costoTerminal;
-fila.costoDespachante = alternativa.costoDespachante;
-fila.costoInHundido = alternativa.costoInHundido;
-fila.costoAlmacenajeHundido = alternativa.costoAlmacenajeHundido;
-fila.costoFleteHundido = alternativa.costoFleteHundido;
-fila.costoHistorico = alternativa.costoHistorico;
-fila.costoIncremental = alternativa.costoIncremental;
-fila.costoEndToEnd = alternativa.costoEndToEnd;
-fila.costoIncrementalUsdTn = alternativa.costoUnitarioSegun(false);
-fila.costoEndToEndUsdTn = alternativa.costoUnitarioSegun(true);
-fila.costoIncrementalUsdCont =
-    alternativa.contenedores <= 0
-    ? 0
-    : alternativa.costoIncremental / alternativa.contenedores;
-fila.costoUnitarioSinRestriccion = alternativa.costoUnitarioSinRestriccion;
-
-fila.factible = alternativa.factible;
-fila.codigoMotivo = alternativa.codigoMotivo;
-fila.detalleMotivo = alternativa.motivoNoFactible;
-fila.idAlternativa = alternativa.idAlternativa;
-
-return fila;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000023</Id>
-					<Name><![CDATA[registrarDecisionRonda]]></Name>
-					<X>-300</X><Y>3620</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[pedido]]></Name>
-						<Type><![CDATA[Pedido]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[idDecision]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[ronda]]></Name>
-						<Type><![CDATA[int]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[alternativas]]></Name>
-						<Type><![CDATA[java.util.List<AlternativaCircuito>]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[ranking]]></Name>
-						<Type><![CDATA[java.util.List<AlternativaCircuito>]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[ejecutada]]></Name>
-						<Type><![CDATA[AlternativaCircuito]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[tomadas]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[saldoAntes]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Una fila por alternativa de la ronda. La ronda es parte de la identidad porque
-// asignarConEvaluador() vuelve a generar las alternativas en cada vuelta: la misma
-// alternativa evaluada dos veces en el mismo dia son dos hechos distintos (ADR-055).
-//
-// El nivel RESUMIDA escribe solo la elegida: las descartadas son el grueso del volumen y
-// solo hacen falta para explicar por que no gano otra.
-if (!auditoria.activa()) {
-    return;
-}
-
-decisionesAuditadas++;
-
-double costoElegida =
-    ejecutada == null ? 0 : ejecutada.costoUnitarioSegun(decideEndToEnd());
-
-for (AlternativaCircuito alternativa : alternativas) {
-
-    boolean elegida = alternativa == ejecutada;
-
-    String resultado =
-        elegida
-        ? RegistroDecisionAlternativa.ELEGIDA
-        : (AlternativaCircuito.NO_TOMADA_AL_EJECUTAR.equals(alternativa.codigoMotivo)
-            ? RegistroDecisionAlternativa.INTENTADA_FALLIDA
-            : (alternativa.factible
-                ? RegistroDecisionAlternativa.NO_INTENTADA
-                : RegistroDecisionAlternativa.NO_FACTIBLE));
-
-    if (!alternativa.codigoMotivo.isEmpty()) {
-
-        Long cantidad = motivosAuditoria.get(alternativa.codigoMotivo);
-
-        motivosAuditoria.put(
-            alternativa.codigoMotivo,
-            (cantidad == null ? 0L : cantidad.longValue()) + 1);
-    }
-
-    if (elegida) {
-        alternativasElegidasAuditadas++;
-    }
-
-    if (!elegida && !auditoria.registraDescartadas()) {
-        continue;
-    }
-
-    RegistroDecisionAlternativa fila = filaDecision(pedido, alternativa);
-
-    fila.idDecision = idDecision;
-    fila.ronda = ronda;
-    fila.ordenRanking = ranking.indexOf(alternativa) + 1;
-    fila.resultadoEjecucion = resultado;
-    fila.toneladasTomadas = elegida ? tomadas : 0;
-    fila.costoElegidaUsdTn = costoElegida;
-    fila.saldoPedidoAntes = saldoAntes;
-    fila.saldoPedidoDespues = pedido.toneladasPendientesAsignar();
-
-    double unitario = fila.costoIncrementalUsdTn;
-
-    if (decideEndToEnd()) {
-        unitario = fila.costoEndToEndUsdTn;
-    }
-
-    fila.diferenciaVsElegidaUsdTn =
-        ejecutada == null || Double.isInfinite(unitario) ? 0 : unitario - costoElegida;
-
-    // La alternativa mas barata que no se pudo usar es el precio de la restriccion: es el
-    // numero que explica cuanto cuesta la capacidad que falta (ADR-060).
-    fila.esMasBarataNoFactible =
-        !alternativa.factible
-        && ejecutada != null
-        && !Double.isInfinite(alternativa.costoUnitarioSinRestriccion)
-        && alternativa.costoUnitarioSinRestriccion < costoElegida - 0.0001;
-
-    if (fila.esMasBarataNoFactible) {
-        sobrecostoVsMasBarataAuditoria +=
-            (costoElegida - alternativa.costoUnitarioSinRestriccion) * tomadas;
-    }
-
-    auditoria.escribir(AuditoriaRed.DECISIONES, fila.toCsv());
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000025</Id>
-					<Name><![CDATA[emitirArco]]></Name>
-					<X>-300</X><Y>3640</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[arco]]></Name>
-						<Type><![CDATA[RegistroEjecucionArco]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Una fila de ejecucion_arcos, con el agregado que alimenta la vista de lectura.
-if (!auditoria.activa()) {
-    return;
-}
-
-arco.runId = auditoria.runId;
-arco.escenario = idEscenario;
-arco.replica = replica;
-arco.idEventoArco = ++secuenciaArcoAuditoria;
-
-double[] agregado = arcosAuditoria.get(arco.tipoArco);
-
-if (agregado == null) {
-    agregado = new double[4];
-    arcosAuditoria.put(arco.tipoArco, agregado);
-}
-
-agregado[0]++;
-agregado[1] += arco.toneladas;
-agregado[2] += arco.duracionRealHoras;
-agregado[3] += arco.duracionEsperadaHoras < 0 ? 0 : arco.duracionEsperadaHoras;
-
-auditoria.escribir(AuditoriaRed.ARCOS, arco.toCsv());]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1786420000027</Id>
-					<Name><![CDATA[tipoArcoDeBloque]]></Name>
-					<X>-300</X><Y>3660</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[bloque]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Traduccion del bloque del flowchart al arco fisico que representa. Un bloque que no es un
-// movimiento ni una espera fisica no es un arco: el almacenaje y los cargos de deposito ya
-// viven en costos_eventos y duplicarlos aca haria que el costo por arco no reconcilie.
-if ("colaCamiones".equals(bloque)) {
-    return RegistroEjecucionArco.ESPERA_PORTACONTENEDOR;
-}
-
-if ("viajarVacioAlOrigen".equals(bloque)) {
-    return RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO;
-}
-
-if ("cargarCamion".equals(bloque) || "cargarGranel".equals(bloque)) {
-    return RegistroEjecucionArco.CARGA_CONSOLIDACION;
-}
-
-if ("viajarPuerto".equals(bloque) || "viajarTerminalGranel".equals(bloque)) {
-    return RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO;
-}
-
-if ("descargarPuerto".equals(bloque) || "descargarTerminal".equals(bloque)) {
-    return RegistroEjecucionArco.DESCARGA_TERMINAL;
-}
-
-if ("consolidarCarga".equals(bloque)) {
-    return RegistroEjecucionArco.CONSOLIDACION_TERMINAL;
-}
-
-return "";]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000029</Id>
-					<Name><![CDATA[cerrarArcoEnvio]]></Name>
-					<X>-300</X><Y>3680</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[ContenedorExportacion]]></Type>
-					</Parameter>
-					<Body><![CDATA[// Cierra el arco en el que estaba el envio. Se cierra al salir y no al entrar porque recien
-// al salir existen la duracion real y el estado final; los campos de etapa que ADR-063 ya
-// puso para C-05 son los que dicen donde estaba y cuanto deberia haber durado.
-if (!auditoria.activa() || envio == null) {
-    return;
-}
-
-if (envio.bloqueActual == null || envio.bloqueActual.isEmpty() || envio.diaEntradaBloque < 0) {
-    return;
-}
-
-String tipo = tipoArcoDeBloque(envio.bloqueActual);
-
-if (tipo.isEmpty()) {
-    return;
-}
-
-RegistroEjecucionArco arco = new RegistroEjecucionArco();
-
-arco.tipoArco = tipo;
-arco.codigoPedido = envio.pedido == null ? "" : envio.pedido.codigoPedido;
-arco.idEnvio = envio.codigoEnvio;
-arco.idContenedor = envio.idContenedor;
-arco.idAsignacion = envio.idAsignacionPedido;
-
-AsignacionPedido asignacion = asignacionDeEnvio(envio);
-
-if (asignacion != null) {
-    arco.idDecision = asignacion.idDecision;
-    arco.idAlternativa = asignacion.idAlternativa;
-}
-
-arco.idLote =
-    envio.lote == null
-    ? ""
-    : "" + envio.lote.idLote;
-
-arco.producto = "" + envio.producto;
-arco.circuito = "" + envio.circuito;
-arco.esCrossDock = envio.esCrossDock;
-arco.toneladas = envio.toneladas;
-arco.contenedores = 1;
-arco.viajes = 1;
-
-String[] extremos = extremosArcoEnvio(envio, tipo);
-
-arco.origen = extremos[0];
-arco.destino = extremos[1];
-
-// La tabla Distancia declara un solo sentido por tramo (ADR-061): el arco del vacio va
-// terminal -> origen y su fila es la de la ida.
-arco.distanciaKm =
-    arco.origen.equals(arco.destino)
-    ? 0
-    : Math.max(0, datos.distanciaKmSimetrica(arco.origen, arco.destino));
-
-arco.diaProgramacion = envio.diaCreacion;
-arco.diaInicio = envio.diaEntradaBloque;
-arco.diaFin = time();
-arco.duracionRealHoras = Math.max(0, (time() - envio.diaEntradaBloque) * 24.0);
-arco.duracionEsperadaHoras = envio.horasEsperadasBloque;
-
-arco.recursoUtilizado =
-    RegistroEjecucionArco.CARGA_CONSOLIDACION.equals(tipo)
-        || RegistroEjecucionArco.CONSOLIDACION_TERMINAL.equals(tipo)
-    ? "POSICION_CONSOLIDACION"
-    : (envio.circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL
-        ? "FLOTA_PRODUCTO"
-        : "PORTACONTENEDOR");
-
-arco.idRecurso = envio.bloqueActual;
-arco.estadoFinal = "COMPLETADO";
-
-emitirArco(arco);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000031</Id>
-					<Name><![CDATA[registrarArcoViajeProducto]]></Name>
-					<X>-300</X><Y>3700</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[viaje]]></Name>
-						<Type><![CDATA[ViajeProducto]]></Type>
-					</Parameter>
-					<Body><![CDATA[// El viaje de producto es un arco: el producto sale del origen al salir el camion y entra al
-// destino al llegar (ADR-061). Se emite al llegar, cuando la duracion real existe. Un viaje
-// cancelado no genera arco: no hubo movimiento, y el motivo ya queda en la decision.
-if (!auditoria.activa() || viaje == null || viaje.ocupaSoloFlota) {
-    return;
-}
-
-RegistroEjecucionArco arco = new RegistroEjecucionArco();
-
-arco.tipoArco =
-    "PLANTA".equals(viaje.origen)
-    ? RegistroEjecucionArco.PLANTA_DEPOSITO
-    : RegistroEjecucionArco.DEPOSITO_DEPOSITO;
-
-if (viaje.crossDock) {
-    arco.tipoArco = RegistroEjecucionArco.CROSS_DOCK;
-}
-
-arco.codigoPedido = viaje.codigoPedido;
-arco.idLote = viaje.idLote > 0 ? "" + viaje.idLote : "";
-arco.producto = "" + viaje.producto;
-arco.circuito = "" + viaje.estrategia;
-arco.esCrossDock = viaje.crossDock;
-arco.origen = viaje.origen;
-arco.destino = viaje.destino;
-arco.toneladas = viaje.toneladas;
-arco.viajes = 1;
-arco.distanciaKm = viaje.distanciaKmIda;
-arco.diaProgramacion = viaje.diaProgramacion;
-arco.diaInicio = viaje.diaSalida;
-arco.diaFin = viaje.diaLlegadaDestino;
-arco.duracionRealHoras = Math.max(0, (viaje.diaLlegadaDestino - viaje.diaSalida) * 24.0);
-arco.duracionEsperadaHoras = viaje.duracionIdaDias * 24.0;
-arco.recursoUtilizado = "FLOTA_PRODUCTO";
-arco.idRecurso = "CAMION-" + viaje.idCamion;
-arco.estadoFinal = "COMPLETADO";
-arco.idAsignacion = viaje.idOperacion;
-
-emitirArco(arco);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000033</Id>
-					<Name><![CDATA[registrarArcoEsperaPosicion]]></Name>
-					<X>-300</X><Y>3720</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[contenedor]]></Name>
-						<Type><![CDATA[ContenedorExportacion]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[diasEspera]]></Name>
-						<Type><![CDATA[int]]></Type>
-					</Parameter>
-					<Body><![CDATA[// La espera por una posicion de consolidacion es un arco de espera: sin ella la suma de las
-// etapas no reconstruye el tiempo del envio, y es una de las dos esperas que explican el
-// atraso (ADR-060).
-if (!auditoria.activa() || contenedor == null || diasEspera <= 0) {
-    return;
-}
-
-RegistroEjecucionArco arco = new RegistroEjecucionArco();
-
-arco.tipoArco = RegistroEjecucionArco.ESPERA_POSICION;
-arco.codigoPedido = contenedor.pedido == null ? "" : contenedor.pedido.codigoPedido;
-arco.idContenedor = contenedor.idContenedor;
-arco.idAsignacion = contenedor.idAsignacionPedido;
-arco.producto = "" + contenedor.producto;
-arco.circuito = "" + contenedor.circuito;
-arco.esCrossDock = contenedor.esCrossDock;
-arco.origen = contenedor.idUbicacionOperacion;
-arco.destino = contenedor.idUbicacionOperacion;
-arco.toneladas = contenedor.cantidadAsignadaTon;
-arco.contenedores = 1;
-arco.diaInicio = time() - diasEspera;
-arco.diaFin = time();
-arco.duracionRealHoras = diasEspera * 24.0;
-
-// Esperar una posicion no tiene techo fisico, igual que esperar un portacontenedor: la
-// duracion esperada negativa es "no aplica", no cero (ADR-063).
-arco.duracionEsperadaHoras = -1;
-arco.recursoUtilizado = contenedor.tipoRecursoOperacion;
-arco.idRecurso = contenedor.idUbicacionOperacion;
-arco.estadoFinal = "COMPLETADO";
-
-emitirArco(arco);]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000035</Id>
-					<Name><![CDATA[reconciliarAuditoriaRed]]></Name>
-					<X>-300</X><Y>3740</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Reconciliaciones de la auditoria. Ninguna compara dos exportaciones entre si: comparan la
-// tabla contra el estado del modelo, que es la unica forma de que puedan fallar.
-if (!auditoria.activa()) {
-    return;
-}
-
-// C-06: toda asignacion viva tiene decision y alternativa. Una asignacion sin decision es
-// producto comprometido que nadie puede explicar.
-long sinDecision = 0;
-
-long asignaciones = 0;
-
-for (Pedido pedido : pedidos) {
-
-    for (AsignacionPedido asignacion : pedido.asignaciones) {
-
-        asignaciones++;
-
-        if (asignacion.idDecision.isEmpty() || asignacion.idAlternativa.isEmpty()) {
-            sinDecision++;
-        }
-    }
-}
-
-// La politica fija no evalua alternativas: sus asignaciones no tienen decision porque no
-// hubo eleccion, y ahi la falta de identidad es el dato correcto (ADR-054).
-if (sinDecision > 0 && usaEvaluador()) {
-    error(
-        "C-06: " + sinDecision + " de " + asignaciones + " asignaciones decididas por el"
-        + " evaluador no tienen decision de origen. La trazabilidad esta cortada.");
-}
-
-if (sinDecision > 0) {
-    traceln(
-        "Auditoria de red: " + sinDecision + " de " + asignaciones + " asignaciones sin"
-        + " decision (politica fija, sin eleccion de alternativa).");
-}
-
-if (auditoria.filasDe(AuditoriaRed.ASIGNACIONES) != asignaciones) {
-    error(
-        "C-07: asignaciones_elegidas tiene "
-        + auditoria.filasDe(AuditoriaRed.ASIGNACIONES)
-        + " filas y el modelo tiene " + asignaciones + " asignaciones.");
-}
-
-// C-09: el importe de costos_eventos es el total de la campania, no una parte.
-if (registro.guardarDetalle) {
-
-    double sumaEventos = 0;
-
-    for (RegistroCostos.Cargo cargo : registro.detalle()) {
-        sumaEventos += cargo.importe;
-    }
-
-    if (Math.abs(sumaEventos - registro.total()) > 0.01) {
-        error(
-            "C-09: costos_eventos suma " + sumaEventos + " y el registro de la campania"
-            + " dice " + registro.total());
-    }
-
-    if (auditoria.filasDe(AuditoriaRed.COSTOS) != registro.detalle().size()) {
-        error(
-            "C-09: costos_eventos tiene " + auditoria.filasDe(AuditoriaRed.COSTOS)
-            + " filas y el registro tiene " + registro.detalle().size() + " cargos.");
-    }
-}
-
-// C-10: todo envio entregado dejo la secuencia completa de sus arcos. Sin la ultima etapa
-// el tiempo del envio no se puede reconstruir sumando arcos.
-long arcosEsperados = 0;
-
-for (String tipo : arcosAuditoria.keySet()) {
-    arcosEsperados += (long) arcosAuditoria.get(tipo)[0];
-}
-
-if (arcosEsperados != auditoria.filasDe(AuditoriaRed.ARCOS)) {
-    error(
-        "C-10: el agregado de arcos cuenta " + arcosEsperados + " y la tabla tiene "
-        + auditoria.filasDe(AuditoriaRed.ARCOS) + " filas.");
-}
-
-if (descuadresInventarioAuditoria > 0) {
-    error(
-        "C-12: " + descuadresInventarioAuditoria + " balances diarios de inventario no"
-        + " cerraron.");
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1786420000041</Id>
-					<Name><![CDATA[encabezadoCapacidadRecursos]]></Name>
-					<X>-300</X><Y>3780</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// snapshot_capacidad_recursos de ADR-064 es la tabla de capacidad de ADR-060: la ocupacion
-// por (recurso, sitio, dia) ya vive en una sola agenda y duplicarla en otra tabla obligaria
-// a reconciliar dos calendarios que pueden diferir. El encabezado es una funcion para que el
-// esquema publicado y el csv no puedan divergir.
-return "run_id,escenario,replica,dia,tipo_recurso,ubicacion,capacidad_nominal,"
-    + "reservada,consumida,liberada,ocupada,libre,cola,fecha";]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1786420000043</Id>
-					<Name><![CDATA[escribirEsquemaAuditoria]]></Name>
-					<X>-300</X><Y>3800</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Esquema de las tablas de auditoria: archivo, columnas y clave primaria de cada una. Se
-// genera desde los mismos encabezados que escriben los csv, asi que no puede quedar viejo:
-// si alguien agrega una columna, aparece aca sin tocar nada (ADR-064).
-String[] tablas = {
-    AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
-    AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD,
-    AuditoriaRed.ACUMULADOS
-};
-
-String[] archivos = {
-    AuditoriaRed.DECISIONES + ".csv", AuditoriaRed.ASIGNACIONES + ".csv",
-    AuditoriaRed.ARCOS + ".csv", AuditoriaRed.COSTOS + ".csv",
-    AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv",
-    AuditoriaRed.ACUMULADOS + ".csv"
-};
-
-String[] encabezados = {
-    RegistroDecisionAlternativa.encabezadoCsv(), AsignacionPedido.encabezadoCsv(),
-    RegistroEjecucionArco.encabezadoCsv(), encabezadoCostosEventos(),
-    SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos(),
-    encabezadoAcumuladosSitio()
-};
-
-String[] claves = {
-    "run_id|id_alternativa", "run_id|id_asignacion", "run_id|id_evento_arco",
-    "run_id|id_costo", "run_id|dia|ubicacion|producto",
-    "run_id|dia|tipo_recurso|ubicacion",
-    "run_id|tipo_ubicacion|ubicacion|indicador"
-};
-
-java.io.PrintWriter salida = null;
-
-try {
-    salida =
-        new java.io.PrintWriter(auditoria.directorio + "/esquema_auditoria.json", "UTF-8");
-
-    salida.println("{");
-    salida.println("  \"version_esquema\": \"" + AuditoriaRed.VERSION_ESQUEMA + "\",");
-    salida.println("  \"tablas\": [");
-
-    for (int i = 0; i < tablas.length; i++) {
-
-        salida.println("    {");
-        salida.println("      \"tabla\": \"" + tablas[i] + "\",");
-        salida.println("      \"archivo\": \"" + archivos[i] + "\",");
-
-        salida.print("      \"clave\": [");
-
-        String[] partes = claves[i].split("\\|");
-
-        for (int k = 0; k < partes.length; k++) {
-            salida.print((k == 0 ? "" : ", ") + "\"" + partes[k] + "\"");
-        }
-
-        salida.println("],");
-
-        String[] columnas = encabezados[i].split(",");
-
-        salida.println("      \"columnas\": [");
-
-        for (int j = 0; j < columnas.length; j++) {
-            salida.println(
-                "        \"" + columnas[j] + "\"" + (j == columnas.length - 1 ? "" : ","));
-        }
-
-        salida.println("      ]");
-        salida.println("    }" + (i == tablas.length - 1 ? "" : ","));
-    }
-
-    salida.println("  ]");
-    salida.println("}");
-
-} catch (java.io.IOException e) {
-    traceln("No se pudo escribir el esquema de auditoria: " + e.getMessage());
-
-} finally {
-
-    if (salida != null) {
-        salida.close();
-    }
-}]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
-					<ReturnType><![CDATA[String]]></ReturnType>
-					<Id>1786420000037</Id>
-					<Name><![CDATA[resumenAuditoriaRed]]></Name>
-					<X>-300</X><Y>3760</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Body><![CDATA[// Vista de lectura de la auditoria (ADR-064). Es un resumen, no un tablero con filtros: el
-// tablero se construye sobre los csv en otro proyecto, y PLE no exporta vistas.
-if (!auditoria.activa()) {
-    return "Auditoria de red: DESACTIVADA";
-}
-
-String texto =
-    "AUDITORIA DE RED · " + auditoria.nivel + " · run " + auditoria.runId
-    + "\n\nDECISIONES\n"
-    + "  rondas auditadas " + decisionesAuditadas
-    + " · alternativas elegidas " + alternativasElegidasAuditadas
-    + " · filas " + auditoria.filasDe(AuditoriaRed.DECISIONES)
-    + "\n  costo de la restriccion (mas barata no factible) USD "
-    + String.format("%,.0f", sobrecostoVsMasBarataAuditoria);
-
-texto += "\n\nMOTIVOS DE DESCARTE";
-
-for (String motivo : motivosAuditoria.keySet()) {
-    texto += "\n  " + motivo + " " + motivosAuditoria.get(motivo);
-}
-
-texto += "\n\nARCOS EJECUTADOS (real vs esperado, horas)";
-
-for (String tipo : arcosAuditoria.keySet()) {
-
-    double[] agregado = arcosAuditoria.get(tipo);
-
-    texto +=
-        "\n  " + tipo + " · " + (long) agregado[0] + " arcos · "
-        + String.format("%,.0f", agregado[1]) + " tn · "
-        + String.format("%,.1f", agregado[0] <= 0 ? 0 : agregado[2] / agregado[0]) + " h"
-        + " (esperado "
-        + String.format("%,.1f", agregado[0] <= 0 ? 0 : agregado[3] / agregado[0]) + " h)";
-}
-
-texto +=
-    "\n\nTABLAS\n  " + AuditoriaRed.INVENTARIO + " "
-    + auditoria.filasDe(AuditoriaRed.INVENTARIO)
-    + " filas · descuadres " + descuadresInventarioAuditoria
-    + "\n  " + AuditoriaRed.COSTOS + " " + auditoria.filasDe(AuditoriaRed.COSTOS) + " filas"
-    + "\n  " + AuditoriaRed.ARCOS + " " + auditoria.filasDe(AuditoriaRed.ARCOS) + " filas";
-
-return texto;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
-					<ReturnModificator>VOID</ReturnModificator>
-					<ReturnType><![CDATA[double]]></ReturnType>
-					<Id>1785849620001</Id>
-					<Name><![CDATA[registrarEtapaEnvio]]></Name>
-					<X>-300</X><Y>2900</Y>
-					<Label><X>10</X><Y>0</Y></Label>
-					<PublicFlag>false</PublicFlag>
-					<PresentationFlag>true</PresentationFlag>
-					<ShowLabel>true</ShowLabel>
-					<Parameter>
-						<Name><![CDATA[envio]]></Name>
-						<Type><![CDATA[ContenedorExportacion]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[bloque]]></Name>
-						<Type><![CDATA[String]]></Type>
-					</Parameter>
-					<Parameter>
-						<Name><![CDATA[horasEsperadas]]></Name>
-						<Type><![CDATA[double]]></Type>
-					</Parameter>
-					<Body><![CDATA[// C-05: cada envio declara en que bloque del flujo esta y cuanto deberia durar. Una
-// espera de recurso no tiene techo (horasEsperadas < 0); un Delay si (ADR-063).
-if (envio == null) {
-    return;
-}
-
-// El arco anterior se cierra antes de declarar el nuevo: recien al salir del bloque
-// existen la duracion real y el estado final (ADR-064). Los tres campos que ADR-063 puso
-// para C-05 son los mismos que describen el arco, asi que no hay una segunda etapa que
-// pueda quedar desincronizada de la que vigila C-05.
-cerrarArcoEnvio(envio);
-
-// El tramo cargado hacia la terminal es el unico movimiento del envio que la vista dibuja:
-// el resto de los bloques son operaciones dentro de un sitio o el vacio de vuelta.
-if (
-    "viajarPuerto".equals(envio.bloqueActual)
-    || "viajarTerminalGranel".equals(envio.bloqueActual)
-) {
-    redVisual.registrarFlujoVisual(
-        envio.idSitioOrigen,
-        envio.pedido == null ? "" : envio.pedido.puertoSalida.idUbicacion,
-        envio.toneladas);
-}
-
-envio.bloqueActual = bloque;
-envio.diaEntradaBloque = time();
-envio.horasEsperadasBloque = horasEsperadas;]]></Body>
-				</Function>
-				<Function AccessType="default" StaticFunction="false">
 					<ReturnModificator>RETURNS_VALUE</ReturnModificator>
 					<ReturnType><![CDATA[String[]]]></ReturnType>
 					<Id>1794300000030</Id>
@@ -9030,7 +7286,7 @@ envio.diaEntrega = fechaEntrega;
 envio.diaCargosCierre = diaCampania();
 
 // El envio ya no esta en ningun bloque del flujo (C-05, ADR-063).
-cerrarArcoEnvio(envio);
+registroAuditoria.cerrarArcoEnvio(envio);
 
 envio.bloqueActual = "";
 envio.diaEntradaBloque = -1;
@@ -10855,7 +9111,7 @@ while (
     java.util.List<AlternativaCircuito> alternativas =
         generarAlternativas(pedido);
 
-    etiquetarAlternativas(idDecisionActual, alternativas);
+    registroAuditoria.etiquetarAlternativas(idDecisionActual, alternativas);
 
     java.util.List<AlternativaCircuito> ranking =
         ordenarAlternativas(pedido, alternativas);
@@ -10890,7 +9146,7 @@ while (
 
     idAlternativaActual = "";
 
-    registrarDecisionRonda(
+    registroAuditoria.registrarDecisionRonda(
         pedido, idDecisionActual, vueltas, alternativas, ranking, ejecutada, tomadas,
         saldoAntes);
 
@@ -14081,7 +12337,7 @@ exportarAsignacionesCapacidad("resultados/asignaciones_capacidad.csv");]]></Body
 try {
     salida = new java.io.PrintWriter(ruta, "UTF-8");
 
-    salida.println(encabezadoCapacidadRecursos());
+    salida.println(registroAuditoria.encabezadoCapacidadRecursos());
 
     int ultimoDia = ultimoDiaConCapacidad();
 
@@ -15006,7 +13262,7 @@ viaje.stockIngresadoDestino = true;
 
 // El viaje ya recorrio el arco: sale del origen al salir y entra al destino al llegar
 // (ADR-061), asi que la duracion real existe recien aca (ADR-064).
-registrarArcoViajeProducto(viaje);
+registroAuditoria.registrarArcoViajeProducto(viaje);
 redVisual.registrarFlujoVisual(viaje.origen, viaje.destino, viaje.toneladas);
 
 Deposito destino = buscarDeposito(viaje.destino);
@@ -16562,7 +14818,7 @@ alternativa.contenedores =
 						<Parameter>
 							<Name><![CDATA[onEnter]]></Name>
 							<Value Class="CodeValue">
-								<Code><![CDATA[registrarEtapaEnvio((ContenedorExportacion) agent, "colaCamiones", -1);]]></Code>
+								<Code><![CDATA[registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "colaCamiones", -1);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -16952,7 +15208,7 @@ alternativa.contenedores =
 envio.estado =
     EstadoContenedor.EN_TRANSITO_VACIO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "viajarVacioAlOrigen", ((ContenedorExportacion) agent).tiempoViajeVacioHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "viajarVacioAlOrigen", ((ContenedorExportacion) agent).tiempoViajeVacioHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17050,7 +15306,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "viajarVacioAlOrigen", ((Cont
 // no existe fisicamente; se arma en la terminal.
 envio.estadoEnvio = EstadoEnvio.CARGANDO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "cargarGranel", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "cargarGranel", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17146,7 +15402,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "cargarGranel", ((ContenedorE
 
 envio.estadoEnvio = EstadoEnvio.EN_TRANSITO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "viajarTerminalGranel", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "viajarTerminalGranel", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17240,7 +15496,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "viajarTerminalGranel", ((Con
 							<Value Class="CodeValue">
 								<Code><![CDATA[registrarIngresoTerminal((ContenedorExportacion) agent);
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "descargarTerminal", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "descargarTerminal", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17339,7 +15595,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "descargarTerminal", ((Conten
 envio.estado =
     EstadoContenedor.CONSOLIDANDO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "cargarCamion", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "cargarCamion", ((ContenedorExportacion) agent).tiempoCargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17439,7 +15695,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "cargarCamion", ((ContenedorE
 envio.estado =
     EstadoContenedor.EN_TRANSITO_CARGADO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "viajarPuerto", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "viajarPuerto", ((ContenedorExportacion) agent).tiempoViajeIdaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17533,7 +15789,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "viajarPuerto", ((ContenedorE
 							<Value Class="CodeValue">
 								<Code><![CDATA[registrarIngresoTerminal((ContenedorExportacion) agent);
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "descargarPuerto", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "descargarPuerto", ((ContenedorExportacion) agent).tiempoDescargaHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -17635,7 +15891,7 @@ registrarEtapaEnvio((ContenedorExportacion) agent, "descargarPuerto", ((Contened
 envio.estadoEnvio =
     EstadoEnvio.CONSOLIDANDO;
 
-registrarEtapaEnvio((ContenedorExportacion) agent, "consolidarCarga", ((ContenedorExportacion) agent).tiempoConsolidacionHoras);]]></Code>
+registroAuditoria.registrarEtapaEnvio((ContenedorExportacion) agent, "consolidarCarga", ((ContenedorExportacion) agent).tiempoConsolidacionHoras);]]></Code>
 							</Value>
 						</Parameter>
 						<Parameter>
@@ -19176,9 +17432,9 @@ if (!retirado) {
 					<Rotation>0.0</Rotation>
 					<Color>-16777216</Color>
 					<Text><![CDATA[text]]></Text>
-					<TextCode><![CDATA["Depósitos: " + round(sumaDepositos(d -> d.toneladasConsolidadas)) + " tn · "
-+ round(sumaDepositos(d -> d.contenedoresConsolidados)) + " cont. · USD "
-+ round(sumaDepositos(d -> d.costoConsolidacionAcumulado))]]></TextCode>
+					<TextCode><![CDATA["Depósitos: " + round(registroAuditoria.sumaDepositos(d -> d.toneladasConsolidadas)) + " tn · "
++ round(registroAuditoria.sumaDepositos(d -> d.contenedoresConsolidados)) + " cont. · USD "
++ round(registroAuditoria.sumaDepositos(d -> d.costoConsolidacionAcumulado))]]></TextCode>
 					<Font>
 						<Name>SansSerif</Name>
 						<Size>10</Size>
@@ -19200,8 +17456,8 @@ if (!retirado) {
 					<Rotation>0.0</Rotation>
 					<Color>-16777216</Color>
 					<Text><![CDATA[text]]></Text>
-					<TextCode><![CDATA["Cross dock en depósitos: " + round(sumaDepositos(d -> d.contenedoresCrossDock))
-+ " cont. · USD " + round(sumaDepositos(d -> d.costoCrossDockAcumulado))]]></TextCode>
+					<TextCode><![CDATA["Cross dock en depósitos: " + round(registroAuditoria.sumaDepositos(d -> d.contenedoresCrossDock))
++ " cont. · USD " + round(registroAuditoria.sumaDepositos(d -> d.costoCrossDockAcumulado))]]></TextCode>
 					<Font>
 						<Name>SansSerif</Name>
 						<Size>10</Size>
@@ -19223,8 +17479,8 @@ if (!retirado) {
 					<Rotation>0.0</Rotation>
 					<Color>-16777216</Color>
 					<Text><![CDATA[text]]></Text>
-					<TextCode><![CDATA["Terminales: " + round(sumaTerminales(t -> t.toneladasConsolidadas)) + " tn · USD "
-+ round(sumaTerminales(t -> t.costoConsolidacionAcumulado))]]></TextCode>
+					<TextCode><![CDATA["Terminales: " + round(registroAuditoria.sumaTerminales(t -> t.toneladasConsolidadas)) + " tn · USD "
++ round(registroAuditoria.sumaTerminales(t -> t.costoConsolidacionAcumulado))]]></TextCode>
 					<Font>
 						<Name>SansSerif</Name>
 						<Size>10</Size>
@@ -24845,7 +23101,7 @@ if (capacidadTon <= 0 && main != null && material != null && !material.isEmpty()
 			<CustomGeneratorCode>new Random()</CustomGeneratorCode>
 			<AfterSimulationRunCode><![CDATA[// Cierre de la auditoria de red (ADR-064): la corrida sigue moviendo envios despues del
 // ultimo paso diario, asi que las tablas se cierran cuando la corrida termina.
-root.cerrarAuditoriaRed();]]></AfterSimulationRunCode>
+root.registroAuditoria.cerrarAuditoriaRed();]]></AfterSimulationRunCode>
 			<SeedValue>1</SeedValue>
 			<SelectionModeForSimultaneousEvents>LIFO</SelectionModeForSimultaneousEvents>
 			<VmArgs><![CDATA[]]></VmArgs>
@@ -25278,7 +23534,7 @@ String recomendaciones() {
 			<CustomGeneratorCode>new Random()</CustomGeneratorCode>
 			<AfterSimulationRunCode><![CDATA[// Cierra las tablas de auditoria de esta corrida (ADR-064). En el barrido el nivel es
 // DESACTIVADA y no hace nada; si se activa, cada corrida anexa sus filas con su run_id.
-root.cerrarAuditoriaRed();
+root.registroAuditoria.cerrarAuditoriaRed();
 
 // Antes de leer un KPI de costo, el registro tiene que cerrar contra los
 // acumuladores del modelo (ADR-052).
@@ -25971,6 +24227,1316 @@ for (int k = 0; k < KPIS.length; k++) {
 	<JavaClasses>
 		<!--   =========   Java Class   ========  -->
 		<JavaClass>
+			<Id>1797000000031</Id>
+			<Name><![CDATA[RegistroAuditoria]]></Name>
+			<Text><![CDATA[/**
+ * Registro y exportacion de la auditoria de red (ADR-070, ADR-078): arma las filas de decisiones,
+ * arcos, costos e inventario, las entrega a AuditoriaRed y escribe manifiesto, esquema y
+ * acumulados al cierre. No decide nada: lee el estado del modelo.
+ */
+public class RegistroAuditoria implements java.io.Serializable {
+
+	private static final long serialVersionUID = 1L;
+
+	private final Main modelo;
+
+	public long secuenciaArcoAuditoria = 0;
+	public java.util.LinkedHashMap<String, Double> stockInicialDelDia = new java.util.LinkedHashMap<String, Double>();
+	public java.util.LinkedHashMap<String, Long> motivosAuditoria = new java.util.LinkedHashMap<String, Long>();
+	public java.util.LinkedHashMap<String, double[]> arcosAuditoria = new java.util.LinkedHashMap<String, double[]>();
+	public java.util.LinkedHashMap<String, Double> costoRealPorAsignacion = new java.util.LinkedHashMap<String, Double>();
+	public int descuadresInventarioAuditoria = 0;
+	public long decisionesAuditadas = 0;
+	public long alternativasElegidasAuditadas = 0;
+	public double sobrecostoVsMasBarataAuditoria = 0;
+
+	public RegistroAuditoria(Main modelo) {
+		this.modelo = modelo;
+	}
+
+	public void abrirAuditoriaRed() {
+		// ADR-064: abre las tablas de auditoria de la corrida. El nivel es del escenario: en el
+		// barrido son mil corridas y la auditoria completa escribe decenas de miles de filas por
+		// corrida, asi que el default es DESACTIVADA y el modelo decide igual con auditoria o sin
+		// ella (V-AUD-10).
+		modelo.auditoria.nivel = modelo.nivelAuditoriaRed;
+
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		// run_id es la clave que hace que dos corridas puedan convivir en la misma tabla. Es
+		// deterministico a proposito: dos corridas iguales tienen que dar tablas iguales.
+		modelo.auditoria.runId = modelo.idEscenario + "-R" + modelo.replica;
+
+		modelo.auditoria.directorio = "resultados";
+
+		new java.io.File(modelo.auditoria.directorio).mkdirs();
+
+		modelo.auditoria.abrir(AuditoriaRed.DECISIONES, RegistroDecisionAlternativa.encabezadoCsv());
+		modelo.auditoria.abrir(AuditoriaRed.ASIGNACIONES, AsignacionPedido.encabezadoCsv());
+		modelo.auditoria.abrir(AuditoriaRed.ARCOS, RegistroEjecucionArco.encabezadoCsv());
+		modelo.auditoria.abrir(AuditoriaRed.COSTOS, encabezadoCostosEventos());
+		modelo.auditoria.abrir(AuditoriaRed.INVENTARIO, SnapshotInventario.encabezadoCsv());
+	}
+
+	public String encabezadoCostosEventos() {
+		// Encabezado de costos_eventos. La tabla es una vista de RegistroCostos y no una segunda
+		// lista de cargos: si fueran dos fuentes, reconciliarlas solo probaria que dos
+		// exportaciones coinciden, no que el modelo cobro una sola vez (ADR-064).
+		return "run_id,escenario,replica,id_costo,dia,dia_campania,tipo_contable,categoria,"
+		    + "codigo_pedido,id_asignacion,id_decision,id_contenedor,id_lote,producto,material,circuito,"
+		    + "origen,destino,sitio,proveedor,unidad,cantidad,tarifa,importe_usd,id_operacion,"
+		    + "alcance,es_incremental,motivo,fecha";
+	}
+
+	public void exportarCostosEventos() {
+		// costos_eventos sale del mismo registro que paga la campania (ADR-052). La asignacion y la
+		// decision no se guardan en el cargo: se resuelven aca por el contenedor, que ya lleva
+		// idAsignacionPedido. Un cargo del lote (almacenaje, IN, flete de guarda) no pertenece a
+		// ninguna asignacion y su alcance queda declarado como LOTE en vez de repartirse.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		costoRealPorAsignacion.clear();
+
+		if (!modelo.registro.guardarDetalle) {
+		    modelo.traceln(
+		        "Auditoria de red: el registro de costos corre sin detalle, costos_eventos"
+		        + " queda vacio y asignaciones_elegidas informa costo real cero.");
+		    return;
+		}
+
+		java.util.LinkedHashMap<String, String> asignacionDeContenedor =
+		    new java.util.LinkedHashMap<String, String>();
+
+		java.util.LinkedHashMap<String, String> materialDeContenedor =
+		    new java.util.LinkedHashMap<String, String>();
+
+		java.util.LinkedHashMap<String, String> decisionDeAsignacion =
+		    new java.util.LinkedHashMap<String, String>();
+
+		java.util.LinkedHashMap<String, Double> diaDecisionDePedido =
+		    new java.util.LinkedHashMap<String, Double>();
+
+		// Material por lote (ADR-067/071): el cargo solo lleva idLote, asi que el material se
+		// resuelve aca contra el agente, igual que la asignacion se resuelve contra el contenedor.
+		java.util.LinkedHashMap<String, String> materialDeLote =
+		    new java.util.LinkedHashMap<String, String>();
+
+		for (LoteProducto lote : modelo.lotes) {
+		    materialDeLote.put("" + lote.idLote, lote.material);
+		}
+
+		for (Pedido pedido : modelo.pedidos) {
+
+		    for (AsignacionPedido asignacion : pedido.asignaciones) {
+
+		        decisionDeAsignacion.put(asignacion.idAsignacion, asignacion.idDecision);
+
+		        Double primera = diaDecisionDePedido.get(pedido.codigoPedido);
+
+		        if (primera == null || asignacion.diaAsignacion < primera) {
+		            diaDecisionDePedido.put(pedido.codigoPedido, asignacion.diaAsignacion);
+		        }
+		    }
+
+		    for (ContenedorExportacion contenedor : pedido.contenedores) {
+		        asignacionDeContenedor.put(
+		            contenedor.idContenedor, contenedor.idAsignacionPedido);
+		        materialDeContenedor.put(
+		            contenedor.idContenedor, contenedor.material);
+		    }
+		}
+
+		for (RegistroCostos.Cargo cargo : modelo.registro.detalle()) {
+
+		    String idAsignacion =
+		        cargo.codigoContenedor == null || cargo.codigoContenedor.isEmpty()
+		        ? ""
+		        : asignacionDeContenedor.get(cargo.codigoContenedor);
+
+		    if (idAsignacion == null) {
+		        idAsignacion = "";
+		    }
+
+		    // Material del cargo (ADR-067/071): por contenedor si es un cargo de contenedor, si no
+		    // por lote (almacenaje, IN, flete de guarda). Un cargo de alcance RED (oportunidad del
+		    // frio propio, penalidad de sobrecarga) no tiene material: es de toda la red.
+		    String material =
+		        cargo.codigoContenedor != null && !cargo.codigoContenedor.isEmpty()
+		        ? materialDeContenedor.get(cargo.codigoContenedor)
+		        : (cargo.idLote != null && !cargo.idLote.isEmpty()
+		            ? materialDeLote.get(cargo.idLote)
+		            : null);
+
+		    if (material == null) {
+		        material = "";
+		    }
+
+		    String idDecision =
+		        idAsignacion.isEmpty() ? "" : decisionDeAsignacion.get(idAsignacion);
+
+		    if (idDecision == null) {
+		        idDecision = "";
+		    }
+
+		    String alcance =
+		        !idAsignacion.isEmpty()
+		        ? "CONTENEDOR"
+		        : (cargo.codigoPedido != null && !cargo.codigoPedido.isEmpty()
+		            ? "PEDIDO"
+		            : (cargo.idLote != null && !cargo.idLote.isEmpty() ? "LOTE" : "RED"));
+
+		    // Incremental es el cargo devengado desde que el pedido comprometio producto: antes de
+		    // esa fecha el costo existia igual y el evaluador lo trata como hundido (ADR-054).
+		    Double diaDecision =
+		        cargo.codigoPedido == null ? null : diaDecisionDePedido.get(cargo.codigoPedido);
+
+		    boolean incremental =
+		        diaDecision != null && cargo.dia >= diaDecision.doubleValue() - 0.0001;
+
+		    if (!idAsignacion.isEmpty()) {
+
+		        Double acumulado = costoRealPorAsignacion.get(idAsignacion);
+
+		        costoRealPorAsignacion.put(
+		            idAsignacion,
+		            (acumulado == null ? 0 : acumulado.doubleValue()) + cargo.importe);
+		    }
+
+		    modelo.auditoria.escribir(
+		        AuditoriaRed.COSTOS,
+		        AuditoriaRed.txt(modelo.auditoria.runId) + "," + AuditoriaRed.txt(modelo.idEscenario) + ","
+		        + AuditoriaRed.ent(modelo.replica) + "," + AuditoriaRed.ent(cargo.id) + ","
+		        + AuditoriaRed.num(cargo.dia) + "," + AuditoriaRed.ent((long) Math.floor(cargo.dia))
+		        + "," + AuditoriaRed.txt("" + cargo.tipo) + ","
+		        + AuditoriaRed.txt("" + cargo.categoria) + ","
+		        + AuditoriaRed.txt(cargo.codigoPedido) + "," + AuditoriaRed.txt(idAsignacion) + ","
+		        + AuditoriaRed.txt(idDecision) + "," + AuditoriaRed.txt(cargo.codigoContenedor) + ","
+		        + AuditoriaRed.txt(cargo.idLote) + "," + AuditoriaRed.txt("" + cargo.producto) + ","
+		        + AuditoriaRed.txt(material) + ","
+		        + AuditoriaRed.txt("" + cargo.estrategia) + "," + AuditoriaRed.txt(cargo.origen) + ","
+		        + AuditoriaRed.txt(cargo.destino) + "," + AuditoriaRed.txt(cargo.sitio) + ","
+		        + AuditoriaRed.txt(cargo.proveedor) + "," + AuditoriaRed.txt("" + cargo.unidad) + ","
+		        + AuditoriaRed.num(cargo.cantidad) + "," + AuditoriaRed.num(cargo.tarifa) + ","
+		        + AuditoriaRed.num(cargo.importe) + "," + AuditoriaRed.txt(cargo.idOperacion) + ","
+		        + AuditoriaRed.txt(alcance) + "," + AuditoriaRed.si(incremental) + ","
+		        + AuditoriaRed.txt(cargo.motivo) + ","
+		        + AuditoriaRed.txt(AuditoriaRed.fecha(Math.floor(cargo.dia))));
+		}
+	}
+
+	public void exportarAsignacionesElegidas() {
+		// asignaciones_elegidas sale de AsignacionPedido, que ya es la unidad de compromiso del
+		// pedido (ADR-055): no hay una lista paralela de asignaciones auditadas que pueda quedar
+		// desincronizada. Se escribe al cierre porque el ciclo real y el costo recien existen ahi.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		for (Pedido pedido : modelo.pedidos) {
+
+		    for (AsignacionPedido asignacion : pedido.asignaciones) {
+
+		        int creados = 0;
+		        int entregados = 0;
+
+		        for (ContenedorExportacion contenedor : pedido.contenedores) {
+
+		            if (!asignacion.idAsignacion.equals(contenedor.idAsignacionPedido)) {
+		                continue;
+		            }
+
+		            creados++;
+
+		            if (contenedor.estado == EstadoContenedor.EXPORTADO) {
+		                entregados++;
+		            }
+		        }
+
+		        Double costoReal = costoRealPorAsignacion.get(asignacion.idAsignacion);
+
+		        modelo.auditoria.escribir(
+		            AuditoriaRed.ASIGNACIONES,
+		            asignacion.toCsv(
+		                modelo.auditoria.runId, modelo.idEscenario, modelo.replica,
+		                costoReal == null ? 0 : costoReal.doubleValue(),
+		                creados, entregados));
+		    }
+		}
+	}
+
+	public void cerrarAuditoriaRed() {
+		// Cierre de la auditoria: las tablas que solo existen al final (asignaciones y costos), las
+		// reconciliaciones y el manifiesto que el tablero web va a leer para saber que hay. Corre al
+		// terminar la corrida y no el ultimo dia de campania: el flujo sigue moviendo envios despues
+		// del ultimo paso diario y esos arcos tambien son hechos de la corrida.
+		if (!modelo.auditoria.activa() || modelo.auditoria.cerrada) {
+		    return;
+		}
+
+		exportarCostosEventos();
+		exportarAsignacionesElegidas();
+		exportarAcumuladosSitio();
+		reconciliarAuditoriaRed();
+		escribirManifiestoAuditoria();
+		escribirEsquemaAuditoria();
+
+		modelo.auditoria.cerrar();
+
+		modelo.traceln(resumenAuditoriaRed());
+		modelo.traceln(modelo.auditoria.resumen());
+	}
+
+	public String encabezadoAcumuladosSitio() {
+		// Acumulados de campania por sitio (MOD_Revision_Agentes_Logica_Codigo, D2). Formato largo:
+		// un indicador nuevo es una fila mas, no una columna, y el esquema del tablero no cambia.
+		return "run_id,escenario,replica,tipo_ubicacion,ubicacion,indicador,valor";
+	}
+
+	public void exportarAcumuladosSitio() {
+		// Consolidacion y cross dock por planta, deposito y terminal, y rebalanceo de la red: son
+		// contadores de cierre que no viven en las siete tablas de auditoria. Se escriben al final de
+		// la corrida, en una tabla aparte, para no tocar las siete tablas de la linea base.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		modelo.auditoria.abrir(AuditoriaRed.ACUMULADOS, encabezadoAcumuladosSitio());
+
+		escribirAcumulado("PLANTA", "PLANTA", "toneladas_consolidadas", modelo.planta.toneladasConsolidadas);
+		escribirAcumulado("PLANTA", "PLANTA", "contenedores_consolidados", modelo.planta.contenedoresConsolidados);
+		escribirAcumulado("PLANTA", "PLANTA", "costo_consolidacion_usd", modelo.planta.costoConsolidacionAcumulado);
+
+		for (Deposito deposito : modelo.depositos) {
+		    String id = deposito.idUbicacion;
+
+		    escribirAcumulado("DEPOSITO", id, "toneladas_consolidadas", deposito.toneladasConsolidadas);
+		    escribirAcumulado("DEPOSITO", id, "contenedores_consolidados", deposito.contenedoresConsolidados);
+		    escribirAcumulado("DEPOSITO", id, "costo_consolidacion_usd", deposito.costoConsolidacionAcumulado);
+		    escribirAcumulado("DEPOSITO", id, "contenedores_cross_dock", deposito.contenedoresCrossDock);
+		    escribirAcumulado("DEPOSITO", id, "costo_cross_dock_usd", deposito.costoCrossDockAcumulado);
+		}
+
+		for (Terminal terminal : modelo.terminales) {
+		    String id = terminal.idUbicacion;
+
+		    escribirAcumulado("TERMINAL", id, "toneladas_consolidadas", terminal.toneladasConsolidadas);
+		    escribirAcumulado("TERMINAL", id, "costo_consolidacion_usd", terminal.costoConsolidacionAcumulado);
+		}
+
+		escribirAcumulado("RED", "RED", "toneladas_rebalanceadas_entre_depositos",
+		    modelo.toneladasRebalanceadasEntreDepositos);
+		escribirAcumulado("RED", "RED", "rebalanceos_sin_destino", modelo.rebalanceosSinDestino);
+	}
+
+	public void escribirAcumulado(String tipoUbicacion, String ubicacion, String indicador, double valor) {
+		modelo.auditoria.escribir(
+		    AuditoriaRed.ACUMULADOS,
+		    modelo.auditoria.runId + "," + modelo.idEscenario + "," + modelo.replica + "," + tipoUbicacion + ","
+		        + ubicacion + "," + indicador + "," + AuditoriaRed.num(valor));
+	}
+
+	public double sumaDepositos(java.util.function.ToDoubleFunction<Deposito> valor) {
+		double total = 0;
+
+		for (Deposito deposito : modelo.depositos) {
+		    total += valor.applyAsDouble(deposito);
+		}
+
+		return total;
+	}
+
+	public double sumaTerminales(java.util.function.ToDoubleFunction<Terminal> valor) {
+		double total = 0;
+
+		for (Terminal terminal : modelo.terminales) {
+		    total += valor.applyAsDouble(terminal);
+		}
+
+		return total;
+	}
+
+	public void escribirManifiestoAuditoria() {
+		// Manifiesto de la corrida: que tablas hay, cuantas filas y con que claves se unen. Lo
+		// escribe el modelo y no un documento aparte para que el esquema no pueda quedar viejo: el
+		// tablero web lee esto, no una convencion.
+		java.io.PrintWriter salida = null;
+
+		try {
+		    salida =
+		        new java.io.PrintWriter(
+		            modelo.auditoria.directorio + "/manifiesto_auditoria_" + modelo.auditoria.runId + ".json",
+		            "UTF-8");
+
+		    salida.println("{");
+		    salida.println("  \"run_id\": \"" + modelo.auditoria.runId + "\",");
+		    salida.println("  \"version_esquema\": \"" + AuditoriaRed.VERSION_ESQUEMA + "\",");
+		    salida.println("  \"escenario\": \"" + modelo.idEscenario + "\",");
+		    salida.println("  \"replica\": " + modelo.replica + ",");
+		    salida.println("  \"nivel_auditoria\": \"" + modelo.auditoria.nivel + "\",");
+		    salida.println("  \"duracion_campania_dias\": " + modelo.duracionCampaniaDias + ",");
+		    salida.println(
+		        "  \"fecha_inicio_campania\": \"" + modelo.fechaInicioCampaniaEfectiva + "\",");
+		    salida.println("  \"generado\": \"" + new java.util.Date() + "\",");
+		    salida.println("  \"tablas\": {");
+
+		    String[] tablas = {
+		        AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
+		        AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.ACUMULADOS
+		    };
+
+		    for (int i = 0; i < tablas.length; i++) {
+		        salida.println(
+		            "    \"" + tablas[i] + "\": {\"archivo\": \"" + tablas[i] + ".csv\","
+		            + " \"filas\": " + modelo.auditoria.filasDe(tablas[i]) + "},");
+		    }
+
+		    salida.println(
+		        "    \"" + AuditoriaRed.CAPACIDAD + "\": {\"archivo\":"
+		        + " \"capacidad_por_dia.csv\", \"filas\": -1}");
+
+		    salida.println("  },");
+		    salida.println("  \"claves\": {");
+		    salida.println("    \"decisiones_alternativas\": [\"run_id\", \"id_alternativa\"],");
+		    salida.println("    \"asignaciones_elegidas\": [\"run_id\", \"id_asignacion\"],");
+		    salida.println("    \"ejecucion_arcos\": [\"run_id\", \"id_evento_arco\"],");
+		    salida.println("    \"costos_eventos\": [\"run_id\", \"id_costo\"],");
+		    salida.println(
+		        "    \"acumulados_sitio\": [\"run_id\", \"tipo_ubicacion\", \"ubicacion\","
+		        + " \"indicador\"],");
+		    salida.println(
+		        "    \"snapshot_inventario\": [\"run_id\", \"dia\", \"ubicacion\","
+		        + " \"producto\"],");
+		    salida.println(
+		        "    \"snapshot_capacidad_recursos\": [\"run_id\", \"dia\","
+		        + " \"tipo_recurso\", \"ubicacion\"]");
+		    salida.println("  }");
+		    salida.println("}");
+
+		} catch (java.io.IOException e) {
+		    modelo.traceln("No se pudo escribir el manifiesto de auditoria: " + e.getMessage());
+
+		} finally {
+
+		    if (salida != null) {
+		        salida.close();
+		    }
+		}
+	}
+
+	public void fotografiarStockInicialDelDia() {
+		// Stock de cada nodo antes de que el dia haga nada. Sin esta foto el balance diario se
+		// derivaria del propio stock final y C-12 no podria fallar nunca (ADR-064).
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		stockInicialDelDia.clear();
+
+		modelo.inventario.reiniciarFlujoDia();
+
+		for (TipoProducto producto : TipoProducto.values()) {
+
+		    stockInicialDelDia.put(
+		        "PLANTA|" + producto, modelo.inventario.stock("PLANTA", producto));
+
+		    for (Deposito deposito : modelo.depositos) {
+		        stockInicialDelDia.put(
+		            deposito.idUbicacion + "|" + producto,
+		            modelo.inventario.stock(deposito.idUbicacion, producto));
+		    }
+
+		    for (Terminal terminal : modelo.terminales) {
+		        stockInicialDelDia.put(
+		            terminal.idUbicacion + "|" + producto,
+		            modelo.inventario.stock(terminal.idUbicacion, producto));
+		    }
+		}
+	}
+
+	public void tomarSnapshotInventarioDelDia() {
+		// Foto diaria del inventario por nodo y producto, con el balance del dia (C-12):
+		//
+		//     stock inicial + ingresos - egresos = stock final
+		//
+		// validarInventario() ya verificaba el total de la red; esto lo verifica por nodo, que es
+		// donde se ve un deposito lleno o un nodo que pierde producto.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		int dia = modelo.diaCampania();
+
+		for (TipoProducto producto : TipoProducto.values()) {
+
+		    for (int i = 0; i <= modelo.depositos.size() + modelo.terminales.size(); i++) {
+
+		        String idUbicacion;
+		        String tipoUbicacion;
+		        double capacidad;
+		        double costoTnDia;
+
+		        if (i == 0) {
+		            idUbicacion = "PLANTA";
+		            tipoUbicacion = "PLANTA";
+		            capacidad = modelo.planta.getCapacidad(producto);
+		            costoTnDia = 0;
+
+		        } else if (i <= modelo.depositos.size()) {
+		            Deposito deposito = modelo.depositos.get(i - 1);
+		            idUbicacion = deposito.idUbicacion;
+		            tipoUbicacion = "DEPOSITO";
+		            capacidad = deposito.getCapacidad(producto);
+		            costoTnDia = deposito.getTarifaAlmacenamiento(producto);
+
+		        } else {
+		            Terminal terminal = modelo.terminales.get(i - 1 - modelo.depositos.size());
+		            idUbicacion = terminal.idUbicacion;
+		            tipoUbicacion = "TERMINAL";
+		            capacidad = 0;
+		            costoTnDia = 0;
+		        }
+
+		        double stock = modelo.inventario.stock(idUbicacion, producto);
+		        double ingresos = modelo.inventario.ingresosDia(idUbicacion, producto);
+		        double egresos = modelo.inventario.egresosDia(idUbicacion, producto);
+
+		        Double inicial = stockInicialDelDia.get(idUbicacion + "|" + producto);
+
+		        if (stock <= 0.0001 && ingresos <= 0.0001 && egresos <= 0.0001) {
+		            continue;
+		        }
+
+		        SnapshotInventario fila = new SnapshotInventario();
+
+		        fila.runId = modelo.auditoria.runId;
+		        fila.escenario = modelo.idEscenario;
+		        fila.replica = modelo.replica;
+		        fila.dia = dia;
+		        fila.ubicacion = idUbicacion;
+		        fila.tipoUbicacion = tipoUbicacion;
+		        fila.producto = "" + producto;
+		        fila.capacidadTn = capacidad;
+		        fila.stockInicialDiaTn = inicial == null ? 0 : inicial.doubleValue();
+		        fila.stockFisicoTn = stock;
+		        fila.stockLibreTn = modelo.inventario.libre(idUbicacion, producto);
+		        fila.stockReservadoPedidosTn = modelo.inventario.reservado(idUbicacion, producto);
+		        fila.stockEnTransitoEntradaTn = modelo.toneladasEnTransitoHacia(idUbicacion, producto);
+		        fila.ingresosDiaTn = ingresos;
+		        fila.egresosDiaTn = egresos;
+		        fila.produccionDiaTn =
+		            "PLANTA".equals(idUbicacion) ? modelo.datos.produccionDelDia(dia, producto) : 0;
+		        fila.ocupacionPct = capacidad <= 0 ? 0 : 100.0 * stock / capacidad;
+		        fila.costoAlmacenajeDiaUsd = stock * costoTnDia;
+		        fila.lotesAbiertos = modelo.inventario.cantidadLotes(idUbicacion, producto);
+
+		        double masAntiguo = 0;
+		        double sumaDias = 0;
+		        double sumaTn = 0;
+
+		        for (Capa capa : modelo.inventario.fifo(idUbicacion, producto)) {
+		            double antiguedad = Math.max(0, modelo.time() - capa.diaIngreso);
+		            masAntiguo = Math.max(masAntiguo, antiguedad);
+		            sumaDias += antiguedad * capa.toneladas;
+		            sumaTn += capa.toneladas;
+		        }
+
+		        fila.loteMasAntiguoDias = masAntiguo;
+		        fila.diasStockPromedio = sumaTn <= 0.0001 ? 0 : sumaDias / sumaTn;
+
+		        // El viaje reserva su carga en el origen con clave VIAJE| (ADR-061): lo que ya esta
+		        // comprometido para salir no es stock libre del nodo.
+		        fila.stockReservadoViajesTn = 0;
+		        fila.stockEnTransitoSalidaTn = 0;
+
+		        for (ViajeProducto viaje : modelo.viajesProducto) {
+
+		            if (viaje.producto != producto) {
+		                continue;
+		            }
+
+		            if (viaje.origen.equals(idUbicacion) && !viaje.stockRetiradoOrigen && viaje.vivo()) {
+		                fila.stockReservadoViajesTn += viaje.toneladas;
+		            }
+
+		            if (viaje.origen.equals(idUbicacion) && viaje.enTransito()) {
+		                fila.stockEnTransitoSalidaTn += viaje.toneladas;
+		            }
+		        }
+
+		        if (Math.abs(fila.descuadre()) > 0.001) {
+		            descuadresInventarioAuditoria++;
+		            modelo.error(
+		                "C-12: el balance de " + idUbicacion + " " + producto + " el dia " + dia
+		                + " no cierra: inicial " + fila.stockInicialDiaTn
+		                + " + ingresos " + fila.ingresosDiaTn
+		                + " - egresos " + fila.egresosDiaTn
+		                + " != final " + fila.stockFisicoTn);
+		        }
+
+		        modelo.auditoria.escribir(AuditoriaRed.INVENTARIO, fila.toCsv());
+		    }
+		}
+	}
+
+	public void etiquetarAlternativas(String idDecision, java.util.List<AlternativaCircuito> alternativas) {
+		// Identidad de cada alternativa de la ronda (ADR-064). Se etiqueta despues de generarlas y
+		// antes de ejecutar, asi la asignacion puede apuntar a la alternativa exacta que la creo.
+		for (int i = 0; i < alternativas.size(); i++) {
+		    alternativas.get(i).idAlternativa = idDecision + "-A" + (i + 1);
+		}
+	}
+
+	public double[] componentesCicloFisico(Pedido pedido, String idOrigen, EstrategiaLogistica circuito, boolean esCrossDock, double toneladas) {
+		// Las mismas componentes que suma horasCicloFisico(), separadas para poder auditar el
+		// tiempo por etapa. No se refactoriza horasCicloFisico() para que las use: cambiar el orden
+		// de una suma de doubles cambia el ultimo decimal, y el evaluador decide con ese numero.
+		// La suma se verifica contra el original antes de escribirla (C-13).
+		boolean granel = circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL;
+
+		String terminal = pedido.puertoSalida.idUbicacion;
+
+		double velocidad = modelo.datos.escenario.velocidadCamionKmh;
+
+		DatosEntrada.Ubicacion origen = modelo.datos.ubicacion(idOrigen);
+
+		DatosEntrada.Ubicacion puerto = modelo.datos.ubicacion(terminal);
+
+		double distancia = modelo.datos.distanciaKm(idOrigen, terminal);
+
+		double[] componentes = new double[6];
+
+		componentes[0] = esCrossDock ? modelo.datos.distanciaKm("PLANTA", idOrigen) / velocidad : 0;
+
+		componentes[1] =
+		    granel
+		    ? toneladas / origen.velocidadCargaTnHora
+		    : toneladas / origen.velocidadConsolidacionTnHora;
+
+		componentes[2] = granel ? 0 : distancia / velocidad;
+
+		componentes[3] = distancia / velocidad;
+
+		componentes[4] = toneladas / puerto.velocidadDescargaTnHora;
+
+		componentes[5] = granel ? toneladas / puerto.velocidadConsolidacionTnHora : 0;
+
+		return componentes;
+	}
+
+	public RegistroDecisionAlternativa filaDecision(Pedido pedido, AlternativaCircuito alternativa) {
+		// La parte de la fila que describe al pedido, la alternativa y lo que el modelo veia
+		// cuando la evaluo. Nada de esto se calcula: se lee de donde ya estaba.
+		RegistroDecisionAlternativa fila = new RegistroDecisionAlternativa();
+
+		fila.runId = modelo.auditoria.runId;
+		fila.escenario = modelo.idEscenario;
+		fila.replica = modelo.replica;
+		fila.diaSimulacion = modelo.time();
+		fila.diaCampania = modelo.diaCampania();
+		fila.politicaSeleccion = "" + modelo.politicaSeleccion;
+		fila.criterioOrden =
+		    (modelo.datos.escenario.servicioMinimoProyectado > 0 ? "servicio_y_" : "")
+		    + (modelo.decideEndToEnd() ? "menor_costo_unitario_end_to_end" : "menor_costo_unitario_incremental");
+
+		fila.codigoPedido = pedido.codigoPedido;
+		fila.producto = "" + pedido.producto;
+		fila.tipoContenedor = "" + pedido.tipoContenedor;
+		fila.terminal = pedido.puertoSalida.idUbicacion;
+		fila.estadoPedidoAntes = "" + pedido.estado;
+		fila.toneladasSolicitadas = pedido.toneladasSolicitadas;
+		fila.toneladasEntregadasPrevias = pedido.toneladasEntregadas;
+		fila.toneladasEnProcesoPrevias = pedido.toneladasDespachadas - pedido.toneladasEntregadas;
+		fila.toneladasReservadasPrevias = pedido.toneladasReservadas;
+		fila.toneladasPendientesAsignar = pedido.toneladasPendientesAsignar();
+		fila.contenedoresPendientesEstimados =
+		    modelo.contenedoresNecesarios(pedido.producto, pedido.material, pedido.toneladasPendientesAsignar());
+		fila.diaConocimiento = pedido.diaConocimiento;
+		fila.diaAperturaRetiro = pedido.diaAperturaRetiroVacio;
+		fila.diaCutoff = pedido.fechaLimiteTerminal;
+		fila.diasHastaCutoff = pedido.fechaLimiteTerminal - modelo.time();
+		fila.cantidadOrigenesPrevios = pedido.asignaciones.size();
+
+		fila.circuito = "" + alternativa.circuito;
+		fila.esCrossDock = alternativa.esCrossDock;
+		fila.origenStock = alternativa.idOrigen;
+		fila.sitioEstiba = alternativa.sitioEstiba;
+		fila.destinoFinal = pedido.puertoSalida.idUbicacion;
+		fila.requiereFlotaProducto = alternativa.requiereFlotaProducto;
+		fila.requierePortacontenedor =
+		    alternativa.circuito != EstrategiaLogistica.CONSOLIDACION_TERMINAL;
+		fila.requierePosicion = !alternativa.esCrossDock;
+		fila.tipoRecursoCapacidad = alternativa.tipoRecursoCapacidad;
+		fila.ubicacionRecursoCapacidad = alternativa.idUbicacionCapacidad;
+
+		fila.stockFisicoOrigenTn = modelo.inventario.stock(alternativa.idOrigen, pedido.producto, pedido.material);
+		fila.stockLibreOrigenTn = modelo.inventario.libre(alternativa.idOrigen, pedido.producto, pedido.material);
+		fila.stockReservadoOrigenTn = modelo.inventario.reservado(alternativa.idOrigen, pedido.producto, pedido.material);
+		fila.stockEnTransitoHaciaOrigenTn =
+		    modelo.toneladasEnTransitoHacia(alternativa.idOrigen, pedido.producto);
+
+		Deposito sitio = modelo.buscarDeposito(alternativa.sitioEstiba);
+
+		if (sitio != null) {
+		    fila.espacioFisicoSitioTn = sitio.getEspacioDisponible(pedido.producto);
+		    fila.espacioEfectivoSitioTn = modelo.espacioDisponibleEfectivo(sitio, pedido.producto);
+		    fila.ocupacionSitioPct =
+		        sitio.getCapacidad(pedido.producto) <= 0
+		        ? 0
+		        : 100.0 * modelo.inventario.stock(sitio.idUbicacion, pedido.producto)
+		            / sitio.getCapacidad(pedido.producto);
+		}
+
+		fila.cupoCrossdockLibreCont =
+		    alternativa.esCrossDock
+		    ? (int) Math.round(modelo.capacidadCrossDockLibre(alternativa.idOrigen))
+		    : 0;
+		fila.posicionesDisponiblesAntesCutoff = alternativa.contenedoresConCapacidad;
+		fila.flotaProductoDisponible = modelo.flotaProductoLibreHoy();
+		fila.primeraSalidaFlota = alternativa.primeraSalidaProducto;
+		fila.ultimaLlegadaFlota = alternativa.ultimaLlegadaProducto;
+		fila.esperaFlotaDias = alternativa.esperaFlotaDias;
+		fila.portacontenedoresLibres = (int) Math.round(modelo.flotaPortacontenedores.idle());
+		fila.portacontenedoresOcupados = (int) Math.round(modelo.flotaPortacontenedores.busy());
+
+		fila.toneladasSinRestriccionCapacidad = alternativa.toneladasSinRestriccionCapacidad;
+		fila.toneladasFactibles = alternativa.toneladas;
+		fila.contenedoresFactibles = alternativa.contenedores;
+		fila.contenedoresConCapacidad = alternativa.contenedoresConCapacidad;
+		fila.viajesProductoRequeridos = modelo.viajesNecesariosCamion(alternativa.toneladas);
+		fila.viajesProductoFactibles = alternativa.viajesFactiblesPorFlota;
+		fila.esAsignacionParcial =
+		    alternativa.toneladas + 0.0001 < pedido.toneladasPendientesAsignar();
+		fila.porcentajePedidoCubierto =
+		    pedido.toneladasSolicitadas <= 0.0001
+		    ? 0
+		    : 100.0 * alternativa.toneladas / pedido.toneladasSolicitadas;
+
+		// generarAlternativas() agrega una alternativa de transferencia deposito-deposito cuyo
+		// origen no es un nodo de la red: existe solo para dejar escrito que el modelo no la
+		// mueve. Esa no tiene ciclo fisico que descomponer.
+		if (modelo.datos.existeUbicacion(alternativa.idOrigen)) {
+
+		    double[] etapas =
+		        componentesCicloFisico(
+		            pedido, alternativa.idOrigen, alternativa.circuito, alternativa.esCrossDock,
+		            alternativa.toneladas);
+
+		    double suma = 0;
+
+		    for (int i = 0; i < etapas.length; i++) {
+		        suma += etapas[i];
+		    }
+
+		    double total = modelo.horasCicloAlternativa(pedido, alternativa);
+
+		    // C-13: el tiempo por etapa tiene que sumar el ciclo con el que se decidio.
+		    if (Math.abs(suma - total) > 0.0001) {
+		        modelo.error(
+		            "C-13: las etapas de " + alternativa.clave() + " suman " + suma
+		            + " y el ciclo del evaluador es " + total);
+		    }
+
+		    fila.horasFleteProducto = etapas[0];
+		    fila.horasCargaEstiba = etapas[1];
+		    fila.horasViajeVacio = etapas[2];
+		    fila.horasViajeCargado = etapas[3];
+		    fila.horasDescargaTerminal = etapas[4];
+		    fila.horasConsolidacionTerminal = etapas[5];
+		    fila.horasCicloFisicoTotal = total;
+		}
+
+		fila.diaEntregaEstimado = alternativa.diaEntregaEstimado;
+		fila.holguraEstimadaDias = pedido.fechaLimiteTerminal - alternativa.diaEntregaEstimado;
+		fila.llegaATiempoEstimado = alternativa.llegaATiempo;
+
+		fila.costoFleteProducto = alternativa.costoFleteProducto;
+		fila.costoRoundTrip = alternativa.costoRoundTrip;
+		fila.costoEstiba = alternativa.costoEstiba;
+		fila.costoOut = alternativa.costoOut;
+		fila.costoThc = alternativa.costoTHC;
+		fila.costoTerminal = alternativa.costoTerminal;
+		fila.costoDespachante = alternativa.costoDespachante;
+		fila.costoInHundido = alternativa.costoInHundido;
+		fila.costoAlmacenajeHundido = alternativa.costoAlmacenajeHundido;
+		fila.costoFleteHundido = alternativa.costoFleteHundido;
+		fila.costoHistorico = alternativa.costoHistorico;
+		fila.costoIncremental = alternativa.costoIncremental;
+		fila.costoEndToEnd = alternativa.costoEndToEnd;
+		fila.costoIncrementalUsdTn = alternativa.costoUnitarioSegun(false);
+		fila.costoEndToEndUsdTn = alternativa.costoUnitarioSegun(true);
+		fila.costoIncrementalUsdCont =
+		    alternativa.contenedores <= 0
+		    ? 0
+		    : alternativa.costoIncremental / alternativa.contenedores;
+		fila.costoUnitarioSinRestriccion = alternativa.costoUnitarioSinRestriccion;
+
+		fila.factible = alternativa.factible;
+		fila.codigoMotivo = alternativa.codigoMotivo;
+		fila.detalleMotivo = alternativa.motivoNoFactible;
+		fila.idAlternativa = alternativa.idAlternativa;
+
+		return fila;
+	}
+
+	public void registrarDecisionRonda(Pedido pedido, String idDecision, int ronda, java.util.List<AlternativaCircuito> alternativas, java.util.List<AlternativaCircuito> ranking, AlternativaCircuito ejecutada, double tomadas, double saldoAntes) {
+		// Una fila por alternativa de la ronda. La ronda es parte de la identidad porque
+		// asignarConEvaluador() vuelve a generar las alternativas en cada vuelta: la misma
+		// alternativa evaluada dos veces en el mismo dia son dos hechos distintos (ADR-055).
+		//
+		// El nivel RESUMIDA escribe solo la elegida: las descartadas son el grueso del volumen y
+		// solo hacen falta para explicar por que no gano otra.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		decisionesAuditadas++;
+
+		double costoElegida =
+		    ejecutada == null ? 0 : ejecutada.costoUnitarioSegun(modelo.decideEndToEnd());
+
+		for (AlternativaCircuito alternativa : alternativas) {
+
+		    boolean elegida = alternativa == ejecutada;
+
+		    String resultado =
+		        elegida
+		        ? RegistroDecisionAlternativa.ELEGIDA
+		        : (AlternativaCircuito.NO_TOMADA_AL_EJECUTAR.equals(alternativa.codigoMotivo)
+		            ? RegistroDecisionAlternativa.INTENTADA_FALLIDA
+		            : (alternativa.factible
+		                ? RegistroDecisionAlternativa.NO_INTENTADA
+		                : RegistroDecisionAlternativa.NO_FACTIBLE));
+
+		    if (!alternativa.codigoMotivo.isEmpty()) {
+
+		        Long cantidad = motivosAuditoria.get(alternativa.codigoMotivo);
+
+		        motivosAuditoria.put(
+		            alternativa.codigoMotivo,
+		            (cantidad == null ? 0L : cantidad.longValue()) + 1);
+		    }
+
+		    if (elegida) {
+		        alternativasElegidasAuditadas++;
+		    }
+
+		    if (!elegida && !modelo.auditoria.registraDescartadas()) {
+		        continue;
+		    }
+
+		    RegistroDecisionAlternativa fila = filaDecision(pedido, alternativa);
+
+		    fila.idDecision = idDecision;
+		    fila.ronda = ronda;
+		    fila.ordenRanking = ranking.indexOf(alternativa) + 1;
+		    fila.resultadoEjecucion = resultado;
+		    fila.toneladasTomadas = elegida ? tomadas : 0;
+		    fila.costoElegidaUsdTn = costoElegida;
+		    fila.saldoPedidoAntes = saldoAntes;
+		    fila.saldoPedidoDespues = pedido.toneladasPendientesAsignar();
+
+		    double unitario = fila.costoIncrementalUsdTn;
+
+		    if (modelo.decideEndToEnd()) {
+		        unitario = fila.costoEndToEndUsdTn;
+		    }
+
+		    fila.diferenciaVsElegidaUsdTn =
+		        ejecutada == null || Double.isInfinite(unitario) ? 0 : unitario - costoElegida;
+
+		    // La alternativa mas barata que no se pudo usar es el precio de la restriccion: es el
+		    // numero que explica cuanto cuesta la capacidad que falta (ADR-060).
+		    fila.esMasBarataNoFactible =
+		        !alternativa.factible
+		        && ejecutada != null
+		        && !Double.isInfinite(alternativa.costoUnitarioSinRestriccion)
+		        && alternativa.costoUnitarioSinRestriccion < costoElegida - 0.0001;
+
+		    if (fila.esMasBarataNoFactible) {
+		        sobrecostoVsMasBarataAuditoria +=
+		            (costoElegida - alternativa.costoUnitarioSinRestriccion) * tomadas;
+		    }
+
+		    modelo.auditoria.escribir(AuditoriaRed.DECISIONES, fila.toCsv());
+		}
+	}
+
+	public void emitirArco(RegistroEjecucionArco arco) {
+		// Una fila de ejecucion_arcos, con el agregado que alimenta la vista de lectura.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		arco.runId = modelo.auditoria.runId;
+		arco.escenario = modelo.idEscenario;
+		arco.replica = modelo.replica;
+		arco.idEventoArco = ++secuenciaArcoAuditoria;
+
+		double[] agregado = arcosAuditoria.get(arco.tipoArco);
+
+		if (agregado == null) {
+		    agregado = new double[4];
+		    arcosAuditoria.put(arco.tipoArco, agregado);
+		}
+
+		agregado[0]++;
+		agregado[1] += arco.toneladas;
+		agregado[2] += arco.duracionRealHoras;
+		agregado[3] += arco.duracionEsperadaHoras < 0 ? 0 : arco.duracionEsperadaHoras;
+
+		modelo.auditoria.escribir(AuditoriaRed.ARCOS, arco.toCsv());
+	}
+
+	public String tipoArcoDeBloque(String bloque) {
+		// Traduccion del bloque del flowchart al arco fisico que representa. Un bloque que no es un
+		// movimiento ni una espera fisica no es un arco: el almacenaje y los cargos de deposito ya
+		// viven en costos_eventos y duplicarlos aca haria que el costo por arco no reconcilie.
+		if ("colaCamiones".equals(bloque)) {
+		    return RegistroEjecucionArco.ESPERA_PORTACONTENEDOR;
+		}
+
+		if ("viajarVacioAlOrigen".equals(bloque)) {
+		    return RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO;
+		}
+
+		if ("cargarCamion".equals(bloque) || "cargarGranel".equals(bloque)) {
+		    return RegistroEjecucionArco.CARGA_CONSOLIDACION;
+		}
+
+		if ("viajarPuerto".equals(bloque) || "viajarTerminalGranel".equals(bloque)) {
+		    return RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO;
+		}
+
+		if ("descargarPuerto".equals(bloque) || "descargarTerminal".equals(bloque)) {
+		    return RegistroEjecucionArco.DESCARGA_TERMINAL;
+		}
+
+		if ("consolidarCarga".equals(bloque)) {
+		    return RegistroEjecucionArco.CONSOLIDACION_TERMINAL;
+		}
+
+		return "";
+	}
+
+	public void cerrarArcoEnvio(ContenedorExportacion envio) {
+		// Cierra el arco en el que estaba el envio. Se cierra al salir y no al entrar porque recien
+		// al salir existen la duracion real y el estado final; los campos de etapa que ADR-063 ya
+		// puso para C-05 son los que dicen donde estaba y cuanto deberia haber durado.
+		if (!modelo.auditoria.activa() || envio == null) {
+		    return;
+		}
+
+		if (envio.bloqueActual == null || envio.bloqueActual.isEmpty() || envio.diaEntradaBloque < 0) {
+		    return;
+		}
+
+		String tipo = tipoArcoDeBloque(envio.bloqueActual);
+
+		if (tipo.isEmpty()) {
+		    return;
+		}
+
+		RegistroEjecucionArco arco = new RegistroEjecucionArco();
+
+		arco.tipoArco = tipo;
+		arco.codigoPedido = envio.pedido == null ? "" : envio.pedido.codigoPedido;
+		arco.idEnvio = envio.codigoEnvio;
+		arco.idContenedor = envio.idContenedor;
+		arco.idAsignacion = envio.idAsignacionPedido;
+
+		AsignacionPedido asignacion = modelo.asignacionDeEnvio(envio);
+
+		if (asignacion != null) {
+		    arco.idDecision = asignacion.idDecision;
+		    arco.idAlternativa = asignacion.idAlternativa;
+		}
+
+		arco.idLote =
+		    envio.lote == null
+		    ? ""
+		    : "" + envio.lote.idLote;
+
+		arco.producto = "" + envio.producto;
+		arco.circuito = "" + envio.circuito;
+		arco.esCrossDock = envio.esCrossDock;
+		arco.toneladas = envio.toneladas;
+		arco.contenedores = 1;
+		arco.viajes = 1;
+
+		String[] extremos = modelo.extremosArcoEnvio(envio, tipo);
+
+		arco.origen = extremos[0];
+		arco.destino = extremos[1];
+
+		// La tabla Distancia declara un solo sentido por tramo (ADR-061): el arco del vacio va
+		// terminal -> origen y su fila es la de la ida.
+		arco.distanciaKm =
+		    arco.origen.equals(arco.destino)
+		    ? 0
+		    : Math.max(0, modelo.datos.distanciaKmSimetrica(arco.origen, arco.destino));
+
+		arco.diaProgramacion = envio.diaCreacion;
+		arco.diaInicio = envio.diaEntradaBloque;
+		arco.diaFin = modelo.time();
+		arco.duracionRealHoras = Math.max(0, (modelo.time() - envio.diaEntradaBloque) * 24.0);
+		arco.duracionEsperadaHoras = envio.horasEsperadasBloque;
+
+		arco.recursoUtilizado =
+		    RegistroEjecucionArco.CARGA_CONSOLIDACION.equals(tipo)
+		        || RegistroEjecucionArco.CONSOLIDACION_TERMINAL.equals(tipo)
+		    ? "POSICION_CONSOLIDACION"
+		    : (envio.circuito == EstrategiaLogistica.CONSOLIDACION_TERMINAL
+		        ? "FLOTA_PRODUCTO"
+		        : "PORTACONTENEDOR");
+
+		arco.idRecurso = envio.bloqueActual;
+		arco.estadoFinal = "COMPLETADO";
+
+		emitirArco(arco);
+	}
+
+	public void registrarArcoViajeProducto(ViajeProducto viaje) {
+		// El viaje de producto es un arco: el producto sale del origen al salir el camion y entra al
+		// destino al llegar (ADR-061). Se emite al llegar, cuando la duracion real existe. Un viaje
+		// cancelado no genera arco: no hubo movimiento, y el motivo ya queda en la decision.
+		if (!modelo.auditoria.activa() || viaje == null || viaje.ocupaSoloFlota) {
+		    return;
+		}
+
+		RegistroEjecucionArco arco = new RegistroEjecucionArco();
+
+		arco.tipoArco =
+		    "PLANTA".equals(viaje.origen)
+		    ? RegistroEjecucionArco.PLANTA_DEPOSITO
+		    : RegistroEjecucionArco.DEPOSITO_DEPOSITO;
+
+		if (viaje.crossDock) {
+		    arco.tipoArco = RegistroEjecucionArco.CROSS_DOCK;
+		}
+
+		arco.codigoPedido = viaje.codigoPedido;
+		arco.idLote = viaje.idLote > 0 ? "" + viaje.idLote : "";
+		arco.producto = "" + viaje.producto;
+		arco.circuito = "" + viaje.estrategia;
+		arco.esCrossDock = viaje.crossDock;
+		arco.origen = viaje.origen;
+		arco.destino = viaje.destino;
+		arco.toneladas = viaje.toneladas;
+		arco.viajes = 1;
+		arco.distanciaKm = viaje.distanciaKmIda;
+		arco.diaProgramacion = viaje.diaProgramacion;
+		arco.diaInicio = viaje.diaSalida;
+		arco.diaFin = viaje.diaLlegadaDestino;
+		arco.duracionRealHoras = Math.max(0, (viaje.diaLlegadaDestino - viaje.diaSalida) * 24.0);
+		arco.duracionEsperadaHoras = viaje.duracionIdaDias * 24.0;
+		arco.recursoUtilizado = "FLOTA_PRODUCTO";
+		arco.idRecurso = "CAMION-" + viaje.idCamion;
+		arco.estadoFinal = "COMPLETADO";
+		arco.idAsignacion = viaje.idOperacion;
+
+		emitirArco(arco);
+	}
+
+	public void registrarArcoEsperaPosicion(ContenedorExportacion contenedor, int diasEspera) {
+		// La espera por una posicion de consolidacion es un arco de espera: sin ella la suma de las
+		// etapas no reconstruye el tiempo del envio, y es una de las dos esperas que explican el
+		// atraso (ADR-060).
+		if (!modelo.auditoria.activa() || contenedor == null || diasEspera <= 0) {
+		    return;
+		}
+
+		RegistroEjecucionArco arco = new RegistroEjecucionArco();
+
+		arco.tipoArco = RegistroEjecucionArco.ESPERA_POSICION;
+		arco.codigoPedido = contenedor.pedido == null ? "" : contenedor.pedido.codigoPedido;
+		arco.idContenedor = contenedor.idContenedor;
+		arco.idAsignacion = contenedor.idAsignacionPedido;
+		arco.producto = "" + contenedor.producto;
+		arco.circuito = "" + contenedor.circuito;
+		arco.esCrossDock = contenedor.esCrossDock;
+		arco.origen = contenedor.idUbicacionOperacion;
+		arco.destino = contenedor.idUbicacionOperacion;
+		arco.toneladas = contenedor.cantidadAsignadaTon;
+		arco.contenedores = 1;
+		arco.diaInicio = modelo.time() - diasEspera;
+		arco.diaFin = modelo.time();
+		arco.duracionRealHoras = diasEspera * 24.0;
+
+		// Esperar una posicion no tiene techo fisico, igual que esperar un portacontenedor: la
+		// duracion esperada negativa es "no aplica", no cero (ADR-063).
+		arco.duracionEsperadaHoras = -1;
+		arco.recursoUtilizado = contenedor.tipoRecursoOperacion;
+		arco.idRecurso = contenedor.idUbicacionOperacion;
+		arco.estadoFinal = "COMPLETADO";
+
+		emitirArco(arco);
+	}
+
+	public void reconciliarAuditoriaRed() {
+		// Reconciliaciones de la auditoria. Ninguna compara dos exportaciones entre si: comparan la
+		// tabla contra el estado del modelo, que es la unica forma de que puedan fallar.
+		if (!modelo.auditoria.activa()) {
+		    return;
+		}
+
+		// C-06: toda asignacion viva tiene decision y alternativa. Una asignacion sin decision es
+		// producto comprometido que nadie puede explicar.
+		long sinDecision = 0;
+
+		long asignaciones = 0;
+
+		for (Pedido pedido : modelo.pedidos) {
+
+		    for (AsignacionPedido asignacion : pedido.asignaciones) {
+
+		        asignaciones++;
+
+		        if (asignacion.idDecision.isEmpty() || asignacion.idAlternativa.isEmpty()) {
+		            sinDecision++;
+		        }
+		    }
+		}
+
+		// La politica fija no evalua alternativas: sus asignaciones no tienen decision porque no
+		// hubo eleccion, y ahi la falta de identidad es el dato correcto (ADR-054).
+		if (sinDecision > 0 && modelo.usaEvaluador()) {
+		    modelo.error(
+		        "C-06: " + sinDecision + " de " + asignaciones + " asignaciones decididas por el"
+		        + " evaluador no tienen decision de origen. La trazabilidad esta cortada.");
+		}
+
+		if (sinDecision > 0) {
+		    modelo.traceln(
+		        "Auditoria de red: " + sinDecision + " de " + asignaciones + " asignaciones sin"
+		        + " decision (politica fija, sin eleccion de alternativa).");
+		}
+
+		if (modelo.auditoria.filasDe(AuditoriaRed.ASIGNACIONES) != asignaciones) {
+		    modelo.error(
+		        "C-07: asignaciones_elegidas tiene "
+		        + modelo.auditoria.filasDe(AuditoriaRed.ASIGNACIONES)
+		        + " filas y el modelo tiene " + asignaciones + " asignaciones.");
+		}
+
+		// C-09: el importe de costos_eventos es el total de la campania, no una parte.
+		if (modelo.registro.guardarDetalle) {
+
+		    double sumaEventos = 0;
+
+		    for (RegistroCostos.Cargo cargo : modelo.registro.detalle()) {
+		        sumaEventos += cargo.importe;
+		    }
+
+		    if (Math.abs(sumaEventos - modelo.registro.total()) > 0.01) {
+		        modelo.error(
+		            "C-09: costos_eventos suma " + sumaEventos + " y el registro de la campania"
+		            + " dice " + modelo.registro.total());
+		    }
+
+		    if (modelo.auditoria.filasDe(AuditoriaRed.COSTOS) != modelo.registro.detalle().size()) {
+		        modelo.error(
+		            "C-09: costos_eventos tiene " + modelo.auditoria.filasDe(AuditoriaRed.COSTOS)
+		            + " filas y el registro tiene " + modelo.registro.detalle().size() + " cargos.");
+		    }
+		}
+
+		// C-10: todo envio entregado dejo la secuencia completa de sus arcos. Sin la ultima etapa
+		// el tiempo del envio no se puede reconstruir sumando arcos.
+		long arcosEsperados = 0;
+
+		for (String tipo : arcosAuditoria.keySet()) {
+		    arcosEsperados += (long) arcosAuditoria.get(tipo)[0];
+		}
+
+		if (arcosEsperados != modelo.auditoria.filasDe(AuditoriaRed.ARCOS)) {
+		    modelo.error(
+		        "C-10: el agregado de arcos cuenta " + arcosEsperados + " y la tabla tiene "
+		        + modelo.auditoria.filasDe(AuditoriaRed.ARCOS) + " filas.");
+		}
+
+		if (descuadresInventarioAuditoria > 0) {
+		    modelo.error(
+		        "C-12: " + descuadresInventarioAuditoria + " balances diarios de inventario no"
+		        + " cerraron.");
+		}
+	}
+
+	public String encabezadoCapacidadRecursos() {
+		// snapshot_capacidad_recursos de ADR-064 es la tabla de capacidad de ADR-060: la ocupacion
+		// por (recurso, sitio, dia) ya vive en una sola agenda y duplicarla en otra tabla obligaria
+		// a reconciliar dos calendarios que pueden diferir. El encabezado es una funcion para que el
+		// esquema publicado y el csv no puedan divergir.
+		return "run_id,escenario,replica,dia,tipo_recurso,ubicacion,capacidad_nominal,"
+		    + "reservada,consumida,liberada,ocupada,libre,cola,fecha";
+	}
+
+	public void escribirEsquemaAuditoria() {
+		// Esquema de las tablas de auditoria: archivo, columnas y clave primaria de cada una. Se
+		// genera desde los mismos encabezados que escriben los csv, asi que no puede quedar viejo:
+		// si alguien agrega una columna, aparece aca sin tocar nada (ADR-064).
+		String[] tablas = {
+		    AuditoriaRed.DECISIONES, AuditoriaRed.ASIGNACIONES, AuditoriaRed.ARCOS,
+		    AuditoriaRed.COSTOS, AuditoriaRed.INVENTARIO, AuditoriaRed.CAPACIDAD,
+		    AuditoriaRed.ACUMULADOS
+		};
+
+		String[] archivos = {
+		    AuditoriaRed.DECISIONES + ".csv", AuditoriaRed.ASIGNACIONES + ".csv",
+		    AuditoriaRed.ARCOS + ".csv", AuditoriaRed.COSTOS + ".csv",
+		    AuditoriaRed.INVENTARIO + ".csv", "capacidad_por_dia.csv",
+		    AuditoriaRed.ACUMULADOS + ".csv"
+		};
+
+		String[] encabezados = {
+		    RegistroDecisionAlternativa.encabezadoCsv(), AsignacionPedido.encabezadoCsv(),
+		    RegistroEjecucionArco.encabezadoCsv(), encabezadoCostosEventos(),
+		    SnapshotInventario.encabezadoCsv(), encabezadoCapacidadRecursos(),
+		    encabezadoAcumuladosSitio()
+		};
+
+		String[] claves = {
+		    "run_id|id_alternativa", "run_id|id_asignacion", "run_id|id_evento_arco",
+		    "run_id|id_costo", "run_id|dia|ubicacion|producto",
+		    "run_id|dia|tipo_recurso|ubicacion",
+		    "run_id|tipo_ubicacion|ubicacion|indicador"
+		};
+
+		java.io.PrintWriter salida = null;
+
+		try {
+		    salida =
+		        new java.io.PrintWriter(modelo.auditoria.directorio + "/esquema_auditoria.json", "UTF-8");
+
+		    salida.println("{");
+		    salida.println("  \"version_esquema\": \"" + AuditoriaRed.VERSION_ESQUEMA + "\",");
+		    salida.println("  \"tablas\": [");
+
+		    for (int i = 0; i < tablas.length; i++) {
+
+		        salida.println("    {");
+		        salida.println("      \"tabla\": \"" + tablas[i] + "\",");
+		        salida.println("      \"archivo\": \"" + archivos[i] + "\",");
+
+		        salida.print("      \"clave\": [");
+
+		        String[] partes = claves[i].split("\\|");
+
+		        for (int k = 0; k < partes.length; k++) {
+		            salida.print((k == 0 ? "" : ", ") + "\"" + partes[k] + "\"");
+		        }
+
+		        salida.println("],");
+
+		        String[] columnas = encabezados[i].split(",");
+
+		        salida.println("      \"columnas\": [");
+
+		        for (int j = 0; j < columnas.length; j++) {
+		            salida.println(
+		                "        \"" + columnas[j] + "\"" + (j == columnas.length - 1 ? "" : ","));
+		        }
+
+		        salida.println("      ]");
+		        salida.println("    }" + (i == tablas.length - 1 ? "" : ","));
+		    }
+
+		    salida.println("  ]");
+		    salida.println("}");
+
+		} catch (java.io.IOException e) {
+		    modelo.traceln("No se pudo escribir el esquema de auditoria: " + e.getMessage());
+
+		} finally {
+
+		    if (salida != null) {
+		        salida.close();
+		    }
+		}
+	}
+
+	public String resumenAuditoriaRed() {
+		// Vista de lectura de la auditoria (ADR-064). Es un resumen, no un tablero con filtros: el
+		// tablero se construye sobre los csv en otro proyecto, y PLE no exporta vistas.
+		if (!modelo.auditoria.activa()) {
+		    return "Auditoria de red: DESACTIVADA";
+		}
+
+		String texto =
+		    "AUDITORIA DE RED · " + modelo.auditoria.nivel + " · run " + modelo.auditoria.runId
+		    + "\n\nDECISIONES\n"
+		    + "  rondas auditadas " + decisionesAuditadas
+		    + " · alternativas elegidas " + alternativasElegidasAuditadas
+		    + " · filas " + modelo.auditoria.filasDe(AuditoriaRed.DECISIONES)
+		    + "\n  costo de la restriccion (mas barata no factible) USD "
+		    + String.format("%,.0f", sobrecostoVsMasBarataAuditoria);
+
+		texto += "\n\nMOTIVOS DE DESCARTE";
+
+		for (String motivo : motivosAuditoria.keySet()) {
+		    texto += "\n  " + motivo + " " + motivosAuditoria.get(motivo);
+		}
+
+		texto += "\n\nARCOS EJECUTADOS (real vs esperado, horas)";
+
+		for (String tipo : arcosAuditoria.keySet()) {
+
+		    double[] agregado = arcosAuditoria.get(tipo);
+
+		    texto +=
+		        "\n  " + tipo + " · " + (long) agregado[0] + " arcos · "
+		        + String.format("%,.0f", agregado[1]) + " tn · "
+		        + String.format("%,.1f", agregado[0] <= 0 ? 0 : agregado[2] / agregado[0]) + " h"
+		        + " (esperado "
+		        + String.format("%,.1f", agregado[0] <= 0 ? 0 : agregado[3] / agregado[0]) + " h)";
+		}
+
+		texto +=
+		    "\n\nTABLAS\n  " + AuditoriaRed.INVENTARIO + " "
+		    + modelo.auditoria.filasDe(AuditoriaRed.INVENTARIO)
+		    + " filas · descuadres " + descuadresInventarioAuditoria
+		    + "\n  " + AuditoriaRed.COSTOS + " " + modelo.auditoria.filasDe(AuditoriaRed.COSTOS) + " filas"
+		    + "\n  " + AuditoriaRed.ARCOS + " " + modelo.auditoria.filasDe(AuditoriaRed.ARCOS) + " filas";
+
+		return texto;
+	}
+
+	public void registrarEtapaEnvio(ContenedorExportacion envio, String bloque, double horasEsperadas) {
+		// C-05: cada envio declara en que bloque del flujo esta y cuanto deberia durar. Una
+		// espera de recurso no tiene techo (horasEsperadas < 0); un Delay si (ADR-063).
+		if (envio == null) {
+		    return;
+		}
+
+		// El arco anterior se cierra antes de declarar el nuevo: recien al salir del bloque
+		// existen la duracion real y el estado final (ADR-064). Los tres campos que ADR-063 puso
+		// para C-05 son los mismos que describen el arco, asi que no hay una segunda etapa que
+		// pueda quedar desincronizada de la que vigila C-05.
+		cerrarArcoEnvio(envio);
+
+		// El tramo cargado hacia la terminal es el unico movimiento del envio que la vista dibuja:
+		// el resto de los bloques son operaciones dentro de un sitio o el vacio de vuelta.
+		if (
+		    "viajarPuerto".equals(envio.bloqueActual)
+		    || "viajarTerminalGranel".equals(envio.bloqueActual)
+		) {
+		    modelo.redVisual.registrarFlujoVisual(
+		        envio.idSitioOrigen,
+		        envio.pedido == null ? "" : envio.pedido.puertoSalida.idUbicacion,
+		        envio.toneladas);
+		}
+
+		envio.bloqueActual = bloque;
+		envio.diaEntradaBloque = modelo.time();
+		envio.horasEsperadasBloque = horasEsperadas;
+	}
+}]]></Text>
+		</JavaClass>
+		<!--   =========   Java Class   ========  -->
+		<JavaClass>
 			<Id>1797000000021</Id>
 			<Name><![CDATA[VistaRed]]></Name>
 			<Text><![CDATA[/**
@@ -26542,7 +26108,7 @@ public class VistaRed implements java.io.Serializable {
 		        continue;
 		    }
 
-		    String tipo = modelo.tipoArcoDeBloque(envio.bloqueActual);
+		    String tipo = modelo.registroAuditoria.tipoArcoDeBloque(envio.bloqueActual);
 
 		    boolean cargado = RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo);
 		    boolean vacio = RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO.equals(tipo);

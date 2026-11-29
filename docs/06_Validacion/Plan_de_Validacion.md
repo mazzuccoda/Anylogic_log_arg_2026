@@ -1119,3 +1119,11 @@ El **barrido no se corrió**, por pedido explícito.
 | V-AGT-01 | Compila en PLE 8.9.9 con 7 tipos de agente | **Verificado** |
 | V-AGT-02 | Depósitos y terminales se crean desde `Ubicacion` en el orden de sus filas | **Verificado**: con `GRUPO_PAZ` antes que `CONTROL_UNION` las tablas coinciden; al revés cambia la numeración de alternativas |
 | V-AGT-03 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; 29 439 tn, 72 %, 8 453 166 USD |
+
+## V-MAIN. Vista de red y registro de auditoría fuera de `Main` (ADR-078)
+
+| Caso | Qué se verifica | Resultado |
+|---|---|---|
+| V-MAIN-01 | Compila en PLE 8.9.9 con `VistaRed` y `RegistroAuditoria` como clases Java | **Verificado** |
+| V-MAIN-02 | La vista de red dibuja nodos, tramos y el panel de tramos durante la corrida | **Verificado** a simple vista en la corrida del maestro |
+| V-MAIN-03 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; el manifiesto sólo difiere en la fecha `generado` |

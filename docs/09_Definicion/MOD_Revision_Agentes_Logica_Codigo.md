@@ -149,3 +149,9 @@ Quedan declarados sin uso los códigos de motivo `SIN_FLOTA_PLANTA_DEPOSITO` y `
 **Dato del maestro.** La hoja `Ubicacion` listaba `CONTROL_UNION` antes que `GRUPO_PAZ`, al revés que los objetos fijos. Con ese orden las decisiones eran las mismas pero cambiaba la numeración de alternativas (A18 ↔ A21) y el orden de filas. Se intercambiaron las dos filas en el maestro.
 
 **Verificación.** Compila en PLE, la campaña del maestro termina sin excepción y las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la línea base. Tablero: 29 439 tn, 72 %, 8 453 166 USD; 1 926 contenedores, 1 915 exportados.
+
+## 10. Resultado de la etapa 4
+
+**`Main` más chico (ADR-078).** La vista de red pasó a la clase `VistaRed` y el registro y la exportación de la auditoría a `RegistroAuditoria`. Las funciones conservan nombre y cuerpo; sólo cambia que leen el modelo por la referencia a `Main`. `Main` bajó de 9 739 a 7 728 líneas, menos que lo estimado (~6 500): el resto es lógica de la campaña.
+
+**Verificación.** Compila en PLE, la vista de red se dibuja y la campaña del maestro termina sin excepción. Las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la línea base.
