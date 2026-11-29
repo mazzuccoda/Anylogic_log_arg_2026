@@ -28700,7 +28700,13 @@ public class DatosEntrada implements java.io.Serializable {
 			}
 		}
 
+		// Cada fila de Ubicacion crea un agente de la red (ADR-077): un id repetido duplicaria el sitio.
+		java.util.Set<String> idsUbicacion = new java.util.HashSet<String>();
+
 		for (Ubicacion u : ubicaciones) {
+			if (!idsUbicacion.add(u.idUbicacion)) {
+				errores.add("id_ubicacion duplicado en Ubicacion: " + u.idUbicacion + ".");
+			}
 			if (u.tipo.equals("TERMINAL") && u.velocidadDescargaTnHora <= 0) {
 				errores.add("velocidad_descarga_tn_hora debe ser > 0 en " + u.idUbicacion + ".");
 			}
