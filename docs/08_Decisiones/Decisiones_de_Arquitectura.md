@@ -1028,6 +1028,24 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 ## Plantilla para nuevas decisiones
 
 ```markdown
+## ADR-077 — Siete tipos de agente: lotes y planes como clases, red desde la hoja Ubicacion y el contenedor recorre el flujo
+
+**Estado:** aceptada  
+**Fecha:** 2026-11-29  
+**Contexto:** el modelo usaba 10 de los 10 tipos de agente que permite PLE. `LoteProducto` y `PlanLogistico` no tenían conducta propia ni aparecían en ningún bloque; `Camion` sólo era la unidad del pool de portacontenedores y 6 de sus 9 parámetros no se leían; los 9 depósitos y terminales eran objetos fijos más una lista armada a mano en `onStartup()`; y `Envio` y `ContenedorExportacion` eran la misma unidad física partida en dos (el envío recorría el flujo y el contenedor guardaba los datos, unidos por `envio.contenedor`).
+
+**Decisión:**
+
+1. `LoteProducto` y `PlanLogistico` pasan a clases Java serializables. `Main.lotes` y `Main.planes` son `ArrayList`. `LoteProducto` recibe `Main` en el constructor para leer sus saldos del `Inventario`.
+2. `Camion` se reemplaza por `Portacontenedor`, sin parámetros, como unidad de `flotaPortacontenedores`.
+3. Depósitos y terminales son las poblaciones `redDepositos` y `redTerminales`, creadas en `cargarDatosEntrada()` desde las filas `DEPOSITO` y `TERMINAL` de la hoja `Ubicacion`, **en el orden de las filas**: ese orden es el desempate entre depósitos equivalentes. En el maestro se intercambiaron `GRUPO_PAZ` y `CONTROL_UNION` para conservar el orden histórico.
+4. `Envio` se fusiona en `ContenedorExportacion`: el contenedor entra a `entradaEnvios` y recorre el flujo. Sus campos de ejecución pasan al contenedor; el estado del flujo se llama `estadoEnvio` (el `estado` del contenedor sigue siendo `EstadoContenedor`) y el parámetro `Pedido` pasa a `pedido`. `crearEnvio(contenedor, pedido, asignacion, toneladas)` inicializa el mismo agente, y `Main.envios` es la lista de contenedores que ya entraron al flujo.
+
+**Alternativas:** dejar los 10 agentes (sin lugar para agentes nuevos en PLE); fusionar dentro de `Envio` (descartada: el contenedor es la unidad física y la que nombra la auditoría); ordenar la red por id en vez de por fila (cambiaba desempates).
+
+**Consecuencias:** quedan 7 tipos de agente (`Main`, `Planta`, `Deposito`, `Terminal`, `Pedido`, `ContenedorExportacion`, `Portacontenedor`) y 3 lugares libres. Agregar un depósito o una terminal es una fila de `Ubicacion`, pero cambiar el orden de las filas puede cambiar desempates. La campaña del maestro sale idéntica byte a byte a la línea base en las siete tablas de auditoría, `acumulados_sitio.csv` y el esquema.  
+**Reemplaza:** —
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

@@ -141,3 +141,11 @@ La regla de todas las etapas: **ningún resultado cambia**. Si un número se mue
 **Verificación.** Compila en PLE, la campaña del maestro termina sin excepción y las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la etapa 1, que ya era igual a la línea base. Tablero: 29 439 tn, 72 %, 8 453 166 USD.
 
 Quedan declarados sin uso los códigos de motivo `SIN_FLOTA_PLANTA_DEPOSITO` y `SIN_FLOTA_GRANEL_TERMINAL` de `AlternativaCircuito`; se conservan porque el catálogo de motivos está documentado en `Auditoria_de_Red.md`.
+
+## 9. Resultado de la etapa 3
+
+**Agentes (ADR-077).** Quedan 7 tipos de agente: `Main`, `Planta`, `Deposito`, `Terminal`, `Pedido`, `ContenedorExportacion` y `Portacontenedor`. `LoteProducto` y `PlanLogistico` son clases Java; depósitos y terminales salen de la hoja `Ubicacion`; `Envio` se fusionó en `ContenedorExportacion`, que ahora recorre el flujo.
+
+**Dato del maestro.** La hoja `Ubicacion` listaba `CONTROL_UNION` antes que `GRUPO_PAZ`, al revés que los objetos fijos. Con ese orden las decisiones eran las mismas pero cambiaba la numeración de alternativas (A18 ↔ A21) y el orden de filas. Se intercambiaron las dos filas en el maestro.
+
+**Verificación.** Compila en PLE, la campaña del maestro termina sin excepción y las seis tablas de auditoría, `asignaciones_capacidad.csv`, `acumulados_sitio.csv` y el esquema salen idénticos byte a byte a la línea base. Tablero: 29 439 tn, 72 %, 8 453 166 USD; 1 926 contenedores, 1 915 exportados.

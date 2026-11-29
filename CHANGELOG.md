@@ -6,6 +6,8 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ### Retirado
 
+- Modelo, **siete tipos de agente** (ADR-077): `LoteProducto` y `PlanLogistico` pasan a clases Java; `Camion` queda como `Portacontenedor` sin parámetros; depósitos y terminales se crean desde la hoja `Ubicacion` en el orden de sus filas; `Envio` se fusiona en `ContenedorExportacion`, que pasa a recorrer el flujo (`estadoEnvio`, `pedido`, `crearEnvio(contenedor, …)`). En el maestro, `GRUPO_PAZ` queda antes que `CONTROL_UNION` en `Ubicacion` para conservar el desempate histórico. La campaña del maestro sale idéntica byte a byte a la línea base.
+
 - Modelo, **caminos de regresión sin agenda de capacidad y con flota camión-día** (ADR-076): se borran `usaAgendaCapacidad()`, `usaFlotaMultidiaria()`, `flotaProductoAlcanza()`, sus ramas y los campos `Escenario.permiteReservaCapacidadFutura` y `Escenario.habilitaFlotaProductoMultidiaria`. Las columnas `permite_reserva_capacidad_futura` y `habilita_flota_producto_multidiaria` quedan obsoletas: vacías o `true` se ignoran y `false` aborta la carga. Medido en PLE 8.9.9 con el maestro: las siete tablas de comparación salen idénticas byte a byte a la línea base.
 
 ### Agregado
