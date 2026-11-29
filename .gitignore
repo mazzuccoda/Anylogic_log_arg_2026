@@ -27,3 +27,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Cache de mosaicos del mapa GIS (AnyLogic)
+cache/

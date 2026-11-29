@@ -2,7 +2,7 @@
 
 [← Volver al índice](../README.md)
 
-Describe lo que el `.alp` contiene hoy (espejo en `model_src/`). El modelo usa **7 de los 10 tipos de agente** que permite PLE (ADR-077); todo lo que no tiene conducta propia en el flujo es una clase Java (ADR-030).
+Describe lo que el `.alp` contiene hoy (espejo en `model_src/`). El modelo usa **8 de los 10 tipos de agente** que permite PLE (ADR-077, ADR-079); todo lo que no tiene conducta propia en el flujo es una clase Java (ADR-030).
 
 | # | Agente | Instancias | Rol |
 |---:|---|---|---|
@@ -13,6 +13,7 @@ Describe lo que el `.alp` contiene hoy (espejo en `model_src/`). El modelo usa *
 | 5 | `Pedido` | población `pedidos` | demanda de exportación |
 | 6 | `ContenedorExportacion` | población `contenedoresExportacion` | unidad física que recorre el flujo |
 | 7 | `Portacontenedor` | unidades del `ResourcePool flotaPortacontenedores` | camión del ciclo de contenedor |
+| 8 | `FiguraMapa` | población `figurasMapa`, pool de `VistaRed` | figura de un movimiento en curso sobre el mapa; sin conducta, no decide nada (ADR-079) |
 
 ## 1. Main
 
@@ -52,7 +53,7 @@ Agente raíz. Carga los datos, corre el paso diario en orden fijo (ADR-034), dec
 | `registro` | `RegistroCostos` | cargos de la campaña (ADR-052) |
 | `auditoria` | `AuditoriaRed` | escritura de los CSV de auditoría en streaming (ADR-064) |
 | `registroAuditoria` | `RegistroAuditoria` | arma las filas de auditoría, manifiesto, esquema y acumulados (ADR-078) |
-| `redVisual` | `VistaRed` | vista de red en vivo; no decide nada (ADR-078) |
+| `redVisual` | `VistaRed` | vista de red en vivo sobre el mapa GIS `mapaRed`; no decide nada (ADR-078, ADR-079) |
 
 ### Flujo de Process Modeling
 

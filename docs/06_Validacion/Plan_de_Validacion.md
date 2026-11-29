@@ -1127,3 +1127,12 @@ El **barrido no se corrió**, por pedido explícito.
 | V-MAIN-01 | Compila en PLE 8.9.9 con `VistaRed` y `RegistroAuditoria` como clases Java | **Verificado** |
 | V-MAIN-02 | La vista de red dibuja nodos, tramos y el panel de tramos durante la corrida | **Verificado** a simple vista en la corrida del maestro |
 | V-MAIN-03 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; el manifiesto sólo difiere en la fecha `generado` |
+
+## V-GIS. Vista de red sobre mapa GIS (ADR-079)
+
+| Caso | Qué se verifica | Resultado |
+|---|---|---|
+| V-GIS-01 | Compila en PLE 8.9.9 con `Main` en espacio GIS, `mapaRed` y el agente `FiguraMapa` | **Verificado** |
+| V-GIS-02 | El mapa carga los mosaicos y cada sitio de `Ubicacion` se dibuja en su coordenada | **Verificado** a simple vista en la corrida del maestro |
+| V-GIS-03 | *Red completa* agrupa los 6 sitios de origen; *Tucumán* y *Puertos* muestran las fichas de cada sitio | **Verificado** a simple vista |
+| V-GIS-04 | Campaña del maestro (E-00, réplica 0, auditoría completa) idéntica a la línea base | **Verificado**: 7 tablas de auditoría, `acumulados_sitio.csv` y esquema idénticos byte a byte; el manifiesto sólo difiere en la fecha `generado` |
