@@ -387,6 +387,9 @@ public class VistaRed implements java.io.Serializable {
 		dibujarLeyendaRedVisual();
 		crearFichaRedVisual();
 		actualizarRedVisual();
+
+		// La serie de la ficha es de cierres de dia: el stock de apertura no entra.
+		historialRedVisual.clear();
 	}
 
 	public com.anylogic.engine.markup.GISRoute rutaTramoRedVisual(double[] desde, double[] hasta) {
