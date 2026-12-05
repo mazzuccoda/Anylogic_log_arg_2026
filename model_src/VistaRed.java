@@ -20,6 +20,14 @@ public class VistaRed implements java.io.Serializable {
 	public String tramoDiferenciaMaximaRedVisual = "";
 	public int tramosDistintosRedVisual = 0;
 	public java.util.LinkedHashMap<String, double[]> flujoRedVisual = new java.util.LinkedHashMap<String, double[]>();
+	// Filtros de V4: solo cambian que se dibuja. -1 = todos los productos.
+	public int filtroProductoRedVisual = -1;
+	public boolean flujoDiaRedVisual = false;
+	public boolean soloSitiosRojosRedVisual = false;
+	public java.util.HashMap<String, double[]> flujoCierreAnteriorRedVisual = new java.util.HashMap<String, double[]>();
+	public java.util.HashMap<String, double[]> flujoUltimoDiaRedVisual = new java.util.HashMap<String, double[]>();
+	public int diaFlujoRedVisual = -1;
+	public com.anylogic.engine.presentation.ShapeText cabeceraRedVisual = null;
 	public com.anylogic.engine.presentation.ShapeText rotuloRedVisual = null;
 	public com.anylogic.engine.presentation.ShapeText resumenRedVisual = null;
 	public java.util.ArrayList<FiguraMapa> figurasRedVisual = new java.util.ArrayList<FiguraMapa>();
@@ -50,7 +58,7 @@ public class VistaRed implements java.io.Serializable {
 		return origen.compareTo(destino) <= 0 ? origen + "|" + destino : destino + "|" + origen;
 	}
 
-	public void registrarFlujoVisual(String origen, String destino, double toneladas) {
+	public void registrarFlujoVisual(String origen, String destino, TipoProducto producto, double toneladas) {
 		// Acumulador de presentacion (ADR-072): da el grosor del arco. No es una fuente de verdad
 		// del movimiento fisico -esa es ejecucion_arcos- y con la animacion apagada no se llena.
 		if (!modelo.animacionRed || origen == null || destino == null || origen.equals(destino) || toneladas <= 0) {
@@ -61,12 +69,187 @@ public class VistaRed implements java.io.Serializable {
 		double[] acumulado = flujoRedVisual.get(clave);
 
 		if (acumulado == null) {
-		    acumulado = new double[2];
+		    acumulado = new double[2 + TipoProducto.values().length];
 		    flujoRedVisual.put(clave, acumulado);
 		}
 
+		// [0] toneladas, [1] movimientos, [2 + producto] toneladas de ese producto.
 		acumulado[0] += toneladas;
 		acumulado[1]++;
+		if (producto != null) {
+		    acumulado[2 + producto.ordinal()] += toneladas;
+		}
+	}
+
+	public boolean productoVisible(TipoProducto producto) {
+		return filtroProductoRedVisual < 0 || (producto != null && producto.ordinal() == filtroProductoRedVisual);
+	}
+
+	public double capacidadFiltradaRedVisual(String idUbicacion) {
+		// Capacidad del sitio para el producto del filtro (o la suma, sin filtro).
+		double total = 0;
+
+		for (TipoProducto producto : TipoProducto.values()) {
+		    if (productoVisible(producto)) {
+		        total += capacidadProductoRedVisual(idUbicacion, producto);
+		    }
+		}
+
+		return total;
+	}
+
+	public double stockFiltradoRedVisual(String idUbicacion) {
+		double total = 0;
+
+		for (TipoProducto producto : TipoProducto.values()) {
+		    if (productoVisible(producto)) {
+		        total += modelo.inventario.stock(idUbicacion, producto);
+		    }
+		}
+
+		return total;
+	}
+
+	public boolean sitioEnRojo(String idUbicacion) {
+		// Mismo umbral que el semaforo: rojo desde 90 % de ocupacion. Sin capacidad no hay rojo.
+		double capacidad = capacidadFiltradaRedVisual(idUbicacion);
+		return capacidad > 0 && 100.0 * stockFiltradoRedVisual(idUbicacion) / capacidad >= 90;
+	}
+
+	public boolean sitioFiltrado(String idUbicacion) {
+		return soloSitiosRojosRedVisual && !sitioEnRojo(idUbicacion);
+	}
+
+	public boolean grupoOrigenVisible() {
+		if (!origenAgrupado()) {
+		    return false;
+		}
+
+		if (!soloSitiosRojosRedVisual) {
+		    return true;
+		}
+
+		double capacidad = 0;
+		double stock = 0;
+
+		for (String id : sitiosOrigenRedVisual) {
+		    capacidad += capacidadFiltradaRedVisual(id);
+		    stock += stockFiltradoRedVisual(id);
+		}
+
+		return capacidad > 0 && 100.0 * stock / capacidad >= 90;
+	}
+
+	public void filtrarProducto(int indice) {
+		filtroProductoRedVisual = indice;
+		aplicarFiltrosRedVisual();
+	}
+
+	public void verFlujoDia(boolean dia) {
+		flujoDiaRedVisual = dia;
+		aplicarFiltrosRedVisual();
+	}
+
+	public void alternarSoloRojos() {
+		soloSitiosRojosRedVisual = !soloSitiosRojosRedVisual;
+		aplicarFiltrosRedVisual();
+	}
+
+	public void aplicarFiltrosRedVisual() {
+		// Los botones redibujan al instante, sin esperar el cierre del dia. Solo presentacion.
+		if (!modelo.animacionRed || !redVisualDibujada) {
+		    return;
+		}
+
+		refrescarArcosRedVisual();
+		escribirCabeceraRedVisual();
+		moverFigurasRedVisual();
+	}
+
+	public double toneladasFlujoFiltro(double[] flujo) {
+		if (flujo == null) {
+		    return 0;
+		}
+
+		return filtroProductoRedVisual < 0 ? flujo[0] : flujo[2 + filtroProductoRedVisual];
+	}
+
+	public void cerrarDiaFlujoRedVisual() {
+		// Flujo del ultimo dia cerrado: acumulado de hoy menos el del cierre anterior. Se calcula
+		// una vez por dia, aunque la vista se refresque mas de una vez en el mismo dia.
+		int dia = modelo.diaCampania();
+
+		if (dia == diaFlujoRedVisual) {
+		    return;
+		}
+
+		diaFlujoRedVisual = dia;
+		flujoUltimoDiaRedVisual.clear();
+
+		for (String clave : flujoRedVisual.keySet()) {
+		    double[] hoy = flujoRedVisual.get(clave);
+		    double[] antes = flujoCierreAnteriorRedVisual.get(clave);
+		    double[] delta = new double[hoy.length];
+
+		    for (int i = 0; i < hoy.length; i++) {
+		        delta[i] = hoy[i] - (antes == null ? 0 : antes[i]);
+		    }
+
+		    flujoUltimoDiaRedVisual.put(clave, delta);
+		    flujoCierreAnteriorRedVisual.put(clave, hoy.clone());
+		}
+	}
+
+	public void refrescarArcosRedVisual() {
+		// Grosor = toneladas del producto filtrado, del ultimo dia o acumuladas en la campania.
+		java.util.Map<String, double[]> fuente = flujoDiaRedVisual ? flujoUltimoDiaRedVisual : flujoRedVisual;
+
+		double toneladasMaximas = 0;
+
+		for (double[] flujo : fuente.values()) {
+		    toneladasMaximas = Math.max(toneladasMaximas, toneladasFlujoFiltro(flujo));
+		}
+
+		for (String clave : arcoRedVisual.keySet()) {
+
+		    com.anylogic.engine.markup.GISRoute arco = arcoRedVisual.get(clave);
+		    double toneladas = toneladasFlujoFiltro(fuente.get(clave));
+
+		    // Con un filtro activo, el tramo sin flujo se oculta: varios tramos comparten la misma
+		    // ruta y la linea del que no tiene flujo cortaba a tramos la del que si tiene.
+		    boolean sinFlujo = toneladas <= 0 || toneladasMaximas <= 0;
+		    arco.setVisible(!sinFlujo || (filtroProductoRedVisual < 0 && !flujoDiaRedVisual));
+
+		    if (sinFlujo) {
+		        arco.setLineWidth(1);
+		        arco.setLineColor(new java.awt.Color(148, 163, 184));
+		        continue;
+		    }
+
+		    arco.setLineWidth(1 + 7 * Math.sqrt(toneladas / toneladasMaximas));
+		    arco.setLineColor(flujoDiaRedVisual ? new java.awt.Color(13, 148, 136) : new java.awt.Color(37, 99, 235));
+		}
+	}
+
+	public String nombreFiltroProducto() {
+		return filtroProductoRedVisual < 0 ? "todos" : TipoProducto.values()[filtroProductoRedVisual].name().toLowerCase();
+	}
+
+	public void escribirCabeceraRedVisual() {
+		// KPIs de cabecera, los mismos del tablero, y el estado de los filtros.
+		if (cabeceraRedVisual == null) {
+		    return;
+		}
+
+		cabeceraRedVisual.setText(
+		    "Exportadas " + numeroFicha(modelo.toneladasExportadas()) + " tn"
+		    + "  ·  servicio " + Math.round(100 * modelo.nivelServicio()) + " %"
+		    + "  ·  entregados " + modelo.contarPedidos(EstadoPedido.ENTREGADO)
+		    + "  ·  atrasados " + modelo.contarPedidos(EstadoPedido.ATRASADO)
+		    + "  ·  caja " + numeroFicha(modelo.costoTotalCampania()) + " USD"
+		    + "\nFiltro: producto " + nombreFiltroProducto()
+		    + "  ·  arcos " + (flujoDiaRedVisual ? "flujo del ultimo dia" : "acumulado de la campania")
+		    + "  ·  sitios " + (soloSitiosRojosRedVisual ? "solo en rojo (>= 90 %)" : "todos"));
 	}
 
 	public double capacidadNodoRedVisual(String idUbicacion) {
@@ -241,11 +424,11 @@ public class VistaRed implements java.io.Serializable {
 	}
 
 	public boolean sitioCompleto(String idUbicacion) {
-		return !origenAgrupado();
+		return !origenAgrupado() && !sitioFiltrado(idUbicacion);
 	}
 
 	public boolean sitioOculto(String idUbicacion) {
-		return origenAgrupado() && sitiosOrigenRedVisual.contains(idUbicacion);
+		return (origenAgrupado() && sitiosOrigenRedVisual.contains(idUbicacion)) || sitioFiltrado(idUbicacion);
 	}
 
 	public double capacidadProductoRedVisual(String idUbicacion, TipoProducto producto) {
@@ -258,7 +441,7 @@ public class VistaRed implements java.io.Serializable {
 		// Barra de ocupacion por producto: stock sobre capacidad declarada. La terminal no almacena.
 		double capacidad = capacidadProductoRedVisual(idUbicacion, producto);
 
-		if (capacidad <= 0) {
+		if (capacidad <= 0 || !productoVisible(producto)) {
 		    return 0;
 		}
 
@@ -266,24 +449,24 @@ public class VistaRed implements java.io.Serializable {
 	}
 
 	public java.awt.Color colorSitio(String idUbicacion) {
-		double capacidad = capacidadNodoRedVisual(idUbicacion);
+		double capacidad = capacidadFiltradaRedVisual(idUbicacion);
 
 		if (capacidad <= 0) {
 		    DatosEntrada.Ubicacion u = modelo.datos.ubicacion(idUbicacion);
 		    return colorTipoNodoRedVisual(u == null ? "" : u.tipo);
 		}
 
-		return colorOcupacionRedVisual(100.0 * stockNodoRedVisual(idUbicacion) / capacidad);
+		return colorOcupacionRedVisual(100.0 * stockFiltradoRedVisual(idUbicacion) / capacidad);
 	}
 
 	public String textoOcupacionSitio(String idUbicacion) {
-		double capacidad = capacidadNodoRedVisual(idUbicacion);
-		return capacidad <= 0 ? "" : Math.round(100.0 * stockNodoRedVisual(idUbicacion) / capacidad) + " %";
+		double capacidad = capacidadFiltradaRedVisual(idUbicacion);
+		return capacidad <= 0 ? "" : Math.round(100.0 * stockFiltradoRedVisual(idUbicacion) / capacidad) + " %";
 	}
 
 	public String textoDetalleSitio(String idUbicacion) {
-		double capacidad = capacidadNodoRedVisual(idUbicacion);
-		double stock = stockNodoRedVisual(idUbicacion);
+		double capacidad = capacidadFiltradaRedVisual(idUbicacion);
+		double stock = stockFiltradoRedVisual(idUbicacion);
 		String texto = capacidad > 0 ? Math.round(stock) + " / " + Math.round(capacidad) + " tn" : Math.round(stock) + " tn";
 		return texto + "\n" + textoConsolidacionSitio(idUbicacion);
 	}
@@ -314,8 +497,8 @@ public class VistaRed implements java.io.Serializable {
 		double stock = 0;
 
 		for (String id : sitiosOrigenRedVisual) {
-		    capacidad += capacidadNodoRedVisual(id);
-		    stock += stockNodoRedVisual(id);
+		    capacidad += capacidadFiltradaRedVisual(id);
+		    stock += stockFiltradoRedVisual(id);
 		}
 
 		return colorOcupacionRedVisual(capacidad <= 0 ? -1 : 100.0 * stock / capacidad);
@@ -326,8 +509,8 @@ public class VistaRed implements java.io.Serializable {
 		double stock = 0;
 
 		for (String id : sitiosOrigenRedVisual) {
-		    capacidad += capacidadNodoRedVisual(id);
-		    stock += stockNodoRedVisual(id);
+		    capacidad += capacidadFiltradaRedVisual(id);
+		    stock += stockFiltradoRedVisual(id);
 		}
 
 		return "Origen · " + sitiosOrigenRedVisual.size() + " sitios"
@@ -433,6 +616,15 @@ public class VistaRed implements java.io.Serializable {
 		rotuloRedVisual.setY(-858);
 		modelo.presentation.add(rotuloRedVisual);
 
+		cabeceraRedVisual =
+		    new com.anylogic.engine.presentation.ShapeText(
+		        true, 2700, -880, 0, new java.awt.Color(30, 58, 95),
+		        "", new java.awt.Font("SansSerif", java.awt.Font.BOLD, 12), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
+
+		cabeceraRedVisual.setX(2700);
+		cabeceraRedVisual.setY(-880);
+		modelo.presentation.add(cabeceraRedVisual);
+
 		com.anylogic.engine.presentation.ShapeText leyenda =
 		    new com.anylogic.engine.presentation.ShapeText(
 		        true, 2700, -800, 0, new java.awt.Color(71, 85, 105),
@@ -440,11 +632,12 @@ public class VistaRed implements java.io.Serializable {
 		        + "\n   verde < 70%   ambar 70-90%   rojo > 90%   gris sin capacidad declarada"
 		        + "\nBorde: azul planta, gris deposito, violeta terminal"
 		        + "\nBarras: jugo (naranja), cascara (verde), aceite (amarillo) sobre su capacidad"
-		        + "\nArco: grosor = toneladas movidas en la campania; ruta por calle solo para dibujar"
+		        + "\nArco: grosor = toneladas movidas (azul acumulado, verde ultimo dia); ruta por calle solo para dibujar"
 		        + "\nCuadrado: un contenedor, relleno por producto; en un sitio se apila debajo de su ficha"
 		        + "\n   borde rojo esperando portacontenedor   ambar cargando   negro viajando   violeta en terminal"
 		        + "\nCirculo sobre el arco: gris portacontenedor vacio al origen"
 		        + "\n   naranja camion de producto cargado   naranja claro camion de regreso"
+		        + "\nFiltros: producto, flujo del dia o acumulado y solo sitios en rojo; no cambian la corrida"
 		        + "\n"
 		        + (redVisualGeografica
 		            ? "\nMapa GIS: cada sitio en su lugar real. La distancia que se costea es la de la tabla.\nRed completa agrupa los sitios de origen; use Tucuman o Puertos para ver cada sitio."
@@ -462,22 +655,22 @@ public class VistaRed implements java.io.Serializable {
 
 		resumenRedVisual =
 		    new com.anylogic.engine.presentation.ShapeText(
-		        true, 2700, -610, 0, new java.awt.Color(30, 41, 59),
+		        true, 2700, -596, 0, new java.awt.Color(30, 41, 59),
 		        "", new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		resumenRedVisual.setX(2700);
-		resumenRedVisual.setY(-610);
+		resumenRedVisual.setY(-596);
 		modelo.presentation.add(resumenRedVisual);
 
 		// Panel "ahora mismo" (ADR-073). Estado instantaneo del flujo, que es lo que ningun CSV puede
 		// dar: el bug de los envios congelados de ADR-063 se lee aca sin abrir una tabla.
 		estadoRedVisual =
 		    new com.anylogic.engine.presentation.ShapeText(
-		        true, 2700, -510, 0, new java.awt.Color(30, 41, 59),
+		        true, 2700, -496, 0, new java.awt.Color(30, 41, 59),
 		        "", new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 11), com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
 
 		estadoRedVisual.setX(2700);
-		estadoRedVisual.setY(-510);
+		estadoRedVisual.setY(-496);
 		modelo.presentation.add(estadoRedVisual);
 	}
 
@@ -488,27 +681,9 @@ public class VistaRed implements java.io.Serializable {
 		    return;
 		}
 
-		double toneladasMaximas = 0;
-
-		for (double[] flujo : flujoRedVisual.values()) {
-		    toneladasMaximas = Math.max(toneladasMaximas, flujo[0]);
-		}
-
-		for (String clave : arcoRedVisual.keySet()) {
-
-		    com.anylogic.engine.markup.GISRoute arco = arcoRedVisual.get(clave);
-		    double[] flujo = flujoRedVisual.get(clave);
-		    double toneladas = flujo == null ? 0 : flujo[0];
-
-		    if (toneladas <= 0 || toneladasMaximas <= 0) {
-		        arco.setLineWidth(1);
-		        arco.setLineColor(new java.awt.Color(148, 163, 184));
-		        continue;
-		    }
-
-		    arco.setLineWidth(1 + 7 * Math.sqrt(toneladas / toneladasMaximas));
-		    arco.setLineColor(new java.awt.Color(37, 99, 235));
-		}
+		cerrarDiaFlujoRedVisual();
+		refrescarArcosRedVisual();
+		escribirCabeceraRedVisual();
 
 		registrarHistorialRedVisual();
 
@@ -697,7 +872,10 @@ public class VistaRed implements java.io.Serializable {
 
 		for (ContenedorExportacion envio : modelo.envios) {
 
-		    if (envio.estadoEnvio == EstadoEnvio.ENTREGADO || envio.estadoEnvio == EstadoEnvio.CANCELADO) {
+		    if (
+		        envio.estadoEnvio == EstadoEnvio.ENTREGADO || envio.estadoEnvio == EstadoEnvio.CANCELADO
+		        || !productoVisible(envio.producto)
+		    ) {
 		        envio.tamanoVisual = 0;
 		        continue;
 		    }
@@ -784,7 +962,7 @@ public class VistaRed implements java.io.Serializable {
 		    // El viaje que solo ocupa flota no mueve producto por si mismo: el movimiento fisico es el
 		    // del envio a granel, que ya se dibuja arriba. Dibujarlo tambien seria mostrar dos
 		    // camiones donde el modelo tiene uno.
-		    if (viaje.ocupaSoloFlota) {
+		    if (viaje.ocupaSoloFlota || !productoVisible(viaje.producto)) {
 		        continue;
 		    }
 

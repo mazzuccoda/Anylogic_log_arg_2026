@@ -47,7 +47,7 @@ Decidido: el mapa GIS es la base de la vista desde V1 (antes era V5 opcional).
 | V1b (**hecha**, ADR-080) | **Arcos por calle.** Cada tramo se dibuja con la ruta por calle del servicio de AnyLogic y las figuras avanzan sobre ella con el mismo avance de ADR-073. La leyenda compara el largo de la ruta con `Distancia`. | se ve por dónde va la carga; los tramos de `Distancia` muy distintos de la ruta quedan señalados |
 | V2 (**hecha**, ADR-081) | **Ficha al hacer clic.** Al hacer clic en un sitio se abre un panel con stock, reservado y libre por producto, cola de espera, cargos acumulados y una mini serie de stock de los últimos 30 días. | se responde "qué pasa en NORRY" sin ir a los CSV |
 | V3 (**hecha**, ADR-083) | **Contenedores como agentes en el mapa.** `ContenedorExportacion` recibe una presentación (color por producto y borde por estado) y `VistaRed` lo ubica en cada paso de animación con la misma interpolación que usa hoy para las figuras. Los camiones de producto (`ViajeProducto`, clase Java) siguen como figuras. | se ve cada contenedor viajando y dónde se acumulan |
-| V4 | **Capas y filtros.** Botones para filtrar por producto, alternar entre el flujo del día y el acumulado, mostrar sólo los sitios en rojo, y una leyenda con el día y los KPIs de cabecera. | una sola vista sirve para varias preguntas |
+| V4 (**hecha**, ADR-084) | **Capas y filtros.** Botones para filtrar por producto, alternar entre el flujo del día y el acumulado, mostrar sólo los sitios en rojo, y una leyenda con el día y los KPIs de cabecera. | una sola vista sirve para varias preguntas |
 
 Cada etapa va en su propia PR, con Build en PLE, la campaña del maestro y la comparación byte a byte, como en las etapas 0 a 5.
 
