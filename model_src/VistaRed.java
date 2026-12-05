@@ -709,10 +709,19 @@ public class VistaRed implements java.io.Serializable {
 
 		    boolean enBloque = envio.diaEntradaBloque >= 0 && envio.horasEsperadasBloque > 0;
 
-		    // Un contenedor viajando sin duracion conocida no se puede ubicar sobre el arco.
-		    ubicarContenedorRedVisual(
-		        envio, enBloque || !RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo) ? tipo : "",
-		        enSitio);
+		    // En el circuito de terminal el producto viaja a granel y recien se estiba al consolidar
+		    // en el puerto: hasta ahi no hay contenedor que dibujar.
+		    boolean granel =
+		        !modelo.usaPortacontenedor(envio) && !"consolidarCarga".equals(envio.bloqueActual);
+
+		    if (granel) {
+		        envio.tamanoVisual = 0;
+		    } else {
+		        // Un contenedor viajando sin duracion conocida no se puede ubicar sobre el arco.
+		        ubicarContenedorRedVisual(
+		            envio, enBloque || !RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo) ? tipo : "",
+		            enSitio);
+		    }
 
 		    if (!enBloque) {
 		        continue;
@@ -724,6 +733,22 @@ public class VistaRed implements java.io.Serializable {
 		    if (cargado) {
 		        contenedoresCargados++;
 		        toneladasHaciaTerminal += envio.toneladas;
+
+		        // El granel viaja en un camion de producto y se dibuja como tal.
+		        if (granel) {
+		            String[] extremos = modelo.extremosArcoEnvio(envio, tipo);
+		            double progreso =
+		                (modelo.time() - envio.diaEntradaBloque) / (envio.horasEsperadasBloque / 24.0);
+
+		            if (
+		                usadas < modelo.maximoFigurasRedVisual
+		                && ubicarFiguraRedVisual(
+		                    usadas, extremos[0], extremos[1], progreso,
+		                    new java.awt.Color(234, 88, 12), 4)
+		            ) {
+		                usadas++;
+		            }
+		        }
 		        continue;
 		    }
 

@@ -158,7 +158,7 @@ Un clic en un sitio abre a la derecha del mapa su ficha: stock, reservado, dispo
 
 ![Ficha de RUTA9 al final de la campaña](img/mapa_ficha_sitio.png)
 
-Cada contenedor es un cuadrado: el relleno es su producto (jugo naranja, cáscara verde, aceite amarillo) y el borde su estado (rojo esperando portacontenedor, ámbar cargando o consolidando, negro viajando a la terminal, violeta en la terminal). Viajando, avanza sobre el arco; en un sitio se apila debajo de la ficha, hasta 48 por sitio. Al exportarse desaparece. Los portacontenedores vacíos y los camiones de producto siguen como círculos.
+Cada contenedor es un cuadrado: el relleno es su producto (jugo naranja, cáscara verde, aceite amarillo) y el borde su estado (rojo esperando portacontenedor, ámbar cargando o consolidando, negro viajando a la terminal, violeta en la terminal). Viajando, avanza sobre el arco; en un sitio se apila debajo de la ficha, hasta 48 por sitio. Al exportarse desaparece. En el circuito de consolidación en terminal el producto viaja a granel en un camión de producto (círculo naranja) y el cuadrado aparece recién al consolidar en el puerto. Los portacontenedores vacíos y los camiones de producto siguen como círculos.
 
 ![Contenedores sin exportar al cierre, apilados debajo de RUTA9](img/mapa_contenedores.png)
 
