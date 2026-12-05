@@ -6,6 +6,8 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ### Cambiado
 
+- Datos, **`Distancia` con km por ruta** (ADR-082): los 25 tramos de E-00 en `Maestro_Simulacion.xlsx` pasan a los km de la ruta por calle (por ejemplo DODERO-T4 de 1 200 a 12 km y PLANTA-NORRY de 50 a 16). Cambian los tiempos de tránsito, no el flete, que se cobra por viaje. Campaña del maestro: 29 559 tn exportadas (antes 29 439), servicio 72 %, 8 471 225 USD de caja (antes 8 453 166). Es la nueva línea base.
+
 - Modelo y datos, **sitios sin coordenadas a la vista**: la leyenda del mapa nombra los sitios de `Ubicacion` sin `latitud` y `longitud` y dice cómo agregarlas; `entrada_ejemplo.xlsx` suma esas dos columnas, como ya las tenía `Maestro_Simulacion.xlsx`. La lógica no cambia.
 
 - Documentación, **`Agentes.md` e `Inventario_del_Modelo.md` regenerados** contra el modelo actual: 7 tipos de agente, 20 clases Java, `VistaRed` y `RegistroAuditoria`; H-01, H-08, H-12, H-13 y H-14 pasan a resueltos y se agrega H-15 (Option Lists y valores sin uso).

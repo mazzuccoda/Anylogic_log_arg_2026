@@ -1118,6 +1118,19 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** la memoria crece en 30 puntos por sitio. La campaña del maestro sale idéntica byte a byte a la línea base.  
 **Reemplaza:** —
 
+## ADR-082 — `Distancia` del maestro con los km por ruta
+
+**Estado:** aceptada  
+**Fecha:** 2026-12-05  
+**Contexto:** la hoja `Distancia` del maestro usaba valores redondos: 50 km de la planta a cada depósito de Tucumán y 1 200 km para cualquier otro tramo, incluidos los internos de Buenos Aires. La leyenda de ADR-080 marcó 9 de 25 tramos con más de 20 % de diferencia contra la ruta por calle; el peor, DODERO-T4, figuraba con 1 200 km y por ruta son 12.
+
+**Decisión:** los 25 valores de `distancia_km` de E-00 pasan a ser el largo de la ruta por calle (`mapaRed.getRoute(...)`, método `FASTEST`, el mismo servicio que dibuja el mapa), redondeado a km entero. No se toca ninguna otra hoja ni la lógica. El modelo sigue leyendo la distancia sólo de `Distancia`: la ruta GIS no entra en la corrida.
+
+**Alternativas:** calcular la distancia en cada corrida con el servicio GIS (descartada: la corrida dependería de internet y dejaría de ser reproducible).
+
+**Consecuencias:** cambian los tiempos de tránsito, no las tarifas: flete y round trip se cobran por viaje, no por km, así que el flete no baja. Medido en PLE 8.9.9, E-00, réplica 0, auditoría completa, sin barrido: 29 559 tn exportadas (antes 29 439), servicio 72 %, 1 343 entregados (antes 1 338), 16 atrasados con atraso medio 0,8 días (antes 1,0), 1 926 contenedores, 8 471 225 USD de caja (antes 8 453 166; +18 059 por los 5 contenedores más que llegan a T4: consolidación, THC, terminal, despachante y round trip), 286,6 USD por tonelada exportada (antes 287,1). DODERO-T4 baja de 17,1 a 0,2 h, RUTA9-T4 de 17,1 a 2,4 h y el regreso T4-RUTA9 de 8,5 a 1,2 h. Esta corrida es la **nueva línea base** contra la que se comparan los cambios visuales siguientes.  
+**Reemplaza:** —
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  
