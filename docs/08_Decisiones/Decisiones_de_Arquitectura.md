@@ -1100,6 +1100,24 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** el arranque de la vista tarda unos segundos más (25 tramos en el maestro). El dibujo depende del servicio de AnyLogic; la corrida no. En el maestro, `Distancia` usa 50 y 1.200 km como valores redondos: 9 de los 25 tramos difieren más de 20 % de la ruta, y el mayor es DODERO-T4, que figura con 1.200 km y está a unos 7 km. La campaña del maestro sale idéntica byte a byte a la línea base.  
 **Reemplaza:** el punto 4 de ADR-079 (arcos rectos).
 
+## ADR-081 — Ficha del sitio al hacer clic en el mapa
+
+**Estado:** aceptada  
+**Fecha:** 2026-12-05  
+**Contexto:** V2 de `MOD_Visualizacion_2D.md`. Para saber qué pasa en un sitio había que ir a los CSV o al tablero.
+
+**Decisión:**
+
+1. Un clic en el ícono o la ficha chica de `Planta`, `Deposito` o `Terminal` llama a `VistaRed.seleccionarSitio(id)`; un segundo clic en el mismo sitio, o un clic en la ficha, la cierra. Un clic en otro sitio cambia la ficha.
+2. La ficha muestra, por producto, stock, reservado, disponible, capacidad declarada y libre; los contenedores esperando portacontenedor y en operación en el sitio; los cargos acumulados del sitio (almacenaje, consolidación y cross dock); y una serie de barras apiladas por producto con el stock de cierre de los últimos 30 días.
+3. La serie la guarda `VistaRed.registrarHistorialRedVisual()` en el refresco diario de la vista, sólo con `animacionRed = true`. Todo se lee del modelo; nada se escribe en él.
+4. La ficha se arma con figuras dinámicas (`ShapeRectangle`, `ShapeText`) a la derecha del mapa, una columna de texto por dato para que los números queden alineados con cualquier fuente.
+
+**Alternativas:** un `ShapeTimePlot` por sitio (descartada: diez gráficos ocultos y su refresco); abrir la ficha al pasar el mouse (descartada: AnyLogic no tiene evento de hover en presentación).
+
+**Consecuencias:** la memoria crece en 30 puntos por sitio. La campaña del maestro sale idéntica byte a byte a la línea base.  
+**Reemplaza:** —
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

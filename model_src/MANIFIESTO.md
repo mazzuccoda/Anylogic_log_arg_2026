@@ -3,8 +3,8 @@
 Generado por `tools/exportar_modelo.py`. No editar a mano.
 
 - Archivo: `RedLogistica_Exportacion.alp`
-- SHA-256: `949481ed067eefde054d8f85b6ef98d5c1b417b186a4769c402452d984f0edc7`
-- Bytes: 1231654
+- SHA-256: `1550df0af9215707b9bf66c4d2117c198b74af08f58b099510322f12a4340c9b`
+- Bytes: 1244014
 - AnyLogic: 8.9.9.202607020720
 - Tipos de agente: 8 de 10 permitidos por PLE
 

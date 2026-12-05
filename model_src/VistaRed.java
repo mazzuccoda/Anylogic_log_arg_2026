@@ -26,6 +26,13 @@ public class VistaRed implements java.io.Serializable {
 	public com.anylogic.engine.presentation.ShapeText estadoRedVisual = null;
 	public int figurasRedVisualPico = 0;
 	public boolean redVisualDibujada = false;
+	public String sitioFichaRedVisual = null;
+	public java.util.HashMap<String, java.util.ArrayDeque<double[]>> historialRedVisual = new java.util.HashMap<String, java.util.ArrayDeque<double[]>>();
+	public com.anylogic.engine.presentation.ShapeRectangle fondoFichaRedVisual = null;
+	public com.anylogic.engine.presentation.ShapeText textoFichaRedVisual = null;
+	public com.anylogic.engine.presentation.ShapeText pieFichaRedVisual = null;
+	public java.util.ArrayList<com.anylogic.engine.presentation.ShapeText> columnasFichaRedVisual = new java.util.ArrayList<com.anylogic.engine.presentation.ShapeText>();
+	public java.util.ArrayList<com.anylogic.engine.presentation.ShapeRectangle> barrasFichaRedVisual = new java.util.ArrayList<com.anylogic.engine.presentation.ShapeRectangle>();
 	public boolean redVisualGeografica = false;
 	public java.util.ArrayList<String> sitiosSinCoordenadasRedVisual = new java.util.ArrayList<String>();
 
@@ -69,7 +76,7 @@ public class VistaRed implements java.io.Serializable {
 		    total +=
 		        "PLANTA".equals(idUbicacion)
 		        ? modelo.planta.getCapacidad(producto)
-		        : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto);
+		        : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto, modelo.diaCampania());
 		}
 
 		return total;
@@ -242,7 +249,7 @@ public class VistaRed implements java.io.Serializable {
 	public double capacidadProductoRedVisual(String idUbicacion, TipoProducto producto) {
 		return "PLANTA".equals(idUbicacion)
 		    ? modelo.planta.getCapacidad(producto)
-		    : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto);
+		    : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto, modelo.diaCampania());
 	}
 
 	public double anchoBarra(String idUbicacion, TipoProducto producto, double ancho) {
@@ -378,7 +385,11 @@ public class VistaRed implements java.io.Serializable {
 		encuadrar("RED");
 
 		dibujarLeyendaRedVisual();
+		crearFichaRedVisual();
 		actualizarRedVisual();
+
+		// La serie de la ficha es de cierres de dia: el stock de apertura no entra.
+		historialRedVisual.clear();
 	}
 
 	public com.anylogic.engine.markup.GISRoute rutaTramoRedVisual(double[] desde, double[] hasta) {
@@ -495,6 +506,8 @@ public class VistaRed implements java.io.Serializable {
 		    arco.setLineWidth(1 + 7 * Math.sqrt(toneladas / toneladasMaximas));
 		    arco.setLineColor(new java.awt.Color(37, 99, 235));
 		}
+
+		registrarHistorialRedVisual();
 
 		// Al terminar la campania el reloj marca el instante de cierre, un dia despues del ultimo dia con
 		// agenda: el rotulo muestra el ultimo dia de campania y no un "dia 365 de 364" que no existe.
@@ -698,6 +711,308 @@ public class VistaRed implements java.io.Serializable {
 		estadoRedVisual.setText(textoEstadoRedVisual(
 		    contenedoresCargados, toneladasHaciaTerminal, portacontenedoresVacios,
 		    camionesIda, camionesRegreso, toneladasDeProducto, usadas));
+
+		actualizarFichaRedVisual();
+	}
+
+	public void seleccionarSitio(String idUbicacion) {
+		// Ficha del sitio (V2): un clic en el sitio la abre; otro clic en el mismo sitio o en la ficha
+		// la cierra. Es presentacion pura: lee el estado y no escribe nada del modelo.
+		if (!modelo.animacionRed || fondoFichaRedVisual == null) {
+		    return;
+		}
+
+		sitioFichaRedVisual = idUbicacion.equals(sitioFichaRedVisual) ? null : idUbicacion;
+		actualizarFichaRedVisual();
+	}
+
+	public void registrarHistorialRedVisual() {
+		// Stock por producto al cierre de cada dia, sitio por sitio, para la serie de la ficha. Solo
+		// guarda los ultimos DIAS_FICHA dias; con animacionRed = false no se llama.
+		int dia = Math.min(modelo.diaCampania(), modelo.datos.escenario.duracionCampaniaDias);
+		TipoProducto[] productos = TipoProducto.values();
+
+		for (String id : posicionRedVisual.keySet()) {
+		    java.util.ArrayDeque<double[]> serie = historialRedVisual.get(id);
+
+		    if (serie == null) {
+		        serie = new java.util.ArrayDeque<double[]>();
+		        historialRedVisual.put(id, serie);
+		    }
+
+		    double[] punto = new double[productos.length + 1];
+		    punto[0] = dia;
+
+		    for (int i = 0; i < productos.length; i++) {
+		        punto[i + 1] = modelo.inventario.stock(id, productos[i]);
+		    }
+
+		    if (!serie.isEmpty() && serie.peekLast()[0] == dia) {
+		        serie.pollLast();
+		    }
+
+		    serie.addLast(punto);
+
+		    while (serie.size() > DIAS_FICHA) {
+		        serie.pollFirst();
+		    }
+		}
+	}
+
+	public static final int DIAS_FICHA = 30;
+	public static final double X_FICHA = 2700;
+	public static final double Y_FICHA = -385;
+	public static final double ANCHO_FICHA = 440;
+	public static final double ALTO_FICHA = 200;
+	public static final double ALTO_SERIE_FICHA = 60;
+
+	public void crearFichaRedVisual() {
+		// Figuras de la ficha: se crean una vez y quedan ocultas hasta el primer clic.
+		final VistaRed vista = this;
+
+		fondoFichaRedVisual = new com.anylogic.engine.presentation.ShapeRectangle() {
+		    @Override
+		    public boolean onClick(double x, double y) {
+		        vista.sitioFichaRedVisual = null;
+		        vista.actualizarFichaRedVisual();
+		        return true;
+		    }
+		};
+
+		fondoFichaRedVisual.setX(X_FICHA);
+		fondoFichaRedVisual.setY(Y_FICHA);
+		fondoFichaRedVisual.setWidth(ANCHO_FICHA);
+		fondoFichaRedVisual.setHeight(ALTO_FICHA);
+		fondoFichaRedVisual.setFillColor(new java.awt.Color(248, 250, 252));
+		fondoFichaRedVisual.setLineColor(new java.awt.Color(30, 58, 95));
+		fondoFichaRedVisual.setLineWidth(1);
+		fondoFichaRedVisual.setVisible(false);
+		modelo.presentation.add(fondoFichaRedVisual);
+
+		textoFichaRedVisual = textoFicha(X_FICHA + 8, Y_FICHA + 6, java.awt.Font.BOLD, com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
+		pieFichaRedVisual = textoFicha(X_FICHA + 8, Y_FICHA + 80, java.awt.Font.PLAIN, com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT);
+
+		// Tabla por producto: una columna de texto por dato, alineada a la derecha, para que los
+		// numeros queden encolumnados con cualquier fuente.
+		columnasFichaRedVisual.add(textoFicha(X_FICHA + 8, Y_FICHA + 24, java.awt.Font.PLAIN, com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_LEFT));
+
+		for (double x : new double[] {135, 210, 285, 360, 428}) {
+		    columnasFichaRedVisual.add(textoFicha(X_FICHA + x, Y_FICHA + 24, java.awt.Font.PLAIN, com.anylogic.engine.presentation.TextAlignment.ALIGNMENT_RIGHT));
+		}
+
+		int productos = TipoProducto.values().length;
+		double paso = (ANCHO_FICHA - 16) / DIAS_FICHA;
+
+		for (int dia = 0; dia < DIAS_FICHA; dia++) {
+		    for (int p = 0; p < productos; p++) {
+		        com.anylogic.engine.presentation.ShapeRectangle barra = new com.anylogic.engine.presentation.ShapeRectangle();
+		        barra.setX(X_FICHA + 8 + dia * paso);
+		        barra.setY(Y_FICHA + ALTO_FICHA - 6);
+		        barra.setWidth(paso - 3);
+		        barra.setHeight(0);
+		        barra.setFillColor(colorProductoFicha(p));
+		        barra.setLineColor(null);
+		        barra.setVisible(false);
+		        modelo.presentation.add(barra);
+		        barrasFichaRedVisual.add(barra);
+		    }
+		}
+	}
+
+	public com.anylogic.engine.presentation.ShapeText textoFicha(double x, double y, int estilo, com.anylogic.engine.presentation.TextAlignment alineacion) {
+		com.anylogic.engine.presentation.ShapeText texto =
+		    new com.anylogic.engine.presentation.ShapeText(
+		        true, x, y, 0, new java.awt.Color(30, 41, 59),
+		        "", new java.awt.Font("SansSerif", estilo, 11), alineacion);
+
+		texto.setX(x);
+		texto.setY(y);
+		texto.setVisible(false);
+		modelo.presentation.add(texto);
+		return texto;
+	}
+
+	public java.awt.Color colorProductoFicha(int indice) {
+		// Los mismos colores que las barras de cada sitio: jugo naranja, cascara verde, aceite amarillo.
+		String producto = TipoProducto.values()[indice].name();
+		return "JUGO".equals(producto) ? new java.awt.Color(-1406444)
+		    : "CASCARA".equals(producto) ? new java.awt.Color(-11757252)
+		    : "ACEITE".equals(producto) ? new java.awt.Color(-2703832)
+		    : new java.awt.Color(148, 163, 184);
+	}
+
+	public void actualizarFichaRedVisual() {
+		if (fondoFichaRedVisual == null) {
+		    return;
+		}
+
+		String id = sitioFichaRedVisual;
+		boolean visible = id != null;
+
+		fondoFichaRedVisual.setVisible(visible);
+		textoFichaRedVisual.setVisible(visible);
+		pieFichaRedVisual.setVisible(visible);
+
+		for (com.anylogic.engine.presentation.ShapeText columna : columnasFichaRedVisual) {
+		    columna.setVisible(visible);
+		}
+
+		for (com.anylogic.engine.presentation.ShapeRectangle barra : barrasFichaRedVisual) {
+		    barra.setVisible(false);
+		}
+
+		if (!visible) {
+		    return;
+		}
+
+		escribirFichaSitio(id);
+
+		// Serie de stock: una columna por dia, apilada por producto, sobre la capacidad declarada
+		// del sitio (o sobre el maximo de la serie si el sitio no declara capacidad).
+		java.util.ArrayDeque<double[]> serie = historialRedVisual.get(id);
+
+		if (serie == null || serie.isEmpty()) {
+		    return;
+		}
+
+		int productos = TipoProducto.values().length;
+		double tope = Math.max(capacidadNodoRedVisual(id), maximoSerieFicha(serie));
+
+		if (tope <= 0) {
+		    return;
+		}
+
+		double base = Y_FICHA + ALTO_FICHA - 6;
+		int columna = DIAS_FICHA - serie.size();
+
+		for (double[] punto : serie) {
+		    double y = base;
+
+		    for (int p = 0; p < productos; p++) {
+		        double alto = ALTO_SERIE_FICHA * Math.min(1, punto[p + 1] / tope);
+		        com.anylogic.engine.presentation.ShapeRectangle barra = barrasFichaRedVisual.get(columna * productos + p);
+		        y -= alto;
+		        barra.setY(y);
+		        barra.setHeight(alto);
+		        barra.setVisible(alto > 0);
+		    }
+
+		    columna++;
+		}
+	}
+
+	public double maximoSerieFicha(java.util.ArrayDeque<double[]> serie) {
+		double maximo = 0;
+
+		for (double[] punto : serie) {
+		    double total = 0;
+		    for (int i = 1; i < punto.length; i++) {
+		        total += punto[i];
+		    }
+		    maximo = Math.max(maximo, total);
+		}
+
+		return maximo;
+	}
+
+	public void escribirFichaSitio(String id) {
+		DatosEntrada.Ubicacion u = modelo.datos.ubicacion(id);
+		String tipo = u == null ? "" : u.tipo.toLowerCase();
+		int dia = Math.min(modelo.diaCampania(), modelo.datos.escenario.duracionCampaniaDias);
+
+		textoFichaRedVisual.setText(id + " · " + tipo + " · dia " + dia + "      (clic para cerrar)");
+
+		String[] columnas = {"tn", "stock", "reservado", "disponible", "capacidad", "libre"};
+
+		for (TipoProducto producto : TipoProducto.values()) {
+		    double stock = modelo.inventario.stock(id, producto);
+		    double reservado = modelo.inventario.reservado(id, producto);
+		    double capacidad = capacidadProductoRedVisual(id, producto);
+		    boolean declarada = "PLANTA".equals(id) || modelo.datos.capacidad(id, producto) != null;
+
+		    columnas[0] += "\n" + producto.name().charAt(0) + producto.name().substring(1).toLowerCase();
+		    columnas[1] += "\n" + numeroFicha(stock);
+		    columnas[2] += "\n" + numeroFicha(reservado);
+		    columnas[3] += "\n" + numeroFicha(Math.max(0, stock - reservado));
+		    columnas[4] += "\n" + (declarada ? numeroFicha(capacidad) : "-");
+		    columnas[5] += "\n" + (declarada ? numeroFicha(Math.max(0, capacidad - stock)) : "-");
+		}
+
+		for (int i = 0; i < columnas.length; i++) {
+		    columnasFichaRedVisual.get(i).setText(columnas[i]);
+		}
+
+		java.util.ArrayDeque<double[]> serie = historialRedVisual.get(id);
+
+		pieFichaRedVisual.setText(
+		    textoColaSitio(id)
+		    + "\n" + textoCargosSitio(id)
+		    + "\nStock de los ultimos " + DIAS_FICHA + " dias, por producto (tope "
+		    + numeroFicha(Math.max(capacidadNodoRedVisual(id), serie == null ? 0 : maximoSerieFicha(serie))) + " tn)");
+	}
+
+	public String numeroFicha(double valor) {
+		return String.format(new java.util.Locale("es", "AR"), "%,.0f", valor);
+	}
+
+	public String textoColaSitio(String id) {
+		// Contenedores que estan ahora en el sitio: esperando portacontenedor o en una operacion
+		// del sitio (carga, descarga, consolidacion). Los que viajan no cuentan.
+		int esperando = 0;
+		int operando = 0;
+
+		for (ContenedorExportacion envio : modelo.envios) {
+
+		    if (envio.estadoEnvio == EstadoEnvio.ENTREGADO || envio.bloqueActual == null || envio.bloqueActual.isEmpty()) {
+		        continue;
+		    }
+
+		    String tipo = modelo.registroAuditoria.tipoArcoDeBloque(envio.bloqueActual);
+
+		    if (RegistroEjecucionArco.ESPERA_PORTACONTENEDOR.equals(tipo)) {
+		        if (id.equals(envio.idSitioOrigen)) {
+		            esperando++;
+		        }
+		        continue;
+		    }
+
+		    if (
+		        tipo.isEmpty()
+		        || RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo)
+		        || RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO.equals(tipo)
+		    ) {
+		        continue;
+		    }
+
+		    if (id.equals(modelo.extremosArcoEnvio(envio, tipo)[0])) {
+		        operando++;
+		    }
+		}
+
+		return "Ahora: " + esperando + " cont. esperando portacontenedor, " + operando + " en operacion";
+	}
+
+	public String textoCargosSitio(String id) {
+		// Cargos acumulados en la campania: los mismos de acumulados_sitio.csv.
+		if ("PLANTA".equals(id)) {
+		    return "Cargos: consolidacion " + numeroFicha(modelo.planta.costoConsolidacionAcumulado) + " USD";
+		}
+
+		for (Deposito d : modelo.depositos) {
+		    if (id.equals(d.idUbicacion)) {
+		        return "Cargos: almacenaje " + numeroFicha(d.costoAlmacenamientoAcumulado)
+		            + " · consolidacion " + numeroFicha(d.costoConsolidacionAcumulado)
+		            + " · cross dock " + numeroFicha(d.costoCrossDockAcumulado) + " USD";
+		    }
+		}
+
+		for (Terminal t : modelo.terminales) {
+		    if (id.equals(t.idUbicacion)) {
+		        return "Cargos: consolidacion " + numeroFicha(t.costoConsolidacionAcumulado) + " USD";
+		    }
+		}
+
+		return "Cargos: -";
 	}
 
 	public String textoEstadoRedVisual(int contenedoresCargados, double toneladasHaciaTerminal, int portacontenedoresVacios, int camionesIda, int camionesRegreso, double toneladasDeProducto, int figuras) {

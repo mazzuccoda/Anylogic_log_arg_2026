@@ -20,6 +20,8 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ### Agregado
 
+- Modelo, **ficha del sitio al hacer clic** (ADR-081), V2 de `MOD_Visualizacion_2D.md`: un clic en un sitio del mapa abre una ficha con stock, reservado, disponible, capacidad y libre por producto, la cola de contenedores, los cargos acumulados y el stock de los últimos 30 días; otro clic la cierra. La campaña del maestro sale idéntica byte a byte a la línea base.
+
 - Modelo, **arcos del mapa por calle** (ADR-080): `VistaRed.rutaTramoRedVisual()` pide una vez por tramo la ruta con `mapaRed.getRoute(...)` y la dibuja; si falla queda recta. Las figuras avanzan sobre la ruta con `getPositionAtOffset` y el mismo avance de ADR-073. La leyenda cuenta los tramos por calle y los que difieren más de 20 % de `Distancia`. Tiempos y costos no cambian.
 
 - Modelo, **vista de red sobre mapa GIS** (ADR-079), V1 de `MOD_Visualizacion_2D.md`: `Main` en espacio GIS con el mapa `mapaRed` (OpenStreetMap); `Planta`, `Deposito` y `Terminal` se ubican por `latitud`/`longitud` de `Ubicacion` y se dibujan a sí mismos (punto con color de ocupación, nombre, barras por producto, consolidación y cross dock acumulados); botones *Red completa*, *Tucumán* y *Puertos*; arcos `GISRoute` rectos; figuras en movimiento como pool del agente nuevo `FiguraMapa`. Se borran la proyección manual y la separación de nodos. 8 de 10 tipos de agente. La campaña del maestro sale idéntica byte a byte a la línea base.
