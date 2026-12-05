@@ -1149,6 +1149,25 @@ De los conceptos que `TarifaSitio` unificaba, tres tenían una ambigüedad real 
 **Consecuencias:** con `animacionRed = false` no se escribe ninguna variable de dibujo. La campaña del maestro sale idéntica byte a byte a la línea base de ADR-082.  
 **Reemplaza:** —
 
+## ADR-084 — Filtros y cabecera en el mapa
+
+**Estado:** aceptada  
+**Fecha:** 2026-12-05  
+**Contexto:** V4 de `MOD_Visualizacion_2D.md`. El mapa mostraba siempre todos los productos, el flujo acumulado de la campaña y todos los sitios; para ver un producto o el día había que leer los paneles.
+
+**Decisión:**
+
+1. `VistaRed.registrarFlujoVisual(...)` recibe el producto y acumula por tramo las toneladas totales, los movimientos y las toneladas de cada producto.
+2. Botones *Todos*, *Jugo*, *Cáscara* y *Aceite* (`filtrarProducto`): el grosor de los arcos, los contenedores y los camiones de producto que se dibujan, y la ocupación de cada sitio (barra, color y "en rojo") pasan a ser los del producto elegido.
+3. Botones *Flujo del día* y *Acumulado* (`verFlujoDia`): el flujo del día es el acumulado menos el del cierre anterior (`cerrarDiaFlujoRedVisual`), y se dibuja en verde azulado; el acumulado, en azul.
+4. Botón *Sólo en rojo* (`alternarSoloRojos`): oculta los sitios con ocupación menor a 90 % del producto elegido. Con un filtro activo, los tramos sin flujo se ocultan.
+5. Cabecera `cabeceraRedVisual` con toneladas exportadas, servicio, entregados, atrasados, caja y los filtros activos.
+
+**Alternativas:** una vista por producto (descartada: triplica las figuras); filtrar desde los parámetros de corrida (descartada: obliga a correr de nuevo).
+
+**Consecuencias:** los filtros sólo cambian el dibujo. La campaña del maestro sale idéntica byte a byte a la línea base de ADR-082. El panel "Tramos con más movimiento" sigue mostrando el acumulado de todos los productos. Varios tramos comparten la misma ruta por calle y se dibujan superpuestos, así que un arco puede verse cortado o con grosor alternado.  
+**Reemplaza:** —
+
 ## ADR-XXX — Título
 
 **Estado:** propuesta | aceptada | reemplazada | descartada  

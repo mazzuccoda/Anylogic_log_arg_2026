@@ -1298,6 +1298,7 @@ public class RegistroAuditoria implements java.io.Serializable {
 		    modelo.redVisual.registrarFlujoVisual(
 		        envio.idSitioOrigen,
 		        envio.pedido == null ? "" : envio.pedido.puertoSalida.idUbicacion,
+		        envio.producto,
 		        envio.toneladas);
 		}
 

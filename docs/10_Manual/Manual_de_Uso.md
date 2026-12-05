@@ -162,6 +162,15 @@ Cada contenedor es un cuadrado: el relleno es su producto (jugo naranja, cáscar
 
 ![Contenedores sin exportar al cierre, apilados debajo de RUTA9](img/mapa_contenedores.png)
 
+Arriba del mapa hay filtros (ADR-084), que sólo cambian el dibujo:
+- *Todos*, *Jugo*, *Cáscara* y *Aceite*: los arcos, los contenedores, los camiones de producto y la ocupación de cada sitio pasan a ser los del producto elegido.
+- *Flujo del día* y *Acumulado*: el grosor del arco es lo que se movió en el último día cerrado (verde azulado) o en toda la campaña (azul).
+- *Sólo en rojo*: deja sólo los sitios con ocupación de 90 % o más del producto elegido. Se apaga con otro clic.
+
+La cabecera, a la derecha del título, muestra las toneladas exportadas, el servicio, los entregados, los atrasados, la caja y los filtros activos. El panel *Tramos con más movimiento* sigue mostrando el acumulado de todos los productos. Varios tramos comparten la misma ruta, así que un arco puede verse cortado o con grosor alternado.
+
+![Sólo sitios en rojo, encuadre Tucumán](img/mapa_filtros.png)
+
 La vista de red no agrega ningún número que no esté ya en el modelo: es la misma ocupación de los paneles, puesta sobre la red. Sirve para ver **dónde** aparece el problema, que es justo lo que una columna de un panel no dice. Se apaga con el parámetro de corrida `animacionRed = false`, y con eso la corrida decide exactamente lo mismo: no se dibuja nada y no se acumula el flujo por tramo.
 
 ### 7.2 En el tablero del barrido

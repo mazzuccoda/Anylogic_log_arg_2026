@@ -6,6 +6,8 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ### Agregado
 
+- Modelo, **filtros y cabecera en el mapa** (ADR-084), V4 de `MOD_Visualizacion_2D.md`: botones por producto, flujo del día o acumulado y sólo sitios en rojo, y una cabecera con exportadas, servicio, entregados, atrasados, caja y filtros activos. Sólo cambian el dibujo; la campaña del maestro sale idéntica byte a byte a la línea base de ADR-082.
+
 - Modelo, **contenedores como agentes en el mapa** (ADR-083), V3 de `MOD_Visualizacion_2D.md`: `ContenedorExportacion` se dibuja como un cuadrado con relleno por producto y borde por estado; viajando avanza sobre el arco por calle y en un sitio se apila debajo de la ficha. Los contenedores cargados dejan de ser figuras de `FiguraMapa`. La campaña del maestro sale idéntica byte a byte a la línea base de ADR-082.
 
 ### Cambiado

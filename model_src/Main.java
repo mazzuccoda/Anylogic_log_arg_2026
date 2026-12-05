@@ -7065,7 +7065,7 @@ class Main extends Agent {
         // El viaje ya recorrio el arco: sale del origen al salir y entra al destino al llegar
         // (ADR-061), asi que la duracion real existe recien aca (ADR-064).
         registroAuditoria.registrarArcoViajeProducto(viaje);
-        redVisual.registrarFlujoVisual(viaje.origen, viaje.destino, viaje.toneladas);
+        redVisual.registrarFlujoVisual(viaje.origen, viaje.destino, viaje.producto, viaje.toneladas);
 
         Deposito destino = buscarDeposito(viaje.destino);
 
