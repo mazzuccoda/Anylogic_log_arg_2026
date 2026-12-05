@@ -134,6 +134,7 @@ Unidad física: se crea al asignar un pedido y recorre el flujo de `Main` (ADR-0
 | Estado | `estado` (`EstadoContenedor`), `estadoEnvio` (`EstadoEnvio`), `bloqueActual`, `diaEntradaBloque`, `horasEsperadasBloque`, `diasEsperaPosicion` |
 | Tiempos | `diaCreacion`, `diaLlegadaTerminal`, `diaListoEnTerminal`, `diaEntrega`, `tiempo{Carga,ViajeVacio,ViajeIda,Descarga,Consolidacion}Horas` |
 | Costos | `costoEstimado`, `costoReal`, `costoFleteReal`, `costoConsolidacionReal`, `costoCargosReal`, `costoTotalReal` |
+| Dibujo (ADR-083) | `colorVisual`, `bordeVisual`, `tamanoVisual`, `dxVisual`, `dyVisual`: sólo los escribe `VistaRed`; ninguna decisión los lee |
 
 ```mermaid
 stateDiagram-v2

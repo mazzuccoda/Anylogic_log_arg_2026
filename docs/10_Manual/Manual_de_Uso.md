@@ -158,6 +158,10 @@ Un clic en un sitio abre a la derecha del mapa su ficha: stock, reservado, dispo
 
 ![Ficha de RUTA9 al final de la campaña](img/mapa_ficha_sitio.png)
 
+Cada contenedor es un cuadrado: el relleno es su producto (jugo naranja, cáscara verde, aceite amarillo) y el borde su estado (rojo esperando portacontenedor, ámbar cargando o consolidando, negro viajando a la terminal, violeta en la terminal). Viajando, avanza sobre el arco; en un sitio se apila debajo de la ficha, hasta 48 por sitio. Al exportarse desaparece. Los portacontenedores vacíos y los camiones de producto siguen como círculos.
+
+![Contenedores sin exportar al cierre, apilados debajo de RUTA9](img/mapa_contenedores.png)
+
 La vista de red no agrega ningún número que no esté ya en el modelo: es la misma ocupación de los paneles, puesta sobre la red. Sirve para ver **dónde** aparece el problema, que es justo lo que una columna de un panel no dice. Se apaga con el parámetro de corrida `animacionRed = false`, y con eso la corrida decide exactamente lo mismo: no se dibuja nada y no se acumula el flujo por tramo.
 
 ### 7.2 En el tablero del barrido

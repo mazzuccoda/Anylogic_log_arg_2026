@@ -51,6 +51,11 @@ class ContenedorExportacion extends Agent {
     double tiempoViajeVacioHoras = 0;
     double costoCargosReal = 0;
     double diaCargosTerminal = -1;
+    java.awt.Color colorVisual = new java.awt.Color(148, 163, 184);
+    java.awt.Color bordeVisual = new java.awt.Color(220, 38, 38);
+    double tamanoVisual = 0;
+    double dxVisual = 0;
+    double dyVisual = 0;
 
     // ----- Codigo de arranque (StartupCode) -----
     void onStartup() {

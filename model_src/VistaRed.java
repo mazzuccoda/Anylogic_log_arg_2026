@@ -25,6 +25,8 @@ public class VistaRed implements java.io.Serializable {
 	public java.util.ArrayList<FiguraMapa> figurasRedVisual = new java.util.ArrayList<FiguraMapa>();
 	public com.anylogic.engine.presentation.ShapeText estadoRedVisual = null;
 	public int figurasRedVisualPico = 0;
+	// Tope de contenedores dibujados por sitio: 4 filas de 12 debajo de la ficha.
+	public int maximoContenedoresSitioRedVisual = 48;
 	public boolean redVisualDibujada = false;
 	public String sitioFichaRedVisual = null;
 	public java.util.HashMap<String, java.util.ArrayDeque<double[]>> historialRedVisual = new java.util.HashMap<String, java.util.ArrayDeque<double[]>>();
@@ -439,8 +441,9 @@ public class VistaRed implements java.io.Serializable {
 		        + "\nBorde: azul planta, gris deposito, violeta terminal"
 		        + "\nBarras: jugo (naranja), cascara (verde), aceite (amarillo) sobre su capacidad"
 		        + "\nArco: grosor = toneladas movidas en la campania; ruta por calle solo para dibujar"
-		        + "\nFigura sobre el arco: un movimiento en curso, avanzando con el reloj del modelo"
-		        + "\n   azul contenedor hacia la terminal   gris portacontenedor vacio al origen"
+		        + "\nCuadrado: un contenedor, relleno por producto; en un sitio se apila debajo de su ficha"
+		        + "\n   borde rojo esperando portacontenedor   ambar cargando   negro viajando   violeta en terminal"
+		        + "\nCirculo sobre el arco: gris portacontenedor vacio al origen"
 		        + "\n   naranja camion de producto cargado   naranja claro camion de regreso"
 		        + "\n"
 		        + (redVisualGeografica
@@ -540,15 +543,15 @@ public class VistaRed implements java.io.Serializable {
 		return figurasRedVisual.get(indice);
 	}
 
-	public boolean ubicarFiguraRedVisual(int indice, String origen, String destino, double progreso, java.awt.Color color, double radio) {
+	public double[] posicionTramoRedVisual(String origen, String destino, double progreso) {
 		// Avance sobre el arco dibujado (por calle o recto). El avance sale del reloj del motor y de
-		// la duracion que el modelo ya fijo para ese bloque: la figura no tiene una velocidad propia
-		// ni usa el largo de la ruta.
+		// la duracion que el modelo ya fijo para ese bloque: lo que se dibuja no tiene una velocidad
+		// propia ni usa el largo de la ruta.
 		double[] desde = posicionRedVisual.get(origen);
 		double[] hasta = posicionRedVisual.get(destino);
 
 		if (desde == null || hasta == null || origen.equals(destino)) {
-		    return false;
+		    return null;
 		}
 
 		double avance = Math.max(0, Math.min(1, progreso));
@@ -562,8 +565,6 @@ public class VistaRed implements java.io.Serializable {
 		// para donde va cada una. El signo lo da el sentido del viaje, no un sorteo.
 		double desvioX = largo <= 0 ? 0 : -dy / largo * 7;
 		double desvioY = largo <= 0 ? 0 : dx / largo * 7;
-
-		FiguraMapa figura = figuraRedVisual(indice);
 
 		// En el mapa la posicion es latitud y longitud: el corrimiento es una fraccion del tramo.
 		double lat = desde[0] + dx * avance;
@@ -579,11 +580,103 @@ public class VistaRed implements java.io.Serializable {
 		    lon = punto.getLongitude();
 		}
 
-		figura.setLatLon(lat + desvioX * largo * 0.002, lon + desvioY * largo * 0.002);
+		return new double[] {lat + desvioX * largo * 0.002, lon + desvioY * largo * 0.002};
+	}
+
+	public boolean ubicarFiguraRedVisual(int indice, String origen, String destino, double progreso, java.awt.Color color, double radio) {
+		double[] p = posicionTramoRedVisual(origen, destino, progreso);
+
+		if (p == null) {
+		    return false;
+		}
+
+		FiguraMapa figura = figuraRedVisual(indice);
+		figura.setLatLon(p[0], p[1]);
 		figura.radioFigura = radio;
 		figura.colorFigura = color;
 
 		return true;
+	}
+
+	public int estadoVisualContenedor(ContenedorExportacion envio, String tipo) {
+		// Cuatro estados para el borde del contenedor (V3). Salen del bloque en el que esta y, sin
+		// bloque, del estado del envio: 0 esperando portacontenedor, 1 cargando o consolidando en el
+		// origen, 2 viajando a la terminal, 3 en la terminal.
+		if (RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo)) {
+		    return 2;
+		}
+
+		if (
+		    RegistroEjecucionArco.DESCARGA_TERMINAL.equals(tipo)
+		    || RegistroEjecucionArco.CONSOLIDACION_TERMINAL.equals(tipo)
+		    || (tipo.isEmpty() && (envio.estadoEnvio == EstadoEnvio.DESCARGANDO || envio.diaLlegadaTerminal >= 0))
+		) {
+		    return 3;
+		}
+
+		if (
+		    RegistroEjecucionArco.CARGA_CONSOLIDACION.equals(tipo)
+		    || (tipo.isEmpty() && envio.estadoEnvio == EstadoEnvio.CARGANDO)
+		) {
+		    return 1;
+		}
+
+		return 0;
+	}
+
+	public java.awt.Color colorEstadoContenedor(int estado) {
+		return estado == 0 ? new java.awt.Color(220, 38, 38)
+		    : estado == 1 ? new java.awt.Color(245, 158, 11)
+		    : estado == 2 ? new java.awt.Color(15, 23, 42)
+		    : new java.awt.Color(124, 58, 237);
+	}
+
+	public void ubicarContenedorRedVisual(ContenedorExportacion envio, String tipo, java.util.HashMap<String, Integer> enSitio) {
+		// Contenedor como agente en el mapa (V3): relleno por producto, borde por estado. Viajando,
+		// avanza sobre el arco igual que las figuras; en un sitio se apila en una grilla debajo de la
+		// ficha del sitio, corrida en pixeles para que no dependa del zoom. Solo escribe las
+		// variables de dibujo del contenedor.
+		int estado = estadoVisualContenedor(envio, tipo);
+		envio.colorVisual = colorProductoFicha(envio.producto.ordinal());
+		envio.bordeVisual = colorEstadoContenedor(estado);
+		envio.tamanoVisual = 0;
+
+		if (estado == 2) {
+		    String[] extremos = modelo.extremosArcoEnvio(envio, tipo);
+		    double progreso =
+		        (modelo.time() - envio.diaEntradaBloque) / (envio.horasEsperadasBloque / 24.0);
+		    double[] p = posicionTramoRedVisual(extremos[0], extremos[1], progreso);
+
+		    if (p != null) {
+		        envio.setLatLon(p[0], p[1]);
+		        envio.dxVisual = 0;
+		        envio.dyVisual = 0;
+		        envio.tamanoVisual = 9;
+		    }
+		    return;
+		}
+
+		String sitio = estado == 3
+		    ? (envio.pedido == null || envio.pedido.puertoSalida == null ? "" : envio.pedido.puertoSalida.idUbicacion)
+		    : envio.idSitioOrigen;
+
+		double[] p = sitio == null ? null : posicionRedVisual.get(sitio);
+
+		if (p == null || sitioOculto(sitio)) {
+		    return;
+		}
+
+		int k = enSitio.containsKey(sitio) ? enSitio.get(sitio) : 0;
+		enSitio.put(sitio, k + 1);
+
+		if (k >= maximoContenedoresSitioRedVisual) {
+		    return;
+		}
+
+		envio.setLatLon(p[0], p[1]);
+		envio.dxVisual = 1 + (k % 12) * 10;
+		envio.dyVisual = 48 + (k / 12) * 10;
+		envio.tamanoVisual = 8;
 	}
 
 	public void moverFigurasRedVisual() {
@@ -600,36 +693,47 @@ public class VistaRed implements java.io.Serializable {
 		int portacontenedoresVacios = 0;
 		double toneladasHaciaTerminal = 0;
 
+		java.util.HashMap<String, Integer> enSitio = new java.util.HashMap<String, Integer>();
+
 		for (ContenedorExportacion envio : modelo.envios) {
 
-		    if (
-		        envio.estadoEnvio == EstadoEnvio.ENTREGADO
-		        || envio.bloqueActual == null
-		        || envio.bloqueActual.isEmpty()
-		        || envio.diaEntradaBloque < 0
-		        || envio.horasEsperadasBloque <= 0
-		    ) {
+		    if (envio.estadoEnvio == EstadoEnvio.ENTREGADO || envio.estadoEnvio == EstadoEnvio.CANCELADO) {
+		        envio.tamanoVisual = 0;
 		        continue;
 		    }
 
-		    String tipo = modelo.registroAuditoria.tipoArcoDeBloque(envio.bloqueActual);
+		    String tipo =
+		        envio.bloqueActual == null || envio.bloqueActual.isEmpty()
+		            ? ""
+		            : modelo.registroAuditoria.tipoArcoDeBloque(envio.bloqueActual);
+
+		    boolean enBloque = envio.diaEntradaBloque >= 0 && envio.horasEsperadasBloque > 0;
+
+		    // Un contenedor viajando sin duracion conocida no se puede ubicar sobre el arco.
+		    ubicarContenedorRedVisual(
+		        envio, enBloque || !RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo) ? tipo : "",
+		        enSitio);
+
+		    if (!enBloque) {
+		        continue;
+		    }
 
 		    boolean cargado = RegistroEjecucionArco.ORIGEN_TERMINAL_CARGADO.equals(tipo);
 		    boolean vacio = RegistroEjecucionArco.TERMINAL_ORIGEN_VACIO.equals(tipo);
 
-		    // Solo los dos bloques que son movimiento entre sitios. Cargar, descargar y consolidar
-		    // pasan dentro de un sitio -la figura quedaria quieta sobre el nodo- y la cola de
-		    // portacontenedor es espera de un recurso finito, no un viaje.
-		    if (!cargado && !vacio) {
-		        continue;
-		    }
-
 		    if (cargado) {
 		        contenedoresCargados++;
 		        toneladasHaciaTerminal += envio.toneladas;
-		    } else {
-		        portacontenedoresVacios++;
+		        continue;
 		    }
+
+		    // El portacontenedor que va vacio a buscar el contenedor sigue como figura: el contenedor
+		    // todavia esta en el origen y se dibuja ahi.
+		    if (!vacio) {
+		        continue;
+		    }
+
+		    portacontenedoresVacios++;
 
 		    String[] extremos = modelo.extremosArcoEnvio(envio, tipo);
 
@@ -640,8 +744,7 @@ public class VistaRed implements java.io.Serializable {
 		        usadas < modelo.maximoFigurasRedVisual
 		        && ubicarFiguraRedVisual(
 		            usadas, extremos[0], extremos[1], progreso,
-		            cargado ? new java.awt.Color(37, 99, 235) : new java.awt.Color(148, 163, 184),
-		            cargado ? 5 : 4)
+		            new java.awt.Color(148, 163, 184), 4)
 		    ) {
 		        usadas++;
 		    }
