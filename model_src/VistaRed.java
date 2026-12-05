@@ -928,13 +928,14 @@ public class VistaRed implements java.io.Serializable {
 		    double stock = modelo.inventario.stock(id, producto);
 		    double reservado = modelo.inventario.reservado(id, producto);
 		    double capacidad = capacidadProductoRedVisual(id, producto);
+		    boolean declarada = "PLANTA".equals(id) || modelo.datos.capacidad(id, producto) != null;
 
 		    columnas[0] += "\n" + producto.name().charAt(0) + producto.name().substring(1).toLowerCase();
 		    columnas[1] += "\n" + numeroFicha(stock);
 		    columnas[2] += "\n" + numeroFicha(reservado);
 		    columnas[3] += "\n" + numeroFicha(Math.max(0, stock - reservado));
-		    columnas[4] += "\n" + (capacidad > 0 ? numeroFicha(capacidad) : "-");
-		    columnas[5] += "\n" + (capacidad > 0 ? numeroFicha(Math.max(0, capacidad - stock)) : "-");
+		    columnas[4] += "\n" + (declarada ? numeroFicha(capacidad) : "-");
+		    columnas[5] += "\n" + (declarada ? numeroFicha(Math.max(0, capacidad - stock)) : "-");
 		}
 
 		for (int i = 0; i < columnas.length; i++) {
