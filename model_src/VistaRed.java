@@ -76,7 +76,7 @@ public class VistaRed implements java.io.Serializable {
 		    total +=
 		        "PLANTA".equals(idUbicacion)
 		        ? modelo.planta.getCapacidad(producto)
-		        : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto);
+		        : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto, modelo.diaCampania());
 		}
 
 		return total;
@@ -249,7 +249,7 @@ public class VistaRed implements java.io.Serializable {
 	public double capacidadProductoRedVisual(String idUbicacion, TipoProducto producto) {
 		return "PLANTA".equals(idUbicacion)
 		    ? modelo.planta.getCapacidad(producto)
-		    : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto);
+		    : modelo.datos.capacidadDeclaradaTn(idUbicacion, producto, modelo.diaCampania());
 	}
 
 	public double anchoBarra(String idUbicacion, TipoProducto producto, double ancho) {
