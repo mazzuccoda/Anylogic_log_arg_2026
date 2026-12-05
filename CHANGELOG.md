@@ -4,6 +4,10 @@ Formato: una entrada por cambio relevante del modelo o de las definiciones. Las 
 
 ## [Sin publicar]
 
+### Agregado
+
+- Modelo, **contenedores como agentes en el mapa** (ADR-083), V3 de `MOD_Visualizacion_2D.md`: `ContenedorExportacion` se dibuja como un cuadrado con relleno por producto y borde por estado; viajando avanza sobre el arco por calle y en un sitio se apila debajo de la ficha. Los contenedores cargados dejan de ser figuras de `FiguraMapa`. La campaña del maestro sale idéntica byte a byte a la línea base de ADR-082.
+
 ### Cambiado
 
 - Datos, **`Distancia` con km por ruta** (ADR-082): los 25 tramos de E-00 en `Maestro_Simulacion.xlsx` pasan a los km de la ruta por calle (por ejemplo DODERO-T4 de 1 200 a 12 km y PLANTA-NORRY de 50 a 16). Cambian los tiempos de tránsito, no el flete, que se cobra por viaje. Campaña del maestro: 29 559 tn exportadas (antes 29 439), servicio 72 %, 8 471 225 USD de caja (antes 8 453 166). Es la nueva línea base.
